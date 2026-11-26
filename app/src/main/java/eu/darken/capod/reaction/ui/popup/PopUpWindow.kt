@@ -1,29 +1,19 @@
 package eu.darken.capod.reaction.ui.popup
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Context.WINDOW_SERVICE
 import android.graphics.PixelFormat
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.WindowManager
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
@@ -51,21 +41,20 @@ class PopUpWindow @Inject constructor(
 ) {
 
     private val windowManager = appContext.getSystemService(WINDOW_SERVICE) as WindowManager
-    private val layoutParams = WindowManager.LayoutParams(
-        WindowManager.LayoutParams.MATCH_PARENT,
-        // 빈 공간 터치 인식을 위해 창 높이를 전체화면으로 확장
-        WindowManager.LayoutParams.MATCH_PARENT, 
-        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-        PixelFormat.TRANSLUCENT
-    ).apply {
-        gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-    }
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    // Below API 30 the overlay window can't extend behind the navigation bar, so the shadow
+    // needs its room inside the window.
+    private val extraBottomPadding = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) 0.dp else 16.dp
 
     private var composeView: ComposeView? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
     private var deviceState: MutableState<PodDevice?>? = null
-    private var isVisibleState: MutableState<Boolean>? = null
+    private var targetState: MutableState<PopUpTarget>? = null
+    private var viewParams: WindowManager.LayoutParams? = null
+    private var fallback: Runnable? = null
+
+    private val popUpLifecycle = PopUpLifecycle(WindowEffects())
 
     @Volatile var isMainActivityVisible: Boolean = false
 
@@ -76,21 +65,48 @@ class PopUpWindow @Inject constructor(
         }
         try {
             log(TAG, INFO) { "open()" }
+            popUpLifecycle.show(device)
+        } catch (e: Exception) {
+            log(TAG, ERROR) { "open() failed: ${e.asLog()}" }
+        }
+    }
 
-            if (composeView?.parent != null && deviceState != null) {
-                log(TAG) { "Popup already visible, updating device." }
-                deviceState?.value = device
-                isVisibleState?.value = true
-                return
-            }
+    fun close() = try {
+        log(TAG, INFO) { "close()" }
+        popUpLifecycle.close()
+    } catch (e: Exception) {
+        log(TAG, ERROR) { "close() failed: ${e.asLog()}" }
+    }
 
-            teardown()
+    // Fresh params per window, so the NOT_TOUCHABLE flag of an exit can't carry over to the next popup.
+    private fun createLayoutParams() = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        // NOT_FOCUSABLE implies NOT_TOUCH_MODAL, which outside touches need to reach the window.
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+        PixelFormat.TRANSLUCENT
+    ).apply {
+        gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        val dm = appContext.resources.displayMetrics
+        val margin = (24 * dm.density).toInt()
+        width = minOf(dm.widthPixels - margin * 2, (400 * dm.density).toInt())
+        y = 0
+        title = "CAPod popup"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            fitInsetsTypes = 0
+        }
+    }
 
-            val state = mutableStateOf<PodDevice?>(device)
-            deviceState = state
-            
-            val visibleState = mutableStateOf(false)
-            isVisibleState = visibleState
+    private inner class WindowEffects : PopUpLifecycle.Effects<PodDevice> {
+
+        // The listener only observes outside touches, it never consumes a click.
+        @SuppressLint("ClickableViewAccessibility")
+        override fun attach(payload: PodDevice, target: PopUpTarget) {
+            val device = mutableStateOf<PodDevice?>(payload)
+            deviceState = device
+            val targetHolder = mutableStateOf(target)
+            targetState = targetHolder
 
             val owner = OverlayLifecycleOwner()
             lifecycleOwner = owner
@@ -98,50 +114,26 @@ class PopUpWindow @Inject constructor(
             val view = ComposeView(appContext).apply {
                 setViewTreeLifecycleOwner(owner)
                 setViewTreeSavedStateRegistryOwner(owner)
+                // ACTION_OUTSIDE only reaches the window's root view, not its children.
+                setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+                        log(TAG) { "Touch outside the popup, closing" }
+                        close()
+                    }
+                    false
+                }
                 setContent {
-                    val currentDevice = state.value
+                    val currentDevice = device.value
                     if (currentDevice != null) {
                         CapodTheme(state = generalSettings.currentThemeState) {
-                            
-                            LaunchedEffect(Unit) {
-                                visibleState.value = true
-                            }
-
-                            val isVisible = visibleState.value
-                            val animatedOffset by animateFloatAsState(
-                                targetValue = if (isVisible) 0f else 1f,
-                                animationSpec = if (isVisible) {
-                                    spring(
-                                        dampingRatio = 0.65f, 
-                                        stiffness = Spring.StiffnessMediumLow
-                                    )
-                                } else {
-                                    tween(250)
-                                },
-                                label = "popup_animation"
+                            PopUpOverlay(
+                                device = currentDevice,
+                                target = targetHolder.value,
+                                onClose = { close() },
+                                // Posted, so the window isn't removed from inside its own composition.
+                                onExitFinished = { token -> mainHandler.post { popUpLifecycle.onExitFinished(token) } },
+                                extraBottomPadding = extraBottomPadding,
                             )
-
-                            // 1. 최상단(루트) Box: 화면 전체를 덮으며, 탭(터치)할 경우 창 닫기 수행
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .pointerInput(Unit) {
-                                        detectTapGestures(onTap = { close() })
-                                    }
-                            ) {
-                                // 2. 내부 Box: 하단에 붙어서 애니메이션으로 위아래로 움직이는 컨텐츠
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter) // 카드를 화면 아래로 배치
-                                        .fillMaxWidth()
-                                        .graphicsLayer {
-                                            translationY = size.height * animatedOffset
-                                            alpha = (1f - animatedOffset).coerceIn(0f, 1f)
-                                        }
-                                ) {
-                                    PopUpContent(device = currentDevice, onClose = { close() })
-                                }
-                            }
                         }
                     }
                 }
@@ -152,45 +144,71 @@ class PopUpWindow @Inject constructor(
             owner.handleLifecycleEvent(Lifecycle.Event.ON_START)
             owner.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
 
-            windowManager.addView(view, layoutParams)
-        } catch (e: Exception) {
-            log(TAG, ERROR) { "open() failed: ${e.asLog()}" }
+            val params = createLayoutParams()
+            viewParams = params
+            windowManager.addView(view, params)
         }
-    }
 
-    fun close() = try {
-        log(TAG, INFO) { "close()" }
-        
-        isVisibleState?.value = false 
-        
-        Handler(Looper.getMainLooper()).postDelayed({
-            if (isVisibleState?.value == false) {
-                if (composeView?.parent != null) {
-                    teardown()
-                } else {
-                    log(TAG) { "View was not added" }
-                }
+        override fun update(payload: PodDevice) {
+            deviceState?.value = payload
+        }
+
+        override fun setTarget(target: PopUpTarget) {
+            targetState?.value = target
+        }
+
+        override fun setTouchable(touchable: Boolean) {
+            val view = composeView ?: return
+            val params = viewParams ?: return
+            params.flags = if (touchable) {
+                params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+            } else {
+                params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
             }
-        }, 300)
-    } catch (e: Exception) {
-        log(TAG, ERROR) { "close() failed: ${e.asLog()}" }
+            windowManager.updateViewLayout(view, params)
+        }
+
+        override fun scheduleFallback(token: Long) {
+            cancelFallback()
+            val runnable = Runnable {
+                fallback = null
+                popUpLifecycle.onFallback(token)
+            }
+            fallback = runnable
+            mainHandler.postDelayed(runnable, PopUpOverlayState.EXIT_DURATION_MS + EXIT_FALLBACK_MARGIN_MS)
+        }
+
+        override fun cancelFallback() {
+            fallback?.let { mainHandler.removeCallbacks(it) }
+            fallback = null
+        }
+
+        override fun destroyHost() {
+            lifecycleOwner?.let { existing ->
+                existing.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+                existing.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+                existing.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+            }
+        }
+
+        override fun removeWindow() {
+            val view = composeView ?: return
+            if (view.parent != null) windowManager.removeView(view)
+        }
+
+        override fun release() {
+            composeView = null
+            lifecycleOwner = null
+            deviceState = null
+            targetState = null
+            viewParams = null
+        }
     }
 
-    private fun teardown() {
-        lifecycleOwner?.let { existing ->
-            existing.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-            existing.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-            existing.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
-        }
-        if (composeView?.parent != null) {
-            windowManager.removeView(composeView)
-        }
-        composeView = null
-        lifecycleOwner = null
-        deviceState = null
-        isVisibleState = null
-    }
-
+    /**
+     * Minimal [SavedStateRegistryOwner] for hosting a [ComposeView] inside a WindowManager overlay,
+     * where no Activity or Fragment lifecycle is available.
+     */
     private class OverlayLifecycleOwner : SavedStateRegistryOwner {
         private val lifecycleRegistry = LifecycleRegistry(this)
         private val savedStateRegistryController = SavedStateRegistryController.create(this)
@@ -208,6 +226,7 @@ class PopUpWindow @Inject constructor(
     }
 
     companion object {
+        private const val EXIT_FALLBACK_MARGIN_MS = 1000L
         private val TAG = logTag("Reaction", "PopUp", "Window")
     }
 }

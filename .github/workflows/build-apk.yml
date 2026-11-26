@@ -22,11 +22,23 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build Debug APK (테스트 및 린트 강제 무시)
-        run: ./gradlew assembleDebug -x test -x lint
+      # Always sign with the same key so a new APK installs as an update (no uninstall needed).
+      - name: Restore fixed debug keystore
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_B64" ]; then
+            echo "::error::DEBUG_KEYSTORE_B64 secret is missing; APKs would be signed with a random key."
+            exit 1
+          fi
+          mkdir -p ~/.android
+          echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
 
-      - name: Upload All APKs
+      - name: Build Debug APK (skip tests and lint)
+        run: ./gradlew assembleFossDebug -x test -x lint
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: capod-debug-apk
-          path: '**/*.apk'
+          path: app/build/outputs/apk/**/*.apk
