@@ -253,7 +253,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
-                android:value="true" />
+                android:value="@bool/quick_panel_detail_supported" />
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
@@ -270,7 +270,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
-                android:value="true" />
+                android:value="@bool/quick_panel_detail_supported" />
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
@@ -287,7 +287,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
-                android:value="true" />
+                android:value="@bool/quick_panel_detail_supported" />
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
@@ -304,7 +304,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
-                android:value="true" />
+                android:value="@bool/quick_panel_detail_supported" />
         </service>
 
         <receiver

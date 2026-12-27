@@ -4,9 +4,14 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -26,8 +31,10 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.ble.formatBatteryPercent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
@@ -69,25 +76,34 @@ class QuickPanelDetail @Inject constructor(
 
     val content: Flow<Content> = combine(controller.state, upgradeRepo.proFeaturesEnabled) { state, isPro ->
         contentFor(context, state, isPro)
-    }.distinctUntilChanged().shareIn(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), replay = 1)
+    }.distinctUntilChanged().shareIn(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000, replayExpirationMillis = 0), replay = 1)
+
+    private val _taps = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** What was tapped may not have worked, so the panel needs a look at the real state a little later. */
+    val taps: Flow<Unit> = _taps.debounce(TAP_SETTLE_MS)
+
+    fun onTap() {
+        _taps.tryEmit(Unit)
+    }
 
     /** Blocks, but not for long: the quick settings wait for the answer. */
     fun currentContent(): Content? = runBlocking {
         withTimeoutOrNull(FIRST_CONTENT_TIMEOUT_MS) { content.first() }
     }.also { if (it == null) log(TAG, WARN) { "No content in time" } }
 
+    /**
+     * Everything with a state is a check box or radio button: the quick settings switch those themselves the moment
+     * they are tapped, and what the earbuds make of it follows with the next update.
+     */
+    @RequiresApi(Build.VERSION_CODES.S)
     fun viewsFor(content: Content): RemoteViews = RemoteViews(context.packageName, R.layout.panel_detail).apply {
-        setProgressBar(R.id.panel_volume, VOLUME_STEPS, content.volume, false)
         // Remote views have no slider, so the bar is a row of steps to tap.
-        (0..VOLUME_STEPS).forEach { step ->
-            addView(R.id.panel_volume_steps, item(R.layout.panel_volume_step) {
-                setOnClickPendingIntent(R.id.panel_volume_step, action(QuickPanelAction.Volume(step)))
-                setContentDescription(
-                    R.id.panel_volume_step,
-                    "${context.getString(R.string.quick_panel_volume_label)} ${step * 100 / VOLUME_STEPS}%",
-                )
-            })
+        VOLUME_IDS.forEachIndexed { step, id ->
+            setContentDescription(id, "${context.getString(R.string.quick_panel_volume_label)} ${step * 100 / VOLUME_STEPS}%")
+            setOnCheckedChangeResponse(id, switchTo(QuickPanelAction.Volume(step)))
         }
+        setRadioGroupChecked(R.id.panel_volume, VOLUME_IDS[content.volume.coerceIn(VOLUME_IDS.indices)])
 
         content.batteries.forEach { battery ->
             addView(R.id.panel_batteries, item(R.layout.panel_battery) {
@@ -96,60 +112,74 @@ class QuickPanelDetail @Inject constructor(
             })
         }
 
-        content.modes.forEach { mode ->
+        MODE_IDS.forEachIndexed { index, id ->
+            val mode = content.modes.getOrNull(index)
+            setViewVisibility(id, if (mode == null) View.GONE else View.VISIBLE)
+            if (mode == null) return@forEachIndexed
             val label = context.getString(mode.mode.shortLabelRes())
-            addView(R.id.panel_modes, item(R.layout.panel_mode) {
-                setImageViewResource(R.id.panel_mode, mode.mode.iconDrawableRes())
-                setInt(R.id.panel_mode, "setColorFilter", Color.WHITE)
-                setInt(R.id.panel_mode, "setBackgroundResource", if (mode.isSelected) R.drawable.panel_mode_on else 0)
-                setContentDescription(R.id.panel_mode, label)
-                setOnClickPendingIntent(R.id.panel_mode, action(QuickPanelAction.Mode(mode.mode)))
+            setContentDescription(id, label)
+            setOnCheckedChangeResponse(id, switchTo(QuickPanelAction.Mode(mode.mode)))
+            addView(R.id.panel_mode_icons, item(R.layout.panel_mode) {
+                setImageViewResource(R.id.panel_mode_icon, mode.mode.iconDrawableRes())
+                setInt(R.id.panel_mode_icon, "setColorFilter", Color.WHITE)
             })
             addView(R.id.panel_mode_labels, item(R.layout.panel_mode_label) {
                 setTextViewText(R.id.panel_mode_label, label)
-                setTextColor(R.id.panel_mode_label, if (mode.isSelected) Color.WHITE else COLOR_DIM)
             })
         }
+        content.modes.indexOfFirst { it.isSelected }.let { MODE_IDS.getOrNull(it) }
+            ?.let { setRadioGroupChecked(R.id.panel_modes, it) }
 
         content.tiles.chunked(TILES_PER_LINE).forEach { tiles ->
             addView(R.id.panel_tiles, item(R.layout.panel_tile_line) {
                 tiles.forEach { addView(R.id.panel_line, tileFor(it, content.isPro)) }
+                repeat(TILES_PER_LINE - tiles.size) {
+                    addView(R.id.panel_line, item(R.layout.panel_tile) {
+                        setViewVisibility(R.id.panel_tile_cell, View.INVISIBLE)
+                    })
+                }
             })
         }
         content.presets.chunked(PRESETS_PER_LINE).forEach { addView(R.id.panel_tiles, presetLineFor(it, content.isPro)) }
 
         setViewVisibility(R.id.panel_batteries, if (content.batteries.isEmpty()) View.GONE else View.VISIBLE)
-        setViewVisibility(R.id.panel_modes, if (content.modes.isEmpty()) View.GONE else View.VISIBLE)
+        setViewVisibility(R.id.panel_mode_bar, if (content.modes.isEmpty()) View.GONE else View.VISIBLE)
         setViewVisibility(R.id.panel_mode_labels, if (content.modes.isEmpty()) View.GONE else View.VISIBLE)
         setViewVisibility(R.id.panel_disconnected, if (content.isConnected) View.GONE else View.VISIBLE)
         setViewVisibility(R.id.panel_connect, if (content.title == null) View.GONE else View.VISIBLE)
         setOnClickPendingIntent(R.id.panel_connect, action(QuickPanelAction.Connect))
     }
 
+    @RequiresApi(Build.VERSION_CODES.S)
     private fun tileFor(tile: Tile, isPro: Boolean) = item(R.layout.panel_tile) {
-        setInt(R.id.panel_tile, "setBackgroundResource", if (tile.isOn) R.drawable.panel_tile_on else R.drawable.panel_tile_off)
         setImageViewResource(R.id.panel_tile_icon, tile.control.iconRes)
         setInt(R.id.panel_tile_icon, "setColorFilter", Color.WHITE)
-        setInt(R.id.panel_tile_icon, "setBackgroundResource", if (tile.isOn) R.drawable.panel_dot_on else R.drawable.panel_dot_off)
-        setTextViewText(R.id.panel_tile_label, context.getString(tile.control.labelRes))
-        setTextColor(R.id.panel_tile_label, if (tile.isOn) COLOR_ON_ACTIVE else Color.WHITE)
-        setTextViewText(
-            R.id.panel_tile_detail,
-            tile.detail ?: context.getString(if (tile.isOn) R.string.quick_toggle_on else R.string.quick_toggle_off),
-        )
-        setTextColor(R.id.panel_tile_detail, if (tile.isOn) COLOR_ON_ACTIVE_DIM else COLOR_DIM)
+        setTextViewText(R.id.panel_tile, textFor(tile))
+        setCompoundButtonChecked(R.id.panel_tile, tile.isOn)
         val turnOn = !tile.isOn
-        setOnClickPendingIntent(
+        setOnCheckedChangeResponse(
             R.id.panel_tile,
             when {
                 // The microphone can only be opened by something on screen.
-                tile.control == QuickControls.Control.LIVE_LISTEN && turnOn ->
+                tile.control == QuickControls.Control.LIVE_LISTEN && turnOn -> RemoteViews.RemoteResponse.fromPendingIntent(
                     activity(QuickPanelActivity.intent(context, startLiveListen = true))
+                )
 
-                tile.control == QuickControls.Control.EQUALIZER && turnOn && !isPro -> upgrade()
-                else -> action(QuickPanelAction.Toggle(tile.control, turnOn))
+                tile.control == QuickControls.Control.EQUALIZER && turnOn && !isPro ->
+                    RemoteViews.RemoteResponse.fromPendingIntent(upgrade())
+
+                else -> switchTo(QuickPanelAction.Toggle(tile.control, turnOn))
             },
         )
+    }
+
+    /** Not whether it is on or off: the color says that, and words would lag behind a tap. */
+    private fun textFor(tile: Tile): CharSequence {
+        val label = context.getString(tile.control.labelRes)
+        if (tile.detail == null) return label
+        return SpannableString("$label\n${tile.detail}").apply {
+            setSpan(RelativeSizeSpan(DETAIL_SIZE), label.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
     }
 
     private fun presetLineFor(presets: List<Preset>, isPro: Boolean) = item(R.layout.panel_tile_line) {
@@ -191,6 +221,17 @@ class QuickPanelDetail @Inject constructor(
         context, 0, QuickPanelActionReceiver.intent(context, action), PENDING_INTENT_FLAGS,
     )
 
+    /** Mutable, for the quick settings to add whether it was switched on or off, see [QuickPanelAction.switched]. */
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun switchTo(action: QuickPanelAction) = RemoteViews.RemoteResponse.fromPendingIntent(
+        PendingIntent.getBroadcast(
+            context,
+            0,
+            QuickPanelActionReceiver.intent(context, action),
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    )
+
     private fun activity(intent: Intent): PendingIntent = PendingIntent.getActivity(context, 0, intent, PENDING_INTENT_FLAGS)
 
     private fun upgrade() = activity(QuickPanelController.Event.OpenUpgrade.toIntent(context))
@@ -203,8 +244,19 @@ class QuickPanelDetail @Inject constructor(
         private const val FIRST_CONTENT_TIMEOUT_MS = 1_500L
         private const val PENDING_INTENT_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         private const val COLOR_ON_ACTIVE = 0xFF3A3A3C.toInt()
-        private const val COLOR_ON_ACTIVE_DIM = 0x993A3A3C.toInt()
-        private const val COLOR_DIM = 0xB3FFFFFF.toInt()
+        private const val DETAIL_SIZE = 0.8f
+        private const val TAP_SETTLE_MS = 1_500L
+
+        @VisibleForTesting
+        internal val VOLUME_IDS = listOf(
+            R.id.panel_volume_0, R.id.panel_volume_1, R.id.panel_volume_2, R.id.panel_volume_3,
+            R.id.panel_volume_4, R.id.panel_volume_5, R.id.panel_volume_6, R.id.panel_volume_7,
+            R.id.panel_volume_8, R.id.panel_volume_9, R.id.panel_volume_10, R.id.panel_volume_11,
+            R.id.panel_volume_12, R.id.panel_volume_13, R.id.panel_volume_14, R.id.panel_volume_15,
+        )
+
+        @VisibleForTesting
+        internal val MODE_IDS = listOf(R.id.panel_mode_0, R.id.panel_mode_1, R.id.panel_mode_2, R.id.panel_mode_3)
 
         @VisibleForTesting
         internal fun contentFor(context: Context, state: QuickPanelController.State, isPro: Boolean): Content {

@@ -21,6 +21,12 @@ sealed interface QuickPanelAction {
         Connect -> "connect"
     }
 
+    /** After a tap on something with a state. Null if there is nothing to do: choosing one also unchecks another. */
+    fun switched(isChecked: Boolean): QuickPanelAction? = when (this) {
+        is Toggle -> copy(isOn = isChecked)
+        else -> takeIf { isChecked }
+    }
+
     companion object {
         fun parse(text: String): QuickPanelAction? {
             val parts = text.split('/')

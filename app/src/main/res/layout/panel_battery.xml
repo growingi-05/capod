@@ -4,19 +4,19 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="10dp">
+    android:paddingHorizontal="13dp">
 
     <ImageView
         android:id="@+id/panel_battery_icon"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
         android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/panel_battery_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
+        android:layout_marginStart="6dp"
         android:textColor="#FFFFFFFF"
         android:textSize="14sp" />
 </LinearLayout>

@@ -4,8 +4,9 @@ import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.FrameLayout
-import android.widget.ProgressBar
+import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.capod.R
@@ -77,28 +78,56 @@ class QuickPanelDetailTest : BaseTest() {
 
     private fun lastBroadcast() = shadowOf(context as android.app.Application).broadcastIntents.last().action
 
-    @Test
-    fun `tapping the volume bar sets the volume`() {
-        val view = show(content(volume = 0.6f))
-        view.findViewById<ProgressBar>(R.id.panel_volume).progress shouldBe 9
+    /** The action together with what the quick settings add to it, as the receiver reads it. */
+    private fun lastActions(count: Int) = shadowOf(context as android.app.Application).broadcastIntents.takeLast(count)
+        .mapNotNull { intent ->
+            intent.hasExtra(RemoteViews.EXTRA_CHECKED) shouldBe true
+            QuickPanelAction.parse(intent.action!!.substringAfter('/'))
+                ?.switched(intent.getBooleanExtra(RemoteViews.EXTRA_CHECKED, false))
+        }
 
-        val steps = view.all(R.id.panel_volume_step)
-        steps.size shouldBe 16
-        steps[12].performClick()
-        lastBroadcast() shouldBe QuickPanelActionReceiver.intent(context, QuickPanelAction.Volume(12)).action
+    private fun View.isChecked(id: Int) = findViewById<CompoundButton>(id).isChecked
+
+    @Test
+    fun `tapping the volume bar moves it at once and sets the volume`() {
+        val view = show(content(volume = 0.6f))
+        view.isChecked(QuickPanelDetail.VOLUME_IDS[9]) shouldBe true
+        // What a step draws reaches far beyond the bar.
+        (view.findViewById<View>(R.id.panel_volume).parent as View).clipToOutline shouldBe true
+
+        view.findViewById<View>(QuickPanelDetail.VOLUME_IDS[12]).performClick()
+        view.isChecked(QuickPanelDetail.VOLUME_IDS[9]) shouldBe false
+        view.isChecked(QuickPanelDetail.VOLUME_IDS[12]) shouldBe true
+        lastActions(2) shouldBe listOf(QuickPanelAction.Volume(12))
     }
 
     @Test
-    fun `modes, switches and presets do what they say`() {
+    fun `showing the panel sends nothing`() {
+        show(content())
+        shadowOf(context as android.app.Application).broadcastIntents.shouldBeEmpty()
+    }
+
+    @Test
+    fun `modes, switches and presets change at once and do what they say`() {
         val content = content()
         val view = show(content)
+        val current = content.modes.indexOfFirst { it.isSelected }
+        val other = content.modes.indices.first { it != current }
+        view.isChecked(QuickPanelDetail.MODE_IDS[current]) shouldBe true
 
-        view.all(R.id.panel_mode)[1].performClick()
-        lastBroadcast() shouldBe QuickPanelActionReceiver.intent(context, QuickPanelAction.Mode(content.modes[1].mode)).action
+        view.findViewById<View>(QuickPanelDetail.MODE_IDS[other]).performClick()
+        view.isChecked(QuickPanelDetail.MODE_IDS[current]) shouldBe false
+        view.isChecked(QuickPanelDetail.MODE_IDS[other]) shouldBe true
+        lastActions(2) shouldBe listOf(QuickPanelAction.Mode(content.modes[other].mode))
 
-        view.all(R.id.panel_tile)[0].performClick()
-        lastBroadcast() shouldBe
-                QuickPanelActionReceiver.intent(context, QuickPanelAction.Toggle(Control.EQUALIZER, false)).action
+        // Twice without an update in between
+        val equalizer = view.all(R.id.panel_tile)[0] as CompoundButton
+        equalizer.isChecked shouldBe true
+        equalizer.performClick()
+        equalizer.isChecked shouldBe false
+        lastActions(1) shouldBe listOf(QuickPanelAction.Toggle(Control.EQUALIZER, false))
+        equalizer.performClick()
+        lastActions(1) shouldBe listOf(QuickPanelAction.Toggle(Control.EQUALIZER, true))
 
         content.presets.count { it.isSelected } shouldBe 1
         view.all(R.id.panel_preset).last().performClick()

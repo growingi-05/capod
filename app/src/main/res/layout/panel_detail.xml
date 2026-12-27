@@ -1,23 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shown by Samsung's quick settings, so only what RemoteViews allow. More than 312dp scrolls. -->
+<!-- Shown by Samsung's quick settings, so only what RemoteViews allow. What is taller than about 350dp scrolls. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingHorizontal="17dp">
 
+    <!-- The checked step draws the bar from the start up to itself. -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="46dp">
+        android:layout_height="48dp"
+        android:background="@drawable/panel_volume_bar"
+        android:clipToOutline="true">
 
-        <ProgressBar
+        <RadioGroup
             android:id="@+id/panel_volume"
-            style="@android:style/Widget.ProgressBar.Horizontal"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:importantForAccessibility="no"
-            android:indeterminateOnly="false"
-            android:progressDrawable="@drawable/panel_volume_bar" />
+            android:clipChildren="false"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/panel_volume_0"
+                style="@style/PanelVolumeStep"
+                android:background="@null" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_1"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_2"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_3"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_4"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_5"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_6"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_7"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_8"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_9"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_10"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_11"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_12"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_13"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_14"
+                style="@style/PanelVolumeStep" />
+
+            <RadioButton
+                android:id="@+id/panel_volume_15"
+                style="@style/PanelVolumeStep" />
+        </RadioGroup>
 
         <ImageView
             android:layout_width="24dp"
@@ -27,36 +94,59 @@
             android:importantForAccessibility="no"
             android:src="@drawable/ic_quick_volume"
             android:tint="#FF8E8E93" />
-
-        <LinearLayout
-            android:id="@+id/panel_volume_steps"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal" />
     </FrameLayout>
 
     <LinearLayout
         android:id="@+id/panel_batteries"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="14dp"
         android:gravity="center"
         android:orientation="horizontal" />
 
-    <LinearLayout
-        android:id="@+id/panel_modes"
+    <FrameLayout
+        android:id="@+id/panel_mode_bar"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:layout_marginTop="8dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="14dp"
         android:background="@drawable/panel_mode_bar"
-        android:orientation="horizontal"
-        android:padding="4dp" />
+        android:padding="4dp">
+
+        <RadioGroup
+            android:id="@+id/panel_modes"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/panel_mode_0"
+                style="@style/PanelMode" />
+
+            <RadioButton
+                android:id="@+id/panel_mode_1"
+                style="@style/PanelMode" />
+
+            <RadioButton
+                android:id="@+id/panel_mode_2"
+                style="@style/PanelMode" />
+
+            <RadioButton
+                android:id="@+id/panel_mode_3"
+                style="@style/PanelMode" />
+        </RadioGroup>
+
+        <LinearLayout
+            android:id="@+id/panel_mode_icons"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal" />
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/panel_mode_labels"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="1dp"
+        android:layout_marginTop="4dp"
         android:orientation="horizontal"
         android:paddingHorizontal="4dp" />
 
@@ -64,7 +154,9 @@
         android:id="@+id/panel_tiles"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginStart="-4dp"
+        android:layout_marginEnd="-4dp"
+        android:layout_marginTop="14dp"
         android:orientation="vertical" />
 
     <LinearLayout

@@ -19,12 +19,16 @@ import javax.inject.Inject
 class QuickPanelActionReceiver : BroadcastReceiver() {
 
     @Inject lateinit var controller: QuickPanelController
+    @Inject lateinit var panelDetail: QuickPanelDetail
     @Inject @AppScope lateinit var appScope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
-        val action = intent.action?.removePrefix(PREFIX)?.let { QuickPanelAction.parse(it) }
+        val action = intent.action?.removePrefix(PREFIX)?.let { QuickPanelAction.parse(it) }?.let {
+            if (intent.hasExtra(EXTRA_CHECKED)) it.switched(intent.getBooleanExtra(EXTRA_CHECKED, false)) else it
+        }
         log(TAG, INFO) { "onReceive(): $action" }
         if (action == null) return
+        panelDetail.onTap()
         val pending = goAsync()
         appScope.launch {
             try {
@@ -50,6 +54,8 @@ class QuickPanelActionReceiver : BroadcastReceiver() {
 
     companion object {
         private val TAG = logTag("QuickPanel", "ActionReceiver")
+        /** RemoteViews.EXTRA_CHECKED, which is newer than the oldest Android version this runs on. */
+        private const val EXTRA_CHECKED = "android.widget.extra.CHECKED"
         private const val PREFIX = "eu.darken.capod.quickpanel/"
 
         /** The action goes into the intent's own action: extras alone don't tell pending intents apart. */
