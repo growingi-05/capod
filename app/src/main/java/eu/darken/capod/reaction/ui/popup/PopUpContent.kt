@@ -87,7 +87,7 @@ fun PopUpContent(
     val solidColor = if (isDark) Color(0xFF1C1C1E) else Color.White
     val cardBgColor = when (background) {
         PopUpBackground.SOLID -> solidColor
-        PopUpBackground.GLASS -> solidColor.copy(alpha = if (isDark) 0.55f else 0.6f)
+        PopUpBackground.GLASS -> solidColor.copy(alpha = if (isDark) 0.55f else 0.72f)
         PopUpBackground.GLASS_WITHOUT_BLUR -> solidColor.copy(alpha = 0.95f)
     }
     val isGlass = background != PopUpBackground.SOLID

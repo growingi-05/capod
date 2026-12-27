@@ -87,7 +87,11 @@ internal fun QuickPanel(
     val isDark = isSystemInDarkTheme()
     val content = if (isDark) Color.White else Color.Black
     val background = (if (isDark) Color(0xFF1C1C1E) else Color.White).copy(
-        alpha = if (isBlurred) 0.6f else 0.97f,
+        alpha = when {
+            !isBlurred -> 0.97f
+            isDark -> 0.6f
+            else -> 0.72f
+        },
     )
     val shape = RoundedCornerShape(QUICK_PANEL_CORNER)
     val device = state.controls.device

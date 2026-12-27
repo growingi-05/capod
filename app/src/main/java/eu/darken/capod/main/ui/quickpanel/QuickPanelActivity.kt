@@ -45,6 +45,10 @@ class QuickPanelActivity : Activity2() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val density = resources.displayMetrics.density
+        // First, because creating the decor view resets the size of a floating window.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window.setGlassBackground(QUICK_PANEL_CORNER.value * density) { isBlurred = it }
+        }
         window.setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
         window.attributes = window.attributes.apply { y = (MARGIN_DP * density).roundToInt() }
         window.setLayout(
@@ -54,9 +58,6 @@ class QuickPanelActivity : Activity2() {
             ),
             ViewGroup.LayoutParams.WRAP_CONTENT,
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window.setGlassBackground(QUICK_PANEL_CORNER.value * density) { isBlurred = it }
-        }
         if (savedInstanceState == null) startLiveListen = intent.getBooleanExtra(EXTRA_START_LIVE_LISTEN, false)
 
         setContent {
