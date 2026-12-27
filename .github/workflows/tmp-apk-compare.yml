@@ -8,21 +8,15 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Compare signer and version
-        run: |
-          for r in 45739258244 52052724268; do
-            gh run download $r -R ${{ github.repository }} -n capod-debug-apk -D apk/$r
-            f=$(find apk/$r -name '*.apk'); cp "$f" $r.apk
-            echo "CMP == $r $(stat -c %s $r.apk) bytes sha256 $(sha256sum < $r.apk)"
-            BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
-            $BT/apksigner verify --verbose --print-certs $r.apk | grep -E "SHA-256|Verified|DN" | sed 's/^/CMP /' || true
-            $BT/aapt2 dump badging $r.apk | grep -E "^package|dkVersion|native-code" | sed 's/^/CMP /'
-            unzip -l $r.apk | awk '{print $4}' | sort > $r.lst
-          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { java-version: '17', distribution: temurin }
+      - uses: gradle/actions/setup-gradle@v3
+      - run: chmod +x gradlew && ./gradlew assembleFossDebug -x test -x lint
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -34,14 +28,5 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back none
-          script: |
-            adb install 45739258244.apk 2>&1 | sed 's/^/CMP old /'
-            (adb install -r 52052724268.apk 2>&1 || true) | sed 's/^/CMP update /'
-            adb uninstall eu.darken.capod 2>&1 | sed 's/^/CMP uninstall /'
-            adb install 52052724268.apk 2>&1 | sed 's/^/CMP fresh /'
-            adb install -r 52052724268.apk 2>&1 | sed 's/^/CMP again /'
-            adb shell monkey -p eu.darken.capod -c android.intent.category.LAUNCHER 1 | tail -1
-            sleep 10
-            adb shell "pidof eu.darken.capod" | sed 's/^/CMP running pid /'
-            adb logcat -d -b crash | sed 's/^/CMP crash /' | head -20
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          script: bash fakes/check.sh

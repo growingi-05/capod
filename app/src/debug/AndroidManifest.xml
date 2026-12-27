@@ -22,6 +22,9 @@
                 <action android:name="eu.darken.capod.DEBUG_POPUP_FLASH" />
             </intent-filter>
         </receiver>
+        <receiver android:name="eu.darken.capod.debug.press.PressTestReceiver" android:exported="true">
+            <intent-filter><action android:name="eu.darken.capod.PRESS_TEST" /></intent-filter>
+        </receiver>
     </application>
 
 </manifest>
