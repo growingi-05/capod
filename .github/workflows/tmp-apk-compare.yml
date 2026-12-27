@@ -14,7 +14,7 @@ jobs:
     steps:
       - name: Compare signer and version
         run: |
-          for r in 45739258244 52048486723 52051343266; do
+          for r in 45739258244 52052724268; do
             gh run download $r -R ${{ github.repository }} -n capod-debug-apk -D apk/$r
             f=$(find apk/$r -name '*.apk'); cp "$f" $r.apk
             echo "CMP == $r $(stat -c %s $r.apk) bytes sha256 $(sha256sum < $r.apk)"
@@ -23,8 +23,6 @@ jobs:
             $BT/aapt2 dump badging $r.apk | grep -E "^package|dkVersion|native-code" | sed 's/^/CMP /'
             unzip -l $r.apk | awk '{print $4}' | sort > $r.lst
           done
-          echo "CMP == non-dex/res entries only in newest vs oldest"
-          diff 45739258244.lst 52051343266.lst | grep -v ' res/' | head -40 | sed 's/^/CMP /' || true
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -38,6 +36,12 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back none
           script: |
-            echo "CMP old: $(adb install 45739258244.apk 2>&1 | tail -1)"
-            echo "CMP update: $(adb install -r 52051343266.apk 2>&1 | tail -1)"
-            adb shell dumpsys package eu.darken.capod | grep -E "versionName|versionCode" | sed 's/^/CMP /'
+            adb install 45739258244.apk 2>&1 | sed 's/^/CMP old /'
+            (adb install -r 52052724268.apk 2>&1 || true) | sed 's/^/CMP update /'
+            adb uninstall eu.darken.capod 2>&1 | sed 's/^/CMP uninstall /'
+            adb install 52052724268.apk 2>&1 | sed 's/^/CMP fresh /'
+            adb install -r 52052724268.apk 2>&1 | sed 's/^/CMP again /'
+            adb shell monkey -p eu.darken.capod -c android.intent.category.LAUNCHER 1 | tail -1
+            sleep 10
+            adb shell "pidof eu.darken.capod" | sed 's/^/CMP running pid /'
+            adb logcat -d -b crash | sed 's/^/CMP crash /' | head -20
