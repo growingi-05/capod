@@ -3,6 +3,7 @@ package eu.darken.capod.monitor.core.aap
 import android.view.KeyEvent
 import eu.darken.capod.common.MediaControl
 import eu.darken.capod.common.VoiceAssistantLauncher
+import eu.darken.capod.common.music.MusicSessionControl
 import eu.darken.capod.monitor.core.companion.CompanionLinkReminder
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
@@ -13,8 +14,11 @@ import eu.darken.capod.pods.core.apple.aap.protocol.StemPressEvent
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
+import eu.darken.capod.reaction.core.camera.CameraRemote
 import eu.darken.capod.reaction.core.stem.StemAction
 import eu.darken.capod.reaction.core.stem.StemActionsConfig
+import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -23,11 +27,13 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
+import testhelpers.TestTimeSource
 import testhelpers.upgrade.fakeUpgradeRepo
 
 class StemPressReactionTest : BaseTest() {
@@ -36,6 +42,31 @@ class StemPressReactionTest : BaseTest() {
     private val addressB = "BB:BB:BB:BB:BB:BB"
     private val reminder = mockk<CompanionLinkReminder>(relaxed = true)
     private val isPro = MutableStateFlow(true)
+
+    private val overrides = MutableStateFlow(PressOverrides())
+    private val musicSessionControl = mockk<MusicSessionControl>()
+    private val cameraRemote = mockk<CameraRemote>()
+    private val diagnostics = PressDiagnostics()
+
+    private fun TestScope.createReaction(
+        aapManager: AapConnectionManager,
+        profilesRepo: DeviceProfilesRepo,
+        mediaControl: MediaControl,
+        voiceAssistantLauncher: VoiceAssistantLauncher = mockk(relaxed = true),
+    ) = StemPressReaction(
+        aapManager = aapManager,
+        profilesRepo = profilesRepo,
+        mediaControl = mediaControl,
+        voiceAssistantLauncher = voiceAssistantLauncher,
+        companionLinkReminder = reminder,
+        upgradeRepo = fakeUpgradeRepo(isPro),
+        pressOverridesSource = mockk { every { this@mockk.overrides } returns this@StemPressReactionTest.overrides },
+        musicSessionControl = musicSessionControl,
+        cameraRemote = cameraRemote,
+        diagnostics = diagnostics,
+        timeSource = TestTimeSource(),
+        appScope = this,
+    )
 
     private fun profile(address: String, stemActions: StemActionsConfig) = AppleDeviceProfile(
         label = "Test",
@@ -58,7 +89,7 @@ class StemPressReactionTest : BaseTest() {
             every { this@mockk.profiles } returns flowOf(profiles)
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
 
         val job = launch { reaction.monitor().collect {} }
 
@@ -85,7 +116,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
 
         val job = launch { reaction.monitor().collect {} }
 
@@ -117,7 +148,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
 
         val job = launch { reaction.monitor().collect {} }
 
@@ -153,7 +184,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -196,7 +227,7 @@ class StemPressReactionTest : BaseTest() {
         val mediaControl = mockk<MediaControl>(relaxed = true) {
             every { toggleMuteMusic() } returns false
         }
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.LONG, StemPressEvent.Bud.LEFT))
@@ -231,7 +262,7 @@ class StemPressReactionTest : BaseTest() {
         val mediaControl = mockk<MediaControl>(relaxed = true) {
             every { toggleMuteMusic() } returns true
         }
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.LONG, StemPressEvent.Bud.LEFT))
@@ -257,7 +288,7 @@ class StemPressReactionTest : BaseTest() {
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
         val voiceAssistantLauncher = mockk<VoiceAssistantLauncher>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, voiceAssistantLauncher, reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl, voiceAssistantLauncher)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.LONG, StemPressEvent.Bud.RIGHT))
@@ -300,7 +331,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -337,7 +368,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -367,7 +398,7 @@ class StemPressReactionTest : BaseTest() {
             every { this@mockk.profiles } returns flowOf(listOf<DeviceProfile>(noCycleProfile))
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -391,7 +422,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+        val reaction = createReaction(aapManager, profilesRepo, mediaControl)
 
         val job = launch { reaction.monitor().collect {} }
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -400,5 +431,99 @@ class StemPressReactionTest : BaseTest() {
         coVerify(exactly = 0) { mediaControl.sendPlayPause() }
 
         job.cancel()
+    }
+
+    private fun runOverrideTest(
+        press: StemPressEvent.PressType,
+        stemActions: StemActionsConfig = StemActionsConfig(),
+        address: String = addressA,
+        verify: suspend (MediaControl) -> Unit,
+    ) = runTest(UnconfinedTestDispatcher()) {
+        isPro.value = false
+        val events = MutableSharedFlow<Pair<String, StemPressEvent>>(extraBufferCapacity = 8)
+        val aapManager = mockk<AapConnectionManager>(relaxed = true) { every { stemPressEvents } returns events }
+        val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
+            every { profiles } returns flowOf(listOf<DeviceProfile>(profile(addressA, stemActions)))
+        }
+        val mediaControl = mockk<MediaControl>(relaxed = true)
+        val job = launch { createReaction(aapManager, profilesRepo, mediaControl).monitor().collect {} }
+
+        events.emit(address to StemPressEvent(press, StemPressEvent.Bud.LEFT))
+        advanceUntilIdle()
+        verify(mediaControl)
+
+        job.cancel()
+    }
+
+    private fun sentTo(label: String) = MusicSessionControl.Result.Sent(
+        target = mockk {
+            every { this@mockk.label } returns label
+            coEvery { isPlayingAfterwards() } returns true
+        },
+        sessions = emptyList(),
+    )
+
+    @Test
+    fun `music control sends default presses to the music app without a media key`() {
+        overrides.value = PressOverrides(musicControl = true)
+        every { musicSessionControl.dispatch(any()) } returns sentTo("Music")
+
+        runOverrideTest(StemPressEvent.PressType.SINGLE) { mediaControl ->
+            verify(exactly = 1) { musicSessionControl.dispatch(MusicSessionControl.Command.PLAY_PAUSE) }
+            coVerify(exactly = 1) { mediaControl.onUserTookOver() }
+            coVerify(exactly = 0) { mediaControl.sendPlayPause() }
+            val outcome = diagnostics.last.value!!.outcome as PressDiagnostics.Outcome.MusicApp
+            outcome.label shouldBe "Music"
+            outcome.isPlaying shouldBe true
+        }
+        runOverrideTest(StemPressEvent.PressType.DOUBLE) { mediaControl ->
+            verify(exactly = 1) { musicSessionControl.dispatch(MusicSessionControl.Command.NEXT) }
+            coVerify(exactly = 0) { mediaControl.sendKey(any()) }
+        }
+    }
+
+    @Test
+    fun `music control falls back to the media key when no music app or a call has to get it`() {
+        overrides.value = PressOverrides(musicControl = true)
+        listOf(
+            MusicSessionControl.Result.NoMusicApp(emptyList()),
+            MusicSessionControl.Result.NoAccess,
+            MusicSessionControl.Result.InCall,
+        ).forEach { result ->
+            every { musicSessionControl.dispatch(any()) } returns result
+            runOverrideTest(StemPressEvent.PressType.SINGLE) { mediaControl ->
+                coVerify(exactly = 1) { mediaControl.sendPlayPause() }
+            }
+        }
+    }
+
+    @Test
+    fun `a single press takes a photo while the camera is open`() {
+        overrides.value = PressOverrides(musicControl = true, cameraShutter = true)
+        coEvery { cameraRemote.shoot() } returns true
+        every { musicSessionControl.dispatch(any()) } returns sentTo("Music")
+
+        runOverrideTest(StemPressEvent.PressType.SINGLE) { mediaControl ->
+            coVerify(exactly = 1) { cameraRemote.shoot() }
+            verify(exactly = 0) { musicSessionControl.dispatch(any()) }
+            coVerify(exactly = 0) { mediaControl.sendPlayPause() }
+        }
+        runOverrideTest(StemPressEvent.PressType.DOUBLE) {
+            coVerify(exactly = 1) { cameraRemote.shoot() }
+            verify(exactly = 1) { musicSessionControl.dispatch(MusicSessionControl.Command.NEXT) }
+        }
+    }
+
+    @Test
+    fun `a press claimed for the camera still plays or pauses when there is no shutter`() {
+        overrides.value = PressOverrides(cameraShutter = true)
+        coEvery { cameraRemote.shoot() } returns false
+
+        runOverrideTest(StemPressEvent.PressType.SINGLE) { mediaControl ->
+            coVerify(exactly = 1) { mediaControl.sendPlayPause() }
+        }
+        runOverrideTest(StemPressEvent.PressType.SINGLE, address = addressB) { mediaControl ->
+            coVerify(exactly = 0) { mediaControl.sendPlayPause() }
+        }
     }
 }

@@ -126,6 +126,7 @@ fun PressControlsScreenHost(
                 )
             )
         },
+        extras = { PressExtrasCardHost() },
     )
 }
 
@@ -151,6 +152,7 @@ fun PressControlsScreen(
         AapSetting.EndCallMuteMic.EndCallMode,
     ) -> Unit = { _, _ -> },
     onGrantOverlayPermission: () -> Unit = {},
+    extras: @Composable () -> Unit = {},
 ) {
     var showResetDialog by remember { mutableStateOf(false) }
 
@@ -245,6 +247,11 @@ fun PressControlsScreen(
                         enabled = state.isAapReady,
                     )
                 }
+            }
+
+            // ── Music during games and camera shutter (app-wide) ──────────────
+            if (hasStemConfig) {
+                item("extras_card") { extras() }
             }
 
             // ── Press mappings (profile-scoped, Pro-gated) ────────────────────

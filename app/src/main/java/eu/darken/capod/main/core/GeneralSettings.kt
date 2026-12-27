@@ -102,6 +102,14 @@ class GeneralSettings @Inject constructor(
 
     val hideEqualizerWhileOff = dataStore.createValue("ui.overview.equalizer.off.hidden", false)
 
+    /** See MusicSessionControl. */
+    val isMusicSessionControlEnabled = dataStore.createValue("reaction.press.music_session.enabled", false)
+
+    /** See CameraRemote. */
+    val isCameraRemoteEnabled = dataStore.createValue("reaction.press.camera.enabled", false)
+
+    val liveListenGain = dataStore.createValue("live_listen.gain", 1.5f)
+
     val themeMode = dataStore.createValue(
         "core.ui.theme.mode", ThemeMode.SYSTEM, json,
         onErrorFallbackToDefault = BuildConfigWrap.BUILD_TYPE != BuildConfigWrap.BuildType.DEV,

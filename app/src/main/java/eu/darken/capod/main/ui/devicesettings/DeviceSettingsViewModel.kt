@@ -679,6 +679,17 @@ class DeviceSettingsViewModel @Inject constructor(
         navTo(Nav.Main.Equalizer(profileId = profileId))
     }
 
+    fun navToHeartRate() = launch {
+        log(TAG, INFO) { "navToHeartRate()" }
+        val profileId = targetProfileId.value ?: return@launch
+        navTo(Nav.Main.HeartRate(profileId = profileId))
+    }
+
+    fun navToLiveListen() {
+        log(TAG, INFO) { "navToLiveListen()" }
+        navTo(Nav.Main.LiveListen)
+    }
+
     fun navToEditProfile() = launch {
         log(TAG, INFO) { "navToEditProfile()" }
         val profileId = targetProfileId.value ?: return@launch

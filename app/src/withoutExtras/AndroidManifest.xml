@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged in by -Pcapod.withoutExtras: the same app without the camera remote and Live Listen, whose access some
+     phones take as a reason to refuse an app from outside a store. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.RECORD_AUDIO"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"
+        tools:node="remove" />
+
+    <application>
+        <service
+            android:name="eu.darken.capod.reaction.core.camera.CameraRemoteService"
+            tools:node="remove" />
+        <service
+            android:name="eu.darken.capod.common.livelisten.LiveListenService"
+            tools:node="remove" />
+    </application>
+
+</manifest>

@@ -41,6 +41,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.darken.capod.BuildConfig
 import eu.darken.capod.R
 import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
@@ -66,6 +67,7 @@ import eu.darken.capod.main.ui.devicesettings.cards.ReactionsCard
 import eu.darken.capod.main.ui.overview.cards.components.CompanionLinkBanner
 import eu.darken.capod.main.ui.overview.cards.components.MissingPairedDeviceBanner
 import eu.darken.capod.main.ui.devicesettings.cards.SoundCard
+import eu.darken.capod.main.ui.devicesettings.cards.ToolsCard
 import eu.darken.capod.main.ui.devicesettings.cards.buildDeviceInfoDetailItems
 import eu.darken.capod.main.ui.devicesettings.cards.buildModelLabel
 import eu.darken.capod.main.ui.devicesettings.cards.rememberDeviceInfoDetailLabels
@@ -212,6 +214,8 @@ fun DeviceSettingsScreenHost(
         onDynamicEndOfChargeChange = { vm.setDynamicEndOfCharge(it) },
         onDeviceNameChange = { vm.setDeviceName(it) },
         onPressControlsClick = { vm.navToPressControls() },
+        onHeartRateClick = { vm.navToHeartRate() },
+        onLiveListenClick = { vm.navToLiveListen() },
         onEditProfile = { vm.navToEditProfile() },
         onForceConnect = { vm.forceConnect() },
         onUpgrade = { vm.launchUpgrade() },
@@ -261,6 +265,8 @@ fun DeviceSettingsScreen(
     onDynamicEndOfChargeChange: (Boolean) -> Unit = {},
     onDeviceNameChange: (String) -> Unit = {},
     onPressControlsClick: () -> Unit = {},
+    onHeartRateClick: () -> Unit = {},
+    onLiveListenClick: () -> Unit = {},
     onEditProfile: () -> Unit = {},
     onForceConnect: () -> Unit = {},
     onUpgrade: () -> Unit = {},
@@ -625,6 +631,18 @@ fun DeviceSettingsScreen(
                             onPressControlsClick = onPressControlsClick,
                             onVolumeSwipeChange = onVolumeSwipeChange,
                             onVolumeSwipeLengthChange = onVolumeSwipeLengthChange,
+                        )
+                    }
+                }
+
+                // ── Tools ────────────────────────────────────
+                if (features.hasHeartRate || BuildConfig.WITH_EXTRAS) {
+                    item("tools_section") {
+                        ToolsCard(
+                            showHeartRate = features.hasHeartRate,
+                            showLiveListen = BuildConfig.WITH_EXTRAS,
+                            onHeartRateClick = onHeartRateClick,
+                            onLiveListenClick = onLiveListenClick,
                         )
                     }
                 }

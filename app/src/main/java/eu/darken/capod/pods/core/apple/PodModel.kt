@@ -325,6 +325,7 @@ enum class PodModel(
             hasSleepDetection = true,
             hasDynamicEndOfCharge = true,
             hasCustomEq = true,
+            hasHeartRate = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 8f, chargeFractionPerHour = 1.5f),
         caseSpec = CaseSpec(fullPairRecharges = 2.0f),
@@ -688,6 +689,7 @@ enum class PodModel(
          * on connect and accept writes to it.
          */
         val hasDynamicEndOfCharge: Boolean = false,
+        val hasHeartRate: Boolean = false,
     )
 
     /**

@@ -277,7 +277,7 @@ private fun StemActionDropdown(
 }
 
 @Composable
-private fun StemAction.label(): String = when (this) {
+internal fun StemAction.label(): String = when (this) {
     is StemAction.None -> stringResource(R.string.press_action_none)
     is StemAction.NoAction -> stringResource(R.string.press_action_no_action)
     is StemAction.PlayPause -> stringResource(R.string.press_action_play_pause)

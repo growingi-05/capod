@@ -51,6 +51,27 @@
         android:name="android.software.companion_device_setup"
         android:required="false" />
 
+    <!-- Live Listen -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <!-- Tell music apps from games (MusicSessionControl) and find the camera apps (CameraRemoteService) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
+        </intent>
+    </queries>
+
     <application
         android:name=".App"
         android:allowBackup="true"
@@ -172,6 +193,37 @@
                 <action android:name="android.companion.CompanionDeviceService" />
             </intent-filter>
         </service>
+
+        <service
+            android:name=".common.music.MusicSessionListenerService"
+            android:exported="true"
+            android:label="@string/music_session_service_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.default_autobind_listenerservice"
+                android:value="false" />
+        </service>
+
+        <service
+            android:name=".reaction.core.camera.CameraRemoteService"
+            android:exported="true"
+            android:label="@string/camera_remote_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/camera_remote_service" />
+        </service>
+
+        <service
+            android:name=".common.livelisten.LiveListenService"
+            android:foregroundServiceType="microphone"
+            android:exported="false" />
 
         <service
             android:name=".main.ui.tile.AncTileService"
