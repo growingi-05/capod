@@ -224,6 +224,19 @@
         </service>
 
         <service
+            android:name=".main.ui.quickpanel.QuickPanelService"
+            android:exported="true"
+            android:label="@string/quick_panel_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/quick_panel_service" />
+        </service>
+
+        <service
             android:name=".common.livelisten.LiveListenService"
             android:foregroundServiceType="microphone"
             android:exported="false" />
@@ -282,6 +295,17 @@
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
+        </service>
+
+        <service
+            android:name=".main.ui.tile.QuickPanelTileService"
+            android:exported="true"
+            android:icon="@drawable/device_earbuds_generic_both"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
         </service>
 
         <!-- Opened by holding a tile -->

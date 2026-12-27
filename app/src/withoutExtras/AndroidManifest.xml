@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Merged in by -Pcapod.withoutExtras: the same app without the camera remote and Live Listen, whose access some
+<!-- Merged in by -Pcapod.withoutExtras: the same app without the camera remote, quick settings overlay and Live Listen, whose access some
      phones take as a reason to refuse an app from outside a store. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -14,6 +14,9 @@
     <application>
         <service
             android:name="eu.darken.capod.reaction.core.camera.CameraRemoteService"
+            tools:node="remove" />
+        <service
+            android:name="eu.darken.capod.main.ui.quickpanel.QuickPanelService"
             tools:node="remove" />
         <service
             android:name="eu.darken.capod.common.livelisten.LiveListenService"

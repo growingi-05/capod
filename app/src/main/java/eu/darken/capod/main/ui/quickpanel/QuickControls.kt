@@ -13,10 +13,12 @@ import eu.darken.capod.common.livelisten.LiveListen
 import eu.darken.capod.common.livelisten.LiveListenService
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
+import eu.darken.capod.monitor.core.visibleAncModes
 import eu.darken.capod.monitor.core.heartrate.HeartRateMonitor
 import eu.darken.capod.monitor.core.heartrate.HeartRateTracker
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
+import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -66,6 +68,13 @@ class QuickControls @Inject constructor(
         /** Only what the connected earbuds support. */
         val toggles: List<Toggle>,
     ) {
+        val isConnected: Boolean get() = device?.isAapReady == true
+
+        val modes: List<AapSetting.AncMode.Value>
+            get() = if (isConnected && device?.ancMode != null) device.visibleAncModes else emptyList()
+
+        val currentMode: AapSetting.AncMode.Value? get() = device?.pendingAncMode ?: device?.ancMode?.current
+
         fun toggle(control: Control): Toggle? = toggles.firstOrNull { it.control == control }
     }
 
@@ -94,6 +103,11 @@ class QuickControls @Inject constructor(
         }
     }
 
+    fun setMode(mode: AapSetting.AncMode.Value) {
+        log(TAG, INFO) { "setMode($mode)" }
+        send { AapCommand.SetAncMode(mode) }
+    }
+
     fun send(command: (PodDevice) -> AapCommand?) {
         appScope.launch {
             val device = deviceMonitor.primaryDeviceByTier.first() ?: return@launch
@@ -119,15 +133,15 @@ class QuickControls @Inject constructor(
         ): List<Toggle> {
             if (device?.isAapReady != true) return emptyList()
             return buildList {
-                device.conversationalAwareness?.let { add(Toggle(Control.CONVERSATION, it.enabled)) }
+                device.customEq?.let { add(Toggle(Control.EQUALIZER, it.enabled)) }
                 if (device.model.features.hasHeartRate) {
                     add(Toggle(Control.HEART_RATE, isOn = heartRate != null, heartRate = heartRate))
                 }
+                device.conversationalAwareness?.let { add(Toggle(Control.CONVERSATION, it.enabled)) }
                 if (withLiveListen) {
                     add(Toggle(Control.LIVE_LISTEN, liveListen == LiveListen.Status.RUNNING, liveListen = liveListen))
                 }
                 device.personalizedVolume?.let { add(Toggle(Control.PERSONALIZED_VOLUME, it.enabled)) }
-                device.customEq?.let { add(Toggle(Control.EQUALIZER, it.enabled)) }
                 device.sleepDetection?.let { add(Toggle(Control.SLEEP, it.enabled)) }
             }
         }

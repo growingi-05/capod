@@ -1,10 +1,13 @@
 package eu.darken.capod.main.ui.settings.general
 
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
+import androidx.compose.material.icons.automirrored.twotone.VolumeUp
 import androidx.compose.material.icons.twotone.AccountTree
 import androidx.compose.material.icons.twotone.BatteryStd
 import androidx.compose.material.icons.twotone.BlurOn
@@ -28,8 +31,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import eu.darken.capod.BuildConfig
 import eu.darken.capod.R
 import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
@@ -45,6 +51,7 @@ import eu.darken.capod.common.theming.ThemeColor
 import eu.darken.capod.common.theming.ThemeMode
 import eu.darken.capod.common.theming.ThemeState
 import eu.darken.capod.common.theming.ThemeStyle
+import eu.darken.capod.main.ui.quickpanel.QuickPanelService
 
 @Composable
 fun GeneralSettingsScreenHost(vm: GeneralSettingsViewModel = hiltViewModel()) {
@@ -176,6 +183,7 @@ fun GeneralSettingsScreen(
                     requiresUpgrade = state.isUpgradeLocked && !isMaterialYouActive,
                 )
             }
+            if (BuildConfig.WITH_EXTRAS) item { QuickPanelItem() }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 item {
                     SettingsSwitchItem(
@@ -295,6 +303,24 @@ private fun previewGeneralState(isPro: Boolean) = GeneralSettingsViewModel.State
     hideUnmatchedDevices = false,
     themeState = ThemeState(),
 )
+
+@Composable
+private fun QuickPanelItem() {
+    val context = LocalContext.current
+    var isEnabled by remember { mutableStateOf(false) }
+    // The switch lives in the system's accessibility settings.
+    LifecycleResumeEffect(Unit) {
+        isEnabled = QuickPanelService.isEnabled(context)
+        onPauseOrDispose { }
+    }
+    SettingsSwitchItem(
+        icon = Icons.AutoMirrored.TwoTone.VolumeUp,
+        title = stringResource(R.string.quick_panel_service_label),
+        subtitle = stringResource(R.string.settings_quick_panel_description),
+        checked = isEnabled,
+        onCheckedChange = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+    )
+}
 
 @Preview2
 @Composable

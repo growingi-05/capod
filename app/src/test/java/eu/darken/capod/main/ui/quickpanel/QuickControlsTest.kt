@@ -40,8 +40,8 @@ class QuickControlsTest : BaseTest() {
     @Test
     fun `only what the earbuds report is offered`() {
         toggles(device()).map { it.control to it.isOn } shouldContainExactly listOf(
-            Control.CONVERSATION to true,
             Control.HEART_RATE to false,
+            Control.CONVERSATION to true,
             Control.LIVE_LISTEN to false,
             Control.PERSONALIZED_VOLUME to false,
         )

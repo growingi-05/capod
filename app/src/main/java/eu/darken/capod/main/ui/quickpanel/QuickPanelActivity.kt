@@ -4,13 +4,14 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
-import android.view.ViewGroup
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,7 +31,6 @@ import eu.darken.capod.main.core.currentThemeState
 import eu.darken.capod.main.core.themeStateInEffect
 import eu.darken.capod.main.ui.MainActivity
 import javax.inject.Inject
-import kotlin.math.roundToInt
 
 /** The panel that opens on holding one of the quick settings tiles. */
 @AndroidEntryPoint
@@ -44,20 +44,14 @@ class QuickPanelActivity : Activity2() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val density = resources.displayMetrics.density
-        // First, because creating the decor view resets the size of a floating window.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window.setGlassBackground(QUICK_PANEL_CORNER.value * density) { isBlurred = it }
-        }
-        window.setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-        window.attributes = window.attributes.apply { y = (MARGIN_DP * density).roundToInt() }
-        window.setLayout(
-            minOf(
-                resources.displayMetrics.widthPixels - (2 * MARGIN_DP * density).roundToInt(),
-                (MAX_WIDTH_DP * density).roundToInt(),
-            ),
-            ViewGroup.LayoutParams.WRAP_CONTENT,
+        // The panel is dark in light mode too, like the quick settings.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window.setGlassBackground(cornerPx = 0f, blurRadiusDp = PANEL_BLUR_RADIUS_DP) { isBlurred = it }
+        }
         if (savedInstanceState == null) startLiveListen = intent.getBooleanExtra(EXTRA_START_LIVE_LISTEN, false)
 
         setContent {
@@ -90,13 +84,7 @@ class QuickPanelActivity : Activity2() {
             }
             LaunchedEffect(vm) {
                 vm.events.collect { event ->
-                    when (event) {
-                        QuickPanelViewModel.Event.OpenBluetoothSettings -> open(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
-                        QuickPanelViewModel.Event.OpenUpgrade -> open(
-                            Intent(this@QuickPanelActivity, MainActivity::class.java)
-                                .putExtra(MainActivity.EXTRA_NAVIGATE_TO_UPGRADE, true)
-                        )
-                    }
+                    open(event.toIntent(this@QuickPanelActivity))
                 }
             }
 
@@ -107,8 +95,10 @@ class QuickPanelActivity : Activity2() {
                         isBlurred = isBlurred,
                         onModeSelected = { mode -> vm.setMode(mode) },
                         onVolumeChange = { volume -> vm.setVolume(volume) },
+                        onPresetSelected = { preset -> vm.setPreset(preset) },
                         onToggle = onToggle,
                         onConnect = { vm.connect() },
+                        onClose = { finish() },
                         onOpenApp = { open(Intent(this, MainActivity::class.java)) },
                     )
                 }
@@ -128,8 +118,6 @@ class QuickPanelActivity : Activity2() {
     }
 
     companion object {
-        private const val MARGIN_DP = 12
-        private const val MAX_WIDTH_DP = 420
         private const val EXTRA_START_LIVE_LISTEN = "start_live_listen"
         private const val ACTION_START_LIVE_LISTEN = "eu.darken.capod.action.START_LIVE_LISTEN"
 
@@ -143,4 +131,12 @@ class QuickPanelActivity : Activity2() {
                 }
             }
     }
+}
+
+internal const val PANEL_BLUR_RADIUS_DP = 60
+
+internal fun QuickPanelController.Event.toIntent(context: Context): Intent = when (this) {
+    QuickPanelController.Event.OpenBluetoothSettings -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+    QuickPanelController.Event.OpenUpgrade -> Intent(context, MainActivity::class.java)
+        .putExtra(MainActivity.EXTRA_NAVIGATE_TO_UPGRADE, true)
 }

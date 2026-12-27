@@ -9,14 +9,18 @@ import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import java.util.function.Consumer
 
-private const val BLUR_RADIUS_DP = 32
+private const val DEFAULT_BLUR_RADIUS_DP = 32
 
 /**
  * Blurs what is behind this window, inside of rounded corners. The system can turn the blur off at any time, e.g. in
  * battery saver, [onBlurChanged] tells when the content has to become more opaque.
  */
 @RequiresApi(Build.VERSION_CODES.S)
-fun Window.setGlassBackground(cornerPx: Float, onBlurChanged: (Boolean) -> Unit) {
+fun Window.setGlassBackground(
+    cornerPx: Float,
+    blurRadiusDp: Int = DEFAULT_BLUR_RADIUS_DP,
+    onBlurChanged: (Boolean) -> Unit,
+) {
     // Reading the decor view creates it, without one the blur radius crashes.
     val decor = decorView
     // The blur takes its corners from the outline of this drawable.
@@ -26,7 +30,7 @@ fun Window.setGlassBackground(cornerPx: Float, onBlurChanged: (Boolean) -> Unit)
             cornerRadius = cornerPx
         }
     )
-    setBackgroundBlurRadius((BLUR_RADIUS_DP * context.resources.displayMetrics.density).toInt())
+    setBackgroundBlurRadius((blurRadiusDp * context.resources.displayMetrics.density).toInt())
 
     val windowManager = context.getSystemService(WindowManager::class.java)
     onBlurChanged(windowManager.isCrossWindowBlurEnabled)
