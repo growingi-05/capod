@@ -17,6 +17,8 @@ private const val BLUR_RADIUS_DP = 32
  */
 @RequiresApi(Build.VERSION_CODES.S)
 fun Window.setGlassBackground(cornerPx: Float, onBlurChanged: (Boolean) -> Unit) {
+    // Reading the decor view creates it, without one the blur radius crashes.
+    val decor = decorView
     // The blur takes its corners from the outline of this drawable.
     setBackgroundDrawable(
         GradientDrawable().apply {
@@ -29,7 +31,7 @@ fun Window.setGlassBackground(cornerPx: Float, onBlurChanged: (Boolean) -> Unit)
     val windowManager = context.getSystemService(WindowManager::class.java)
     onBlurChanged(windowManager.isCrossWindowBlurEnabled)
     val listener = Consumer<Boolean> { onBlurChanged(it) }
-    decorView.addOnAttachStateChangeListener(
+    decor.addOnAttachStateChangeListener(
         object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(view: View) = windowManager.addCrossWindowBlurEnabledListener(listener)
             override fun onViewDetachedFromWindow(view: View) = windowManager.removeCrossWindowBlurEnabledListener(listener)
