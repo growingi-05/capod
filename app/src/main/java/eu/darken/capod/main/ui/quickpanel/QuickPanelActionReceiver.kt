@@ -1,0 +1,59 @@
+package eu.darken.capod.main.ui.quickpanel
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import dagger.hilt.android.AndroidEntryPoint
+import eu.darken.capod.common.coroutine.AppScope
+import eu.darken.capod.common.debug.logging.Logging.Priority.INFO
+import eu.darken.capod.common.debug.logging.Logging.Priority.WARN
+import eu.darken.capod.common.debug.logging.asLog
+import eu.darken.capod.common.debug.logging.log
+import eu.darken.capod.common.debug.logging.logTag
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class QuickPanelActionReceiver : BroadcastReceiver() {
+
+    @Inject lateinit var controller: QuickPanelController
+    @Inject @AppScope lateinit var appScope: CoroutineScope
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val action = intent.action?.removePrefix(PREFIX)?.let { QuickPanelAction.parse(it) }
+        log(TAG, INFO) { "onReceive(): $action" }
+        if (action == null) return
+        val pending = goAsync()
+        appScope.launch {
+            try {
+                // Null unless the panel's own state was out of date.
+                run(action)?.let { context.startActivity(it.toIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log(TAG, WARN) { "$action failed: ${e.asLog()}" }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    private suspend fun run(action: QuickPanelAction): QuickPanelController.Event? = when (action) {
+        is QuickPanelAction.Volume -> null.also { controller.setVolume(action.step / QuickPanelDetail.VOLUME_STEPS.toFloat()) }
+        is QuickPanelAction.Mode -> null.also { controller.setMode(action.mode) }
+        is QuickPanelAction.Toggle -> controller.setControl(action.control, action.isOn)
+        is QuickPanelAction.Preset -> controller.setPreset(action.preset)
+        QuickPanelAction.Connect -> controller.connect()
+    }
+
+    companion object {
+        private val TAG = logTag("QuickPanel", "ActionReceiver")
+        private const val PREFIX = "eu.darken.capod.quickpanel/"
+
+        /** The action goes into the intent's own action: extras alone don't tell pending intents apart. */
+        fun intent(context: Context, action: QuickPanelAction): Intent =
+            Intent(context, QuickPanelActionReceiver::class.java).setAction(PREFIX + action.serialize())
+    }
+}

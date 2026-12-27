@@ -1,7 +1,6 @@
 package eu.darken.capod.main.ui.tile
 
 import android.service.quicksettings.Tile
-import android.service.quicksettings.TileService
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import eu.darken.capod.R
@@ -24,7 +23,7 @@ abstract class ToggleTileService(
     private val control: QuickControls.Control,
     @StringRes private val labelRes: Int,
     @DrawableRes private val iconRes: Int,
-) : TileService() {
+) : DetailTileService() {
 
     abstract val quickControls: QuickControls
 
@@ -32,6 +31,7 @@ abstract class ToggleTileService(
     private var toggle: QuickControls.Toggle? = null
 
     override fun onStartListening() {
+        super.onStartListening()
         listenScope?.cancel()
         listenScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope ->
             quickControls.state
@@ -43,6 +43,7 @@ abstract class ToggleTileService(
     }
 
     override fun onStopListening() {
+        super.onStopListening()
         listenScope?.cancel()
         listenScope = null
     }

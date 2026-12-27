@@ -251,6 +251,9 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
             <meta-data
+                android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
+                android:value="true" />
+            <meta-data
                 android:name="android.service.quicksettings.ACTIVE_TILE"
                 android:value="false" />
         </service>
@@ -264,6 +267,9 @@
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
+                android:value="true" />
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
@@ -279,6 +285,9 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
             <meta-data
+                android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
+                android:value="true" />
+            <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
         </service>
@@ -293,6 +302,9 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
             <meta-data
+                android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
+                android:value="true" />
+            <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
         </service>
@@ -306,7 +318,14 @@
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
+                android:value="true" />
         </service>
+
+        <receiver
+            android:name=".main.ui.quickpanel.QuickPanelActionReceiver"
+            android:exported="false" />
 
         <!-- Opened by holding a tile -->
         <activity

@@ -383,7 +383,7 @@ private fun PanelSwitch(isOn: Boolean, onToggle: ((Boolean) -> Unit)?, modifier:
 }
 
 @get:StringRes
-private val QuickControls.Control.labelRes: Int
+internal val QuickControls.Control.labelRes: Int
     get() = when (this) {
         QuickControls.Control.CONVERSATION -> R.string.conversation_awareness_label
         QuickControls.Control.HEART_RATE -> R.string.heart_rate_title

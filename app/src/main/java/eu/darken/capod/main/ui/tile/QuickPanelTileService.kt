@@ -1,7 +1,6 @@
 package eu.darken.capod.main.ui.tile
 
 import android.service.quicksettings.Tile
-import android.service.quicksettings.TileService
 import dagger.hilt.android.AndroidEntryPoint
 import eu.darken.capod.R
 import eu.darken.capod.common.debug.logging.Logging.Priority.INFO
@@ -22,7 +21,7 @@ import javax.inject.Inject
 
 /** Opens the panel with the volume bar and everything else, without leaving the quick settings where possible. */
 @AndroidEntryPoint
-class QuickPanelTileService : TileService() {
+class QuickPanelTileService : DetailTileService() {
 
     @Inject lateinit var quickControls: QuickControls
     @Inject lateinit var overlay: QuickPanelOverlay
@@ -30,6 +29,7 @@ class QuickPanelTileService : TileService() {
     private var listenScope: CoroutineScope? = null
 
     override fun onStartListening() {
+        super.onStartListening()
         listenScope?.cancel()
         listenScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope ->
             quickControls.state.throttleLatest(500).onEach { render(it) }.launchIn(scope)
@@ -37,6 +37,7 @@ class QuickPanelTileService : TileService() {
     }
 
     override fun onStopListening() {
+        super.onStopListening()
         listenScope?.cancel()
         listenScope = null
     }

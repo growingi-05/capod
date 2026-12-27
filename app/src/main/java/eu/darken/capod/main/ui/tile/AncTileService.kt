@@ -3,7 +3,6 @@ package eu.darken.capod.main.ui.tile
 import android.content.Intent
 import android.os.SystemClock
 import android.service.quicksettings.Tile
-import android.service.quicksettings.TileService
 import dagger.hilt.android.AndroidEntryPoint
 import eu.darken.capod.R
 import eu.darken.capod.common.bluetooth.BluetoothAddress
@@ -32,7 +31,7 @@ import kotlin.time.Duration.Companion.seconds
  * QS panel instead of a home-screen widget.
  */
 @AndroidEntryPoint
-class AncTileService : TileService() {
+class AncTileService : DetailTileService() {
 
     @Inject lateinit var dispatcherProvider: DispatcherProvider
     @Inject lateinit var sendCoordinator: AncTileSendCoordinator
@@ -54,6 +53,7 @@ class AncTileService : TileService() {
     }
 
     override fun onStartListening() {
+        super.onStartListening()
         log(TAG, VERBOSE) { "onStartListening(instance=$instanceId, sinceDestroy=${elapsedSinceLastDestroy()})" }
         listenScope?.cancel()
         val scope = CoroutineScope(SupervisorJob() + dispatcherProvider.Default)
@@ -67,6 +67,7 @@ class AncTileService : TileService() {
     }
 
     override fun onStopListening() {
+        super.onStopListening()
         log(TAG, VERBOSE) { "onStopListening(instance=$instanceId)" }
         listenScope?.cancel()
         listenScope = null
