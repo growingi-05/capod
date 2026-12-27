@@ -34,26 +34,42 @@ jobs:
           mkdir -p ~/.android
           echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
 
+      # Two variants of the same app that install over each other. The basic one leaves out the access that a phone may
+      # take as a reason to refuse an app from outside a store, see app/src/withoutExtras/AndroidManifest.xml.
       # Runners set XDG_CONFIG_HOME, so without ANDROID_USER_HOME Gradle ignores ~/.android and signs with a new random key.
-      - name: Build Debug APK (skip tests and lint)
+      - name: Build debug APKs (skip tests and lint)
         env:
           ANDROID_USER_HOME: /home/runner/.android
-        run: ./gradlew assembleFossDebug -x test -x lint
+        run: |
+          mkdir -p out
+          ./gradlew assembleFossDebug -x test -x lint -Pcapod.withoutExtras
+          cp app/build/outputs/apk/foss/debug/app-foss-debug.apk out/capod-basic.apk
+          ./gradlew assembleFossDebug -x test -x lint
+          cp app/build/outputs/apk/foss/debug/app-foss-debug.apk out/capod-full.apk
 
-      - name: Verify the APK is signed with the fixed key
+      - name: Verify the APKs are signed with the fixed key
         run: |
           expected=$(keytool -exportcert -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
           build_tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
-          actual=$("$build_tools/apksigner" verify --print-certs app/build/outputs/apk/foss/debug/app-foss-debug.apk | grep 'certificate SHA-256' | awk '{print $NF}')
           echo "Expected signer: $expected"
-          echo "APK signer:      $actual"
-          if [ "$expected" != "$actual" ]; then
-            echo "::error::The APK is not signed with the fixed key and would not install over earlier builds."
-            exit 1
-          fi
+          for apk in out/*.apk; do
+            actual=$("$build_tools/apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256' | awk '{print $NF}')
+            echo "$apk signer: $actual"
+            "$build_tools/aapt2" dump permissions "$apk"
+            if [ "$expected" != "$actual" ]; then
+              echo "::error::$apk is not signed with the fixed key and would not install over earlier builds."
+              exit 1
+            fi
+          done
 
-      - name: Upload APK
+      - name: Upload basic APK
         uses: actions/upload-artifact@v4
         with:
-          name: capod-debug-apk
-          path: app/build/outputs/apk/**/*.apk
+          name: capod-basic-apk
+          path: out/capod-basic.apk
+
+      - name: Upload full APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: capod-full-apk
+          path: out/capod-full.apk
