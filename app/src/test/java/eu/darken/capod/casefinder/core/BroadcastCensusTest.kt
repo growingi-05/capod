@@ -47,4 +47,19 @@ class BroadcastCensusTest : BaseTest() {
         census.clear()
         census.summary().shouldBeEmpty()
     }
+
+    @Test
+    fun `the latest distinct case broadcasts are kept as received`() {
+        val census = BroadcastCensus()
+
+        census.record("10 02 0B 00".fromHex(), rssi = -70, isConnectable = false)
+        repeat(2) { census.record(caseFrame, rssi = -45, isConnectable = true) }
+        (1..6).forEach { census.record(caseFrame + byteArrayOf(it.toByte(), 0x00), rssi = -45, isConnectable = true) }
+
+        census.caseSamples().size shouldBe 5
+        census.caseSamples().first() shouldBe "07 11 06 " + List(16) { "00" }.joinToString(" ") + " 02 00"
+
+        census.clear()
+        census.caseSamples().shouldBeEmpty()
+    }
 }

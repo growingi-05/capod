@@ -56,9 +56,14 @@ class BroadcastCensus {
     private class Bucket(var count: Int, var bestRssi: Int, var connectable: Boolean)
 
     private val buckets = mutableMapOf<String, Bucket>()
+    private val caseSamples = LinkedHashSet<String>()
 
     @Synchronized
     fun record(data: ByteArray, rssi: Int, isConnectable: Boolean) {
+        if (AppleBeaconParser.hasCaseFrame(data)) {
+            caseSamples.add(data.joinToString(" ") { hex(it.toInt() and 0xFF) })
+            if (caseSamples.size > CASE_SAMPLE_LIMIT) caseSamples.remove(caseSamples.first())
+        }
         AppleBeaconParser.frames(data).forEach { frame ->
             val prefix = frame.payload.firstOrNull()
                 ?.takeIf { frame.type == AppleBeaconParser.TYPE_PROXIMITY_PAIRING }
@@ -73,7 +78,17 @@ class BroadcastCensus {
     }
 
     @Synchronized
-    fun clear() = buckets.clear()
+    fun clear() {
+        buckets.clear()
+        caseSamples.clear()
+    }
+
+    /**
+     * The latest distinct case broadcasts as received, oldest first. They are encrypted, so a
+     * report carrying them lets a format this app fails to decode be worked out afterwards.
+     */
+    @Synchronized
+    fun caseSamples(): List<String> = caseSamples.toList()
 
     /** Strongest buckets first. */
     @Synchronized
@@ -86,6 +101,10 @@ class BroadcastCensus {
         }
 
     private fun hex(value: Int): String = value.toString(16).uppercase().padStart(2, '0')
+
+    private companion object {
+        const val CASE_SAMPLE_LIMIT = 5
+    }
 }
 
 object AppleBeaconParser {

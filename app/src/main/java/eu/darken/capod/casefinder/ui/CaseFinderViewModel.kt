@@ -118,6 +118,7 @@ class CaseFinderViewModel @Inject constructor(
     private val census = BroadcastCensus()
 
     @Volatile private var tracked: Map<String, Tracked> = emptyMap()
+    @Volatile private var reportKeyCount = 0
 
     private val caseKeys: Flow<List<CaseKey>> = profilesRepo.profiles
         .map { profiles ->
@@ -181,6 +182,7 @@ class CaseFinderViewModel @Inject constructor(
     }
 
     val state = combine(caseKeys, nearby, scanProblem, probe, logLines) { keys, signals, problem, probeState, lines ->
+        reportKeyCount = keys.size
         State(
             hasProfileKey = keys.isNotEmpty(),
             scanProblem = problem,
@@ -248,6 +250,7 @@ class CaseFinderViewModel @Inject constructor(
             appendLine(
                 "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
             )
+            appendLine("Profiles with a key: ${reportKeyCount}")
             appendLine("Signals:")
             tracked.values
                 .sortedByDescending { it.sighting.seenAtElapsed }
@@ -255,6 +258,8 @@ class CaseFinderViewModel @Inject constructor(
                 .forEach { appendLine("- ${it.sighting.describe(now)}, seen ${it.hits}x") }
             appendLine("Apple frames on the air (type/prefix):")
             census.summary().forEach { appendLine("- $it") }
+            appendLine("Case broadcasts (raw):")
+            census.caseSamples().forEach { appendLine("- $it") }
             appendLine("Log:")
             logLines.value.forEach { appendLine(it) }
         }
