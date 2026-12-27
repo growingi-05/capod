@@ -11,7 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeWithVelocity
@@ -368,7 +368,7 @@ class PopUpOverlayTest : BaseComposeRobolectricTest() {
         enterToRest()
 
         val context = ApplicationProvider.getApplicationContext<Context>()
-        composeRule.onNodeWithText(context.getString(R.string.general_close_action)).performClick()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.general_close_action)).performClick()
         composeRule.waitForIdle()
 
         closes shouldBe 1

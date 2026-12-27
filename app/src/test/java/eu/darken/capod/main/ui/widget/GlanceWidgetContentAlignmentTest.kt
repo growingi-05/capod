@@ -34,7 +34,7 @@ class GlanceWidgetContentAlignmentTest : BaseTest() {
         get() = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun `narrow layout lines up the pod icons in a centered block`() {
+    fun `narrow layout places the rings in a centered two by two grid`() {
         val state = WidgetRenderState.previewDualPod(layout = BatteryLayout.NARROW).copy(
             leftPercent = 0.95f,
             leftEstimate = "5h 25m",
@@ -46,10 +46,10 @@ class GlanceWidgetContentAlignmentTest : BaseTest() {
         ).withoutDeviceLabel()
 
         val rendered = render(state, DpSize(200.dp, 150.dp))
-        val rows = rendered.imageRows()
+        val rows = rendered.rings(NARROW_RING_DP).groupBy { it.top }.values
 
-        rows shouldHaveSize 3
-        withClue("pod icon left edges") { rows.map { it.first().left }.distinct() shouldHaveSize 1 }
+        rows.map { it.size } shouldBe listOf(2, 2)
+        withClue("ring left edges per row") { rows.map { row -> row.map { it.left } }.distinct() shouldHaveSize 1 }
         rendered.shouldBeHorizontallyCentered()
     }
 
@@ -70,7 +70,7 @@ class GlanceWidgetContentAlignmentTest : BaseTest() {
     }
 
     @Test
-    fun `wide layout keeps every pod icon in place in evenly spaced slots`() {
+    fun `wide layout keeps every ring in place in evenly spaced slots`() {
         val idle = WidgetRenderState.previewDualPod(layout = BatteryLayout.WIDE).copy(
             leftCharging = false,
             leftInEar = false,
@@ -83,24 +83,23 @@ class GlanceWidgetContentAlignmentTest : BaseTest() {
         val size = DpSize(340.dp, 110.dp)
 
         val rendered = render(idle, size)
-        val idleLefts = rendered.wideIconLefts()
-        val paddingPx = (ROOT_PADDING_DP * context.resources.displayMetrics.density).roundToInt()
-        val third = (rendered.widthPx - 2 * paddingPx) / 3
+        val idleLefts = rendered.wideRingLefts()
+        val paddingPx = (WIDE_PADDING_DP * context.resources.displayMetrics.density).roundToInt()
+        val slot = (rendered.widthPx - 2 * paddingPx) / 4
 
-        idleLefts shouldHaveSize 3
-        withClue("slot starts $idleLefts, expected stride $third after $paddingPx padding") {
-            idleLefts[0] shouldBe paddingPx
-            (idleLefts[1] - idleLefts[0] - third).absoluteValue shouldBeLessThanOrEqual 1
-            (idleLefts[2] - idleLefts[1] - third).absoluteValue shouldBeLessThanOrEqual 1
+        idleLefts shouldHaveSize 4
+        withClue("ring starts $idleLefts, expected stride $slot") {
+            idleLefts.zipWithNext { a, b -> (b - a - slot).absoluteValue }.forEach { it shouldBeLessThanOrEqual 1 }
         }
+        rendered.shouldBeHorizontallyCentered()
         withClue("left pod in ear with estimate") {
-            render(idle.copy(leftInEar = true, leftEstimate = "5h 25m"), size).wideIconLefts() shouldBe idleLefts
+            render(idle.copy(leftInEar = true, leftEstimate = "5h 25m"), size).wideRingLefts() shouldBe idleLefts
         }
         withClue("case charging") {
-            render(idle.copy(caseCharging = true), size).wideIconLefts() shouldBe idleLefts
+            render(idle.copy(caseCharging = true), size).wideRingLefts() shouldBe idleLefts
         }
         withClue("right pod charging with estimate") {
-            render(idle.copy(rightCharging = true, rightEstimate = "25m"), size).wideIconLefts() shouldBe idleLefts
+            render(idle.copy(rightCharging = true, rightEstimate = "25m"), size).wideRingLefts() shouldBe idleLefts
         }
     }
 
@@ -147,10 +146,12 @@ class GlanceWidgetContentAlignmentTest : BaseTest() {
         .values
         .map { row -> row.sortedBy { it.left } }
 
-    private fun Rendered.wideIconLefts(): List<Int> {
-        val sizePx = (WIDE_ICON_DP * context.resources.displayMetrics.density).roundToInt()
-        return views.filter { it.isImage && it.width == sizePx }.map { it.left }.sorted()
+    private fun Rendered.rings(ringDp: Int): List<Placed> {
+        val sizePx = (ringDp * context.resources.displayMetrics.density).roundToInt()
+        return views.filter { it.isImage && it.width == sizePx }.sortedBy { it.left }
     }
+
+    private fun Rendered.wideRingLefts(): List<Int> = rings(WIDE_RING_DP).map { it.left }
 
     private fun Rendered.shouldBeHorizontallyCentered() {
         val startGap = views.minOf { it.left }
@@ -161,7 +162,8 @@ class GlanceWidgetContentAlignmentTest : BaseTest() {
     }
 
     companion object {
-        private const val WIDE_ICON_DP = 40
-        private const val ROOT_PADDING_DP = 16
+        private const val WIDE_RING_DP = 56
+        private const val NARROW_RING_DP = 52
+        private const val WIDE_PADDING_DP = 12
     }
 }
