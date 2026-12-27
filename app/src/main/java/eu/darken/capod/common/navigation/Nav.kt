@@ -20,6 +20,9 @@ object Nav {
         data object TroubleShooter : Main
 
         @Serializable
+        data object CaseFinder : Main
+
+        @Serializable
         data class Upgrade(val manage: Boolean = false, val forced: Boolean = false) : Main
 
         @Serializable

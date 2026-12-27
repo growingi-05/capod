@@ -8,6 +8,7 @@ import androidx.compose.material.icons.twotone.Book
 import androidx.compose.material.icons.automirrored.twotone.MenuBook
 import androidx.compose.material.icons.twotone.DevicesOther
 import androidx.compose.material.icons.twotone.Favorite
+import androidx.compose.material.icons.twotone.MyLocation
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material.icons.twotone.Stars
 import androidx.compose.material.icons.twotone.SupportAgent
@@ -48,6 +49,7 @@ fun SettingsScreenHost(vm: SettingsViewModel = hiltViewModel()) {
             onNavigateUp = { vm.navUp() },
             onGeneralSettings = { vm.navTo(Nav.Settings.General) },
             onDeviceManager = { vm.navTo(Nav.Main.DeviceManager) },
+            onCaseFinder = { vm.navTo(Nav.Main.CaseFinder) },
             onUpgradeStatus = { vm.navTo(Nav.Main.Upgrade(manage = true)) },
             onSupport = { vm.navTo(Nav.Settings.Support) },
             onWiki = { vm.openUrl("https://capod.darken.eu/setup") },
@@ -75,6 +77,7 @@ fun SettingsScreen(
     onPrivacyPolicy: () -> Unit,
     onSponsor: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onCaseFinder: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -123,6 +126,14 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_devices_description),
                     icon = Icons.TwoTone.DevicesOther,
                     onClick = onDeviceManager,
+                )
+            }
+            item {
+                SettingsBaseItem(
+                    title = stringResource(R.string.case_finder_label),
+                    subtitle = stringResource(R.string.case_finder_description),
+                    icon = Icons.TwoTone.MyLocation,
+                    onClick = onCaseFinder,
                 )
             }
             item {

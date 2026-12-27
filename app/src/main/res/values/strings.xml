@@ -693,4 +693,46 @@
 
     <string name="general_navigate_up_action">Navigate up</string>
     <string name="general_progress_loading">Loading</string>
+
+    <string name="case_finder_label">Find case</string>
+    <string name="case_finder_description">Experimental: locate the charging case by its Bluetooth signal.</string>
+    <string name="case_finder_intro_title">Experimental</string>
+    <string name="case_finder_intro_body">Shows the Bluetooth signal your charging case sends by itself and asks the case to play its finding sound. The sound request is only expected to work for AirPods that are registered with Apple\'s Find My.</string>
+    <string name="case_finder_permission_missing">Bluetooth permissions are missing. Grant them on the main screen first.</string>
+    <string name="case_finder_scan_failed">Scanning could not start: %1$s</string>
+    <string name="case_finder_retry_action">Try again</string>
+    <string name="case_finder_no_key">No proximity key is stored yet, so your own case can\'t be told apart from others. The key is saved once your AirPods have been connected with CAPod.</string>
+    <string name="case_finder_signals_label">Nearby signals</string>
+    <string name="case_finder_searching">Looking for signals…</string>
+    <string name="case_finder_searching_hint">To test this, keep the case next to the phone and open and close its lid.</string>
+    <string name="case_finder_kind_own_case">Your case · %1$s</string>
+    <string name="case_finder_kind_find_my_airpods">Find My signal · AirPods (%1$s)</string>
+    <string name="case_finder_kind_find_my_accessory">Find My signal · accessory (%1$s)</string>
+    <string name="case_finder_signal_dbm">%1$d dBm</string>
+    <string name="case_finder_signal_age">%1$d s ago</string>
+    <string name="case_finder_signal_connectable">connectable</string>
+    <string name="case_finder_signal_not_connectable">not connectable</string>
+    <string name="case_finder_signal_battery">case %1$d%%</string>
+    <string name="case_finder_proximity_here">Right here</string>
+    <string name="case_finder_proximity_near">Near</string>
+    <string name="case_finder_proximity_range">Within range</string>
+    <string name="case_finder_proximity_far">Far away</string>
+    <string name="case_finder_ring_action">Play sound</string>
+    <string name="case_finder_stop_action">Stop</string>
+    <string name="case_finder_ring_unavailable_near_owner">With its owner right now, so it won\'t answer anyone else.</string>
+    <string name="case_finder_phase_connecting">Connecting…</string>
+    <string name="case_finder_phase_discovering">Checking services…</string>
+    <string name="case_finder_phase_starting">Asking for the sound…</string>
+    <string name="case_finder_phase_playing">Sound requested. Listen for it.</string>
+    <string name="case_finder_outcome_played">The request was accepted. Whether the speaker actually sounded can\'t be checked from here.</string>
+    <string name="case_finder_outcome_rejected">The request was refused. An accessory only answers while it is away from its owner.</string>
+    <string name="case_finder_outcome_no_service">Connected, but no sound service is offered. This is likely for AirPods that are not registered with Find My.</string>
+    <string name="case_finder_outcome_connect_failed">Could not connect. The case may be out of range or may not accept connections.</string>
+    <string name="case_finder_outcome_failed">That didn\'t work. The diagnostic log has the details.</string>
+    <string name="case_finder_foreign_cases">Case signals nearby that your key doesn\'t open: %1$d</string>
+    <string name="case_finder_log_label">Diagnostic log</string>
+    <string name="case_finder_log_empty">Nothing recorded yet.</string>
+    <string name="case_finder_log_copy_action">Copy</string>
+    <string name="case_finder_log_clear_action">Clear</string>
+    <string name="case_finder_log_copied">Diagnostic log copied</string>
 </resources>
