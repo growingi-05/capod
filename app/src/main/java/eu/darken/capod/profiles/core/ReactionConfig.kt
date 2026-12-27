@@ -23,6 +23,8 @@ data class ReactionConfig(
     val notifyWhenCaseLow: Boolean = false,
     /** Case battery percentage at or below which the low case reminder fires (clamped 10..50 on use). */
     val caseLowThreshold: Int = DEFAULT_CASE_LOW_THRESHOLD,
+    /** Nod answers, shake declines an incoming call, see [eu.darken.capod.reaction.core.headgesture.HeadGestureReaction]. */
+    val headGestures: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_CHARGED_THRESHOLD = 100
@@ -49,3 +51,23 @@ interface HasReactionConfig {
 
 fun DeviceProfile?.toReactionConfig(): ReactionConfig =
     (this as? HasReactionConfig)?.reactionConfig ?: ReactionConfig()
+
+/**
+ * The reactions in effect: without Pro, every Pro reaction falls back to its free default.
+ * The stored profile keeps its values, so they come back with Pro.
+ */
+fun ReactionConfig.inEffect(isPro: Boolean): ReactionConfig {
+    if (isPro) return this
+    val free = ReactionConfig()
+    return copy(
+        autoPause = free.autoPause,
+        autoPlay = free.autoPlay,
+        startMusicOnWear = free.startMusicOnWear,
+        showPopUpOnCaseOpen = free.showPopUpOnCaseOpen,
+        showPopUpOnConnection = free.showPopUpOnConnection,
+        conversationAction = free.conversationAction,
+        notifyWhenCharged = free.notifyWhenCharged,
+        notifyWhenCaseLow = free.notifyWhenCaseLow,
+        headGestures = free.headGestures,
+    )
+}

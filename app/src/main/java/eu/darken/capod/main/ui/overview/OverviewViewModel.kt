@@ -28,14 +28,20 @@ import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.battery.BatteryEstimate
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
 import eu.darken.capod.monitor.core.battery.estimateFor
+import eu.darken.capod.monitor.core.companion.CompanionLinkManager
+import eu.darken.capod.monitor.core.companion.CompanionLinkPrompt
+import eu.darken.capod.monitor.core.companion.LinkRequest
+import eu.darken.capod.monitor.core.companion.canLink
 import eu.darken.capod.monitor.core.podDeviceTierComparator
 import eu.darken.capod.monitor.core.worker.MonitorControl
+import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
+import eu.darken.capod.profiles.core.toReactionConfig
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
@@ -44,9 +50,9 @@ import kotlinx.coroutines.flow.combine as combineFlows
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.isActive
@@ -68,18 +74,27 @@ class OverviewViewModel @Inject constructor(
     private val batteryEstimator: BatteryEstimator,
     private val timeSource: TimeSource,
     private val reviewTool: ReviewTool,
+    private val companionLinkManager: CompanionLinkManager,
 ) : ViewModel4(dispatcherProvider) {
 
     val requestPermissionEvent = SingleEventFlow<Permission>()
+    val requestCompanionLinkEvent = SingleEventFlow<LinkRequest.Consent>()
+    @Volatile private var pendingLinkRequestId: Long? = null
 
     sealed interface Event {
         data object OffModeRejectedByDevice : Event
         data object AncModeNotConfirmedByDevice : Event
+        data object CompanionLinkFailed : Event
     }
 
     val events = SingleEventFlow<Event>()
 
     init {
+        launch {
+            companionLinkManager.linkFailures.collect { failure ->
+                if (failure.requestId == pendingLinkRequestId) events.tryEmit(Event.CompanionLinkFailed)
+            }
+        }
         launch {
             aapManager.offRejectedEvents.collect {
                 events.tryEmit(Event.OffModeRejectedByDevice)
@@ -101,10 +116,12 @@ class OverviewViewModel @Inject constructor(
     private data class OverviewUiSettings(
         val reactionsHintDismissed: Boolean,
         val hideUnmatchedDevices: Boolean,
+        val hideEqualizerWhileOff: Boolean,
         val showTroubleshootSuggestion: Boolean,
         val batteryEstimates: Map<String, BatteryEstimate>,
         val effectiveMode: MonitorMode,
         val reviewState: ReviewTool.State,
+        val companionLinkPrompts: List<CompanionLinkPrompt>,
     )
 
     /**
@@ -136,23 +153,36 @@ class OverviewViewModel @Inject constructor(
         .onStart { emit(false) }
         .distinctUntilChanged()
 
+    /** A prompt the user dismissed stays hidden, unless the profile's volume features need the link. */
+    private val companionLinkPrompts = combineFlows(
+        companionLinkManager.missingLinks,
+        generalSettings.companionLinkDismissedProfiles.flow,
+    ) { prompts, dismissed ->
+        prompts.filter { it.requiredForVolume || it.profile.id !in dismissed }
+    }
+
     private val overviewUiSettings = combine(
         generalSettings.reactionsHintDismissed.flow,
         generalSettings.hideUnmatchedDevices.flow,
+        generalSettings.hideEqualizerWhileOff.flow,
         troubleshootSuggestion,
         batteryEstimator.estimates,
         monitorModeResolver.effectiveMode,
         // The review prompt is a nice-to-have: a failing review backend must never take the whole
         // overview down with it, so it falls back to "don't ask".
         reviewTool.state.catch { emit(ReviewTool.State()) },
-    ) { reactionsHintDismissed, hideUnmatched, showTroubleshootSuggestion, batteryEstimates, effectiveMode, reviewState ->
+        companionLinkPrompts,
+    ) { reactionsHintDismissed, hideUnmatched, hideEqualizerWhileOff, showTroubleshootSuggestion, batteryEstimates,
+        effectiveMode, reviewState, companionLinkPrompts ->
         OverviewUiSettings(
             reactionsHintDismissed = reactionsHintDismissed,
             hideUnmatchedDevices = hideUnmatched,
+            hideEqualizerWhileOff = hideEqualizerWhileOff,
             showTroubleshootSuggestion = showTroubleshootSuggestion,
             batteryEstimates = batteryEstimates,
             effectiveMode = effectiveMode,
             reviewState = reviewState,
+            companionLinkPrompts = companionLinkPrompts,
         )
     }
 
@@ -169,8 +199,8 @@ class OverviewViewModel @Inject constructor(
     val workerAutolaunch = combine(
         permissionTool.missingScanPermissions,
         monitorModeResolver.effectiveMode,
-        // BluetoothManager2.connectedDevices is gated by a slow HEADSET-profile lookup. Without
-        // an onStart seed the combine wouldn't fire until that profile is bound, so ALWAYS mode
+        // BluetoothManager2.connectedDevices is gated by slow Bluetooth profile lookups. Without
+        // an onStart seed the combine wouldn't fire until those lookups produce a value, so ALWAYS mode
         // would silently delay autolaunch until the first connected-device emission.
         bluetoothManager.connectedDevices
             .onStart { emit(emptyList()) }
@@ -212,9 +242,21 @@ class OverviewViewModel @Inject constructor(
         .catch { errorEvents.emitBlocking(it) }
         .throttleLatest(1000)
 
+    private val missingPermissions = combine(
+        permissionTool.missingPermissions,
+        profilesRepo.profiles,
+        companionLinkManager.linkedAddresses,
+    ) { missing, profiles, linked ->
+        if (Permission.IGNORE_BATTERY_OPTIMIZATION in missing && isBatteryCardCoveredByLink(profiles, linked)) {
+            missing - Permission.IGNORE_BATTERY_OPTIMIZATION
+        } else {
+            missing
+        }
+    }
+
     val state = combine(
         updateTicker,
-        permissionTool.missingPermissions,
+        missingPermissions,
         pods,
         Bugs.isDebug,
         bluetoothManager.isBluetoothEnabled,
@@ -242,8 +284,10 @@ class OverviewViewModel @Inject constructor(
             userExpandedIds = prunedExpandedIds,
             showReactionsHint = hadLegacyReactionData && !uiSettings.reactionsHintDismissed,
             hideUnmatchedDevices = uiSettings.hideUnmatchedDevices,
+            hideEqualizerWhileOff = uiSettings.hideEqualizerWhileOff,
             showTroubleshootSuggestion = uiSettings.showTroubleshootSuggestion,
             batteryEstimates = uiSettings.batteryEstimates,
+            companionLinkPrompts = uiSettings.companionLinkPrompts,
         )
 
         // Asking for a review is the lowest priority thing the overview can say: it only appears on
@@ -273,9 +317,11 @@ class OverviewViewModel @Inject constructor(
         val userExpandedIds: Set<String> = emptySet(),
         val showReactionsHint: Boolean = false,
         val hideUnmatchedDevices: Boolean = false,
+        val hideEqualizerWhileOff: Boolean = false,
         val showTroubleshootSuggestion: Boolean = false,
         val batteryEstimates: Map<String, BatteryEstimate> = emptyMap(),
         val showReviewCard: Boolean = false,
+        val companionLinkPrompts: List<CompanionLinkPrompt> = emptyList(),
     ) {
         val isScanBlocked: Boolean get() = permissions.any { it.isScanBlocking }
 
@@ -295,24 +341,25 @@ class OverviewViewModel @Inject constructor(
         }
 
         /**
-         * Truncate to the free limit of profiles ONLY when the entitlement is hard-locked: billing
-         * settled, error-free and reporting no purchase. Every card of an allowed profile stays
-         * visible. During the GPlay cold-start seed (unsettled, and non-Pro even for paying users)
-         * or an error state the full list stays visible — a paying user's devices must not
-         * disappear and reappear on every launch.
-         *
-         * Predicate inlined on purpose: `UpgradeRepoExtensions` stays byte-identical to canonical.
+         * Truncate to the free limit of profiles without Pro. Every card of an allowed profile stays visible.
          */
         val visibleProfiledDevices: List<PodDevice>
             get() {
-                val hardLocked = upgradeInfo.error == null && upgradeInfo.isSettled && !upgradeInfo.isPro
-                if (!hardLocked) return profiledDevices
+                if (upgradeInfo.isPro) return profiledDevices
                 val allowedProfileIds = profiledDevices.map { it.profileId }
                     .distinct()
                     .take(FREE_DEVICE_LIMIT)
                     .toSet()
                 return profiledDevices.filter { it.profileId in allowedProfileIds }
             }
+
+        /** The profile to link from [device]'s card; only the dual and single pod cards show the banner. */
+        fun companionLinkPromptFor(device: PodDevice): CompanionLinkPrompt? =
+            companionLinkPrompts.firstOrNull { it.profile.id == device.profileId }
+                ?.takeIf { device.hasDualPods || device.model != PodModel.UNKNOWN }
+
+        val showsCompanionLinkBanner: Boolean
+            get() = !isScanBlocked && isBluetoothEnabled && visibleProfiledDevices.any { companionLinkPromptFor(it) != null }
 
         /** Number of distinct profiles whose cards are hidden by the free limit. */
         val hiddenProfiledDeviceCount: Int
@@ -353,12 +400,14 @@ class OverviewViewModel @Inject constructor(
 
         /**
          * Whether the overview is currently showing a card that outranks the review prompt: a
-         * missing permission, the troubleshooter hint, the background-monitoring-off notice, the
-         * no-profiles setup card or the enable-Bluetooth prompt. All of those ask the user to do
-         * something, so the review prompt stays hidden while any of them is on screen.
+         * missing permission, a companion link banner, the troubleshooter hint, the
+         * background-monitoring-off notice, the no-profiles setup card or the enable-Bluetooth prompt.
+         * All of those ask the user to do something, so the review prompt stays hidden while any of
+         * them is on screen.
          */
         val hasHigherPriorityCard: Boolean
             get() = permissions.isNotEmpty() ||
+                    showsCompanionLinkBanner ||
                     showTroubleshootSuggestion ||
                     monitoringStatus == MonitoringStatus.BACKGROUND_OFF ||
                     !isBluetoothEnabled ||
@@ -380,7 +429,7 @@ class OverviewViewModel @Inject constructor(
         permissionTool.recheck()
     }
 
-    fun onSettingsPermissionResult() {
+    fun onResumeRecheck() {
         permissionTool.recheck()
 
         launch {
@@ -408,6 +457,12 @@ class OverviewViewModel @Inject constructor(
         val profileId = device.profileId ?: return
         log(TAG, INFO) { "goToDeviceSettings(profileId=$profileId)" }
         navTo(Nav.Main.DeviceSettings(profileId))
+    }
+
+    fun goToEqualizer(device: PodDevice) {
+        val profileId = device.profileId ?: return
+        log(TAG, INFO) { "goToEqualizer(profileId=$profileId)" }
+        navTo(Nav.Main.Equalizer(profileId))
     }
 
     fun goToEditProfile(device: PodDevice) {
@@ -459,6 +514,41 @@ class OverviewViewModel @Inject constructor(
         requestPermissionEvent.tryEmit(permission)
     }
 
+    fun linkCompanion(profile: DeviceProfile) {
+        val address = profile.address ?: return
+        log(TAG, INFO) { "linkCompanion(${profile.id})" }
+        launch {
+            when (val request = companionLinkManager.link(address)) {
+                is LinkRequest.Consent -> {
+                pendingLinkRequestId = request.requestId
+                requestCompanionLinkEvent.tryEmit(request)
+            }
+                LinkRequest.Failed -> events.tryEmit(Event.CompanionLinkFailed)
+                LinkRequest.Busy, LinkRequest.Cancelled -> Unit
+            }
+        }
+    }
+
+    fun dismissCompanionLink(profile: DeviceProfile) {
+        log(TAG, INFO) { "dismissCompanionLink(${profile.id})" }
+        launch {
+            generalSettings.companionLinkDismissedProfiles.update { it + profile.id }
+        }
+    }
+
+    fun isCompanionLinkCurrent(consent: LinkRequest.Consent): Boolean =
+        companionLinkManager.isLinkActive(consent.requestId)
+
+    fun onCompanionLinkResult(launchFailed: Boolean) {
+        if (launchFailed) events.tryEmit(Event.CompanionLinkFailed)
+        val requestId = pendingLinkRequestId
+        if (requestId != null) companionLinkManager.finishLink(requestId) else companionLinkManager.refresh()
+    }
+
+    fun refreshCompanionLinks() {
+        companionLinkManager.refresh()
+    }
+
     fun setAncMode(device: PodDevice, mode: AapSetting.AncMode.Value) {
         val address = device.address ?: return
         launch {
@@ -482,5 +572,15 @@ class OverviewViewModel @Inject constructor(
         private const val TROUBLESHOOT_SUGGESTION_DELAY_MS = 15_000L
 
         private val TAG = logTag("Overview", "VM")
+
+        /**
+         * The battery card is for auto-connecting profiles without a link (Android 12 and older, a declined
+         * link, no CDM). Unknown links ([linkedAddresses] null) count as covered so the card doesn't flash.
+         */
+        internal fun isBatteryCardCoveredByLink(profiles: List<DeviceProfile>, linkedAddresses: Set<String>?): Boolean {
+            if (linkedAddresses == null) return true
+            val autoConnecting = profiles.filter { it.canLink() && it.toReactionConfig().autoConnect }
+            return autoConnecting.isNotEmpty() && autoConnecting.all { it.address.orEmpty().uppercase() in linkedAddresses }
+        }
     }
 }

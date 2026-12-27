@@ -2,6 +2,7 @@ package eu.darken.capod.main.ui.settings.general
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 import eu.darken.capod.common.coroutine.DispatcherProvider
+import eu.darken.capod.common.datastore.valueBlocking
 import eu.darken.capod.common.debug.logging.Logging.Priority.INFO
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
@@ -12,13 +13,12 @@ import eu.darken.capod.common.theming.ThemeState
 import eu.darken.capod.common.theming.ThemeStyle
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.isProForUi
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.main.core.GeneralSettings
-import eu.darken.capod.main.core.themeState
+import eu.darken.capod.main.core.themeStateInEffect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-import eu.darken.capod.common.datastore.valueBlocking
 
 @HiltViewModel
 class GeneralSettingsViewModel @Inject constructor(
@@ -28,12 +28,7 @@ class GeneralSettingsViewModel @Inject constructor(
 ) : ViewModel4(dispatcherProvider) {
 
     data class State(
-        /**
-         * True only when billing settled without an error and reports no entitlement — the
-         * presentation mirror of what [isProForUi] would deny. While billing is still connecting
-         * (GPlay cold-start seed) a paying user keeps the real controls instead of being shown the
-         * upgrade branch; the setters re-check via [isProForUi] before writing.
-         */
+        /** Without Pro; the setters re-check via [hasProAccess] before writing. */
         val isUpgradeLocked: Boolean,
         val showConnectedNotification: Boolean,
         val keepNotificationAfterDisconnect: Boolean,
@@ -43,12 +38,11 @@ class GeneralSettingsViewModel @Inject constructor(
         val useIndirectScanResultCallback: Boolean,
         val hideUnmatchedDevices: Boolean,
         val themeState: ThemeState,
+        val hideEqualizerWhileOff: Boolean = false,
     )
 
-    // Hard-locked = settled, error-free and no entitlement. Anything else (unsettled seed, error)
-    // keeps the pro presentation, so the cold-start race can't route a paying user to upgrade.
     private val isUpgradeLocked = upgradeRepo.upgradeInfo
-        .map { it.error == null && it.isSettled && !it.isPro }
+        .map { !it.isPro }
         .asLiveState()
 
     val state = combine(
@@ -68,10 +62,13 @@ class GeneralSettingsViewModel @Inject constructor(
             @Suppress("USELESS_CAST")
             arrayOf<Any>(filtering as Any, batching as Any, indirect as Any)
         },
-        generalSettings.themeState,
+        generalSettings.themeStateInEffect(upgradeRepo),
         isUpgradeLocked,
-        generalSettings.hideUnmatchedDevices.flow,
-    ) { general, compat, themeState, upgradeLocked, hideUnmatched ->
+        combine(
+            generalSettings.hideUnmatchedDevices.flow,
+            generalSettings.hideEqualizerWhileOff.flow,
+        ) { hideUnmatched, hideEqualizerWhileOff -> hideUnmatched to hideEqualizerWhileOff },
+    ) { general, compat, themeState, upgradeLocked, (hideUnmatched, hideEqualizerWhileOff) ->
         State(
             isUpgradeLocked = upgradeLocked,
             showConnectedNotification = general[0] as Boolean,
@@ -82,6 +79,7 @@ class GeneralSettingsViewModel @Inject constructor(
             useIndirectScanResultCallback = compat[2] as Boolean,
             hideUnmatchedDevices = hideUnmatched,
             themeState = themeState,
+            hideEqualizerWhileOff = hideEqualizerWhileOff,
         )
     }.asLiveState()
 
@@ -120,9 +118,14 @@ class GeneralSettingsViewModel @Inject constructor(
         generalSettings.hideUnmatchedDevices.valueBlocking = enabled
     }
 
+    fun setHideEqualizerWhileOff(enabled: Boolean) {
+        log(TAG, INFO) { "setHideEqualizerWhileOff($enabled)" }
+        generalSettings.hideEqualizerWhileOff.valueBlocking = enabled
+    }
+
     fun setThemeMode(mode: ThemeMode) = launch {
         log(TAG, INFO) { "setThemeMode($mode)" }
-        if (upgradeRepo.isProForUi()) {
+        if (upgradeRepo.hasProAccess()) {
             generalSettings.themeMode.valueBlocking = mode
         } else {
             navTo(Nav.Main.Upgrade())
@@ -131,7 +134,7 @@ class GeneralSettingsViewModel @Inject constructor(
 
     fun setThemeStyle(style: ThemeStyle) = launch {
         log(TAG, INFO) { "setThemeStyle($style)" }
-        if (upgradeRepo.isProForUi()) {
+        if (upgradeRepo.hasProAccess()) {
             generalSettings.themeStyle.valueBlocking = style
         } else {
             navTo(Nav.Main.Upgrade())
@@ -140,7 +143,7 @@ class GeneralSettingsViewModel @Inject constructor(
 
     fun setThemeColor(color: ThemeColor) = launch {
         log(TAG, INFO) { "setThemeColor($color)" }
-        if (upgradeRepo.isProForUi()) {
+        if (upgradeRepo.hasProAccess()) {
             generalSettings.themeColor.valueBlocking = color
         } else {
             navTo(Nav.Main.Upgrade())

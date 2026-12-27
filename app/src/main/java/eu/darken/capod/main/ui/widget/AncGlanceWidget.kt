@@ -20,7 +20,8 @@ import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.isPro
+import eu.darken.capod.common.upgrade.hasProAccess
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -83,9 +84,9 @@ class AncGlanceWidget : GlanceAppWidget() {
                         .onFailure { e -> log(TAG, ERROR) { "getWidgetConfig failed: ${e.asLog()}" } }
                         .getOrNull()
                 },
-                proFlow = remember { ep.upgradeRepo().upgradeInfo.map { it.isPro }.distinctUntilChanged() },
+                proFlow = remember { ep.upgradeRepo().proFeaturesEnabled },
                 initialPro = {
-                    runCatching { runBlocking { ep.upgradeRepo().isPro() } }
+                    runCatching { runBlocking { ep.upgradeRepo().hasProAccess() } }
                         .onFailure { e -> log(TAG, ERROR) { "isPro failed: ${e.asLog()}" } }
                         .getOrDefault(false)
                 },

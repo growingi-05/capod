@@ -150,6 +150,17 @@ class DataStoreValueSerializationTest : BaseTest() {
     }
 
     @Test
+    fun `string set round-trip - dismissed companion link profiles`() = runTest2 {
+        val ds = createDataStore()
+        val pref = ds.createValue("dismissed", emptySet<String>(), json, onErrorFallbackToDefault = true)
+
+        pref.value() shouldBe emptySet()
+
+        pref.update { it + "profile-1" + "profile-2" }
+        pref.value() shouldBe setOf("profile-1", "profile-2")
+    }
+
+    @Test
     fun `enum round-trip - ThemeStyle`() = runTest2 {
         val ds = createDataStore()
         val pref = ds.createValue("style", ThemeStyle.DEFAULT, json)
@@ -245,5 +256,17 @@ class DataStoreValueSerializationTest : BaseTest() {
         restored.model shouldBe PodModel.AIRPODS_GEN2
         restored.identityKey!!.toList() shouldBe listOf<Byte>(0x01, 0x02)
         restored.encryptionKey!!.toList() shouldBe listOf<Byte>(0x03, 0x04)
+    }
+
+    @Test
+    fun `fallback returns the default instance, a stored empty list a new one`() {
+        val default = DeviceProfilesContainer()
+        val reader = serializationReader(json, default, onErrorFallbackToDefault = true)
+
+        (reader(null) === default) shouldBe true
+        (reader("{not json") === default) shouldBe true
+        val storedEmpty = reader("""{"profiles":[]}""")
+        storedEmpty shouldBe default
+        (storedEmpty === default) shouldBe false
     }
 }

@@ -2,10 +2,12 @@ package eu.darken.capod.common.upgrade.core
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -27,6 +29,7 @@ import javax.inject.Singleton
 // state in the "settings_gplay" SharedPreferences file.
 private val Context.billingCacheDataStore by preferencesDataStore(
     name = "settings_gplay",
+    corruptionHandler = BillingCache.corruptionHandler(),
     produceMigrations = { ctx -> listOf(SharedPreferencesMigration(ctx, "settings_gplay")) },
 )
 
@@ -46,6 +49,7 @@ class BillingCache internal constructor(
     private val lastProStateAtKey = longPreferencesKey("gplay.cache.lastProAt")
     private val lastProStateSkuKey = stringPreferencesKey("gplay.cache.lastProSku")
     private val proUnconfirmedSinceKey = longPreferencesKey("gplay.cache.proUnconfirmedAt")
+    private val lastAbsentAtKey = longPreferencesKey("gplay.cache.lastAbsentAt")
 
     val lastProStateAt = dataStore.createValue(
         key = lastProStateAtKey,
@@ -67,6 +71,30 @@ class BillingCache internal constructor(
         writer = basicWriter(),
     )
 
+    // Commit time of the latest complete Play lookup that found no Pro purchase (0 = none). Pro
+    // history older than this is spent: grace needs a confirmation newer than the last "no purchase".
+    val lastAbsentAt = dataStore.createValue(
+        key = lastAbsentAtKey,
+        reader = basicReader(0L),
+        writer = basicWriter(),
+    )
+
+    // Only moves forward, so a late, older absence can't hide a newer one. Fail-soft like
+    // stampLastProState: a lost stamp only means grace may still apply after the next outage.
+    suspend fun stampLastAbsent(at: Long) {
+        try {
+            withTimeoutOrNull(cacheTimeoutMs) {
+                dataStore.edit { prefs ->
+                    if ((prefs[lastAbsentAtKey] ?: 0L) < at) prefs[lastAbsentAtKey] = at
+                }
+            } ?: log(TAG, WARN) { "stampLastAbsent($at) timed out after ${cacheTimeoutMs}ms, write skipped" }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log(TAG, WARN) { "stampLastAbsent($at) failed, write skipped: ${e.asLog()}" }
+        }
+    }
+
     // Point-in-time view of all three values. Reading them via three separate .value() calls can
     // straddle a concurrent stampLastProState() and observe a combination that never existed --
     // that write is transactional precisely because the values are only meaningful together.
@@ -74,6 +102,7 @@ class BillingCache internal constructor(
         val lastProStateAt: Long,
         val lastProStateSku: String,
         val proUnconfirmedSince: Long,
+        val recoveredAt: Long = 0L,
     )
 
     // Bounded on purpose: a wedged DataStore file lock would otherwise hang the caller forever.
@@ -89,6 +118,7 @@ class BillingCache internal constructor(
             lastProStateAt = prefs[lastProStateAtKey] ?: 0L,
             lastProStateSku = prefs[lastProStateSkuKey] ?: "",
             proUnconfirmedSince = prefs[proUnconfirmedSinceKey] ?: 0L,
+            recoveredAt = prefs[RECOVERED_AT_KEY] ?: 0L,
         )
     }
 
@@ -124,5 +154,14 @@ class BillingCache internal constructor(
     companion object {
         private const val CACHE_TIMEOUT_MS = 2_000L
         private val TAG = logTag("Upgrade", "Gplay", "BillingCache")
+        private val RECOVERED_AT_KEY = longPreferencesKey("gplay.cache.recoveredAt")
+
+        // Replace instead of failing: an unreadable file would fail every read forever. Play stays
+        // the source of truth and re-stamps the cache; the marker tells the log header it happened.
+        internal fun corruptionHandler(now: () -> Long = System::currentTimeMillis) =
+            ReplaceFileCorruptionHandler<Preferences> { e ->
+                log(TAG, WARN) { "Billing cache is unreadable, replacing it: ${e.asLog()}" }
+                preferencesOf(RECOVERED_AT_KEY to now())
+            }
     }
 }

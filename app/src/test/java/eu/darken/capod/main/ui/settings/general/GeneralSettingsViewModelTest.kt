@@ -44,10 +44,6 @@ class GeneralSettingsViewModelTest : BaseTest() {
     private lateinit var themeStyle: FakeDataStoreValue<ThemeStyle>
     private lateinit var themeColor: FakeDataStoreValue<ThemeColor>
 
-    /**
-     * Hot flow, never a finite `flowOf`: `isProForUi` waits for a settled emission, and a finished
-     * flow would push every gate onto its fail-open timeout path instead of the real decision.
-     */
     private fun info(isPro: Boolean, isSettled: Boolean = true, error: Throwable? = null) =
         mockk<UpgradeRepo.Info>(relaxed = true).also {
             every { it.isPro } returns isPro
@@ -72,6 +68,7 @@ class GeneralSettingsViewModelTest : BaseTest() {
             every { it.isOffloadedBatchingDisabled } returns FakeDataStoreValue(false).mock
             every { it.useIndirectScanResultCallback } returns FakeDataStoreValue(false).mock
             every { it.hideUnmatchedDevices } returns FakeDataStoreValue(false).mock
+            every { it.hideEqualizerWhileOff } returns FakeDataStoreValue(false).mock
             every { it.themeMode } returns themeMode.mock
             every { it.themeStyle } returns themeStyle.mock
             every { it.themeColor } returns themeColor.mock
@@ -115,20 +112,13 @@ class GeneralSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `the unsettled cold start is not presented as hard-locked`() = runVmTest {
-        // GPlay seed before the first billing result reports non-Pro even for paying users —
-        // rendering the upgrade branch here would route them to upgrade without a setter ever
-        // running (the screen never reaches the isProForUi gate).
+    fun `an unknown or failed state the repo reports as not Pro is presented as locked`() = runVmTest {
+        // The repo already grants grace to an install with Pro history; anything else it reports as not Pro is free.
         upgradeInfoFlow.value = info(isPro = false, isSettled = false)
+        createViewModel().state.first().isUpgradeLocked shouldBe true
 
-        createViewModel().state.first().isUpgradeLocked shouldBe false
-    }
-
-    @Test
-    fun `a settled error state is not presented as hard-locked`() = runVmTest {
         upgradeInfoFlow.value = info(isPro = false, isSettled = true, error = IllegalStateException("nope"))
-
-        createViewModel().state.first().isUpgradeLocked shouldBe false
+        createViewModel().state.first().isUpgradeLocked shouldBe true
     }
 
     @Test
@@ -165,18 +155,14 @@ class GeneralSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `a paying user tapping during the unsettled cold start still gets the write`() = runVmTest {
-        // isProForUi waits for the first settled Info instead of denying off the seed.
+    fun `a tap while the Pro status is still unknown doesn't write`() = runVmTest {
         upgradeInfoFlow.value = info(isPro = false, isSettled = false)
         val vm = createViewModel()
         vm.state.first()
 
         vm.setThemeStyle(ThemeStyle.MATERIAL_YOU)
+
         themeStyle.value shouldBe ThemeStyle.DEFAULT
-
-        upgradeInfoFlow.value = info(isPro = true, isSettled = true)
-
-        themeStyle.value shouldBe ThemeStyle.MATERIAL_YOU
     }
 
     @Test
@@ -198,7 +184,10 @@ class GeneralSettingsViewModelTest : BaseTest() {
         val vm = createViewModel()
 
         vm.setHideUnmatchedDevices(true)
+        vm.setHideEqualizerWhileOff(true)
 
-        vm.state.first().hideUnmatchedDevices shouldBe true
+        val state = vm.state.first()
+        state.hideUnmatchedDevices shouldBe true
+        state.hideEqualizerWhileOff shouldBe true
     }
 }

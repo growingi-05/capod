@@ -11,25 +11,25 @@ import eu.darken.capod.common.debug.PowerStateLogger
 import eu.darken.capod.common.debug.autoreport.AutomaticBugReporter
 import eu.darken.capod.common.debug.logging.LogCatLogger
 import eu.darken.capod.common.debug.logging.Logging
-import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.Logging.Priority.VERBOSE
+import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.main.ui.widget.WidgetManager
 import eu.darken.capod.main.ui.widget.widgetRefreshTriggers
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
-
+import eu.darken.capod.monitor.core.companion.CompanionLinkManager
 import eu.darken.capod.monitor.core.devicesWithProfiles
-
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -44,6 +44,7 @@ open class App : Application(), Configuration.Provider {
     @Inject lateinit var upgradeRepo: UpgradeRepo
     @Inject lateinit var batteryEstimator: BatteryEstimator
     @Inject lateinit var appForegroundState: AppForegroundState
+    @Inject lateinit var companionLinkManager: CompanionLinkManager
     @Inject @AppScope lateinit var appScope: CoroutineScope
 
     override fun onCreate() {
@@ -69,6 +70,7 @@ open class App : Application(), Configuration.Provider {
 
         autoReporting.setup(this)
         powerStateLogger.setup()
+        companionLinkManager.start()
 
         log(TAG) { "onCreate() done! ${Exception().asLog()}" }
 
@@ -87,9 +89,7 @@ open class App : Application(), Configuration.Provider {
             }
             .launchIn(appScope)
 
-        upgradeRepo.upgradeInfo
-            .map { it.isPro }
-            .distinctUntilChanged()
+        upgradeRepo.proFeaturesEnabled
             .onEach {
                 log(TAG) { "Pro status changed, refreshing widgets." }
                 widgetManager.refreshWidgets()

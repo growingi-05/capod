@@ -46,9 +46,11 @@ import androidx.compose.ui.unit.dp
 import eu.darken.capod.R
 import eu.darken.capod.monitor.core.visibleAncModes
 import eu.darken.capod.main.ui.overview.cards.components.AncModeSelector
+import eu.darken.capod.main.ui.overview.cards.components.CompanionLinkBanner
 import eu.darken.capod.main.ui.overview.cards.components.CompactBatterySummary
 import eu.darken.capod.main.ui.overview.cards.components.DebugSection
 import eu.darken.capod.main.ui.overview.cards.components.DeviceConnectionBadge
+import eu.darken.capod.main.ui.overview.cards.components.EqualizerRow
 import eu.darken.capod.main.ui.overview.cards.components.MissingPairedDeviceBanner
 import eu.darken.capod.main.ui.overview.cards.components.SignalIndicator
 import eu.darken.capod.main.ui.overview.cards.components.StatusChip
@@ -82,9 +84,14 @@ fun SinglePodsCard(
     batteryEstimate: BatteryEstimate? = null,
     onToggleCollapse: (() -> Unit)? = null,
     onAncModeChange: ((AapSetting.AncMode.Value) -> Unit)? = null,
+    onEqualizer: (() -> Unit)? = null,
+    showEqualizerWhileOff: Boolean = true,
     onUpgrade: (() -> Unit)? = null,
     onDeviceSettings: (() -> Unit)? = null,
     onEditProfile: (() -> Unit)? = null,
+    onLinkCompanion: (() -> Unit)? = null,
+    companionLinkRequiredForVolume: Boolean = false,
+    onDismissCompanionLink: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -178,6 +185,15 @@ fun SinglePodsCard(
                 MissingPairedDeviceBanner(onClick = onEditProfile)
             }
 
+            if (onLinkCompanion != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                CompanionLinkBanner(
+                    requiredForVolume = companionLinkRequiredForVolume,
+                    onClick = onLinkCompanion,
+                    onDismiss = onDismissCompanionLink,
+                )
+            }
+
             if (isCollapsed) {
                 CompactBatterySummary(device = device)
             } else {
@@ -187,6 +203,8 @@ fun SinglePodsCard(
                     now = now,
                     batteryEstimate = batteryEstimate,
                     onAncModeChange = onAncModeChange,
+                    onEqualizer = onEqualizer,
+                    showEqualizerWhileOff = showEqualizerWhileOff,
                 )
             }
         }
@@ -200,6 +218,8 @@ private fun ColumnScope.SinglePodsCardExpanded(
     now: Instant,
     batteryEstimate: BatteryEstimate?,
     onAncModeChange: ((AapSetting.AncMode.Value) -> Unit)?,
+    onEqualizer: (() -> Unit)?,
+    showEqualizerWhileOff: Boolean,
 ) {
     val context = LocalContext.current
 
@@ -341,6 +361,12 @@ private fun ColumnScope.SinglePodsCardExpanded(
             onModeSelected = { onAncModeChange?.invoke(it) },
             pendingMode = device.pendingAncMode,
         )
+    }
+
+    val customEq = device.customEq
+    if (device.isAapConnected && customEq != null && (customEq.enabled || showEqualizerWhileOff)) {
+        Spacer(modifier = Modifier.height(8.dp))
+        EqualizerRow(eq = customEq, onClick = onEqualizer)
     }
 
     // Debug info

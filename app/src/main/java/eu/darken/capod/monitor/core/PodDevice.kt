@@ -144,7 +144,7 @@ data class PodDevice(
         get() = ConnectionState(
             hasBleData = ble != null,
             bleKeyState = bleKeyState,
-            isAapConnected = isAapConnected,
+            isAapReady = isAapReady,
             rssiQuality = rssiQuality,
         )
 
@@ -414,6 +414,16 @@ data class PodDevice(
     val pmeConfig: AapSetting.PmeConfig?
         get() = aap?.setting()
 
+    /**
+     * Reflects optimistic writes as well as device reports: a value this app sent shows up here
+     * even if the pods never applied it.
+     */
+    val customEq: AapSetting.CustomEq?
+        get() = aap?.setting()
+
+    val aapSessionId: Long?
+        get() = aap?.sessionId
+
     val deviceInfo: AapDeviceInfo?
         get() = aap?.deviceInfo ?: cached?.deviceInfo
 
@@ -442,6 +452,6 @@ enum class BleKeyState { NONE, IRK_ONLY, IRK_AND_ENCRYPTED }
 data class ConnectionState(
     val hasBleData: Boolean,
     val bleKeyState: BleKeyState,
-    val isAapConnected: Boolean,
+    val isAapReady: Boolean,
     val rssiQuality: Float,
 )

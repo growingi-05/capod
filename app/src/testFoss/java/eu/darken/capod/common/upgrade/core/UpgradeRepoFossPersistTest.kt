@@ -1,6 +1,10 @@
 package eu.darken.capod.common.upgrade.core
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import eu.darken.capod.common.WebpageTool
 import eu.darken.capod.common.datastore.value
 import eu.darken.capod.common.serialization.SerializationModule
@@ -48,7 +52,7 @@ class UpgradeRepoFossPersistTest : BaseTest() {
         storeScope = null
     }
 
-    private class Harness(val cache: FossCache, val repo: UpgradeRepoFoss)
+    private class Harness(val cache: FossCache, val repo: UpgradeRepoFoss, val dataStore: DataStore<Preferences>)
 
     // Unique file name per test method: DataStore forbids two active instances on the same file.
     private fun TestScope.buildHarness(storeName: String): Harness {
@@ -64,7 +68,7 @@ class UpgradeRepoFossPersistTest : BaseTest() {
             fossCache = cache,
             webpageTool = mockk<WebpageTool>(relaxed = true),
         )
-        return Harness(cache, repo)
+        return Harness(cache, repo, dataStore)
     }
 
     @Test
@@ -137,5 +141,36 @@ class UpgradeRepoFossPersistTest : BaseTest() {
         record!!.reason shouldBe FossUpgrade.Reason.DONATED
         (record.upgradedAt >= before) shouldBe true
         (record.upgradedAt <= after) shouldBe true
+    }
+
+    @Test
+    fun `a supporter record that can't be decoded still unlocks Pro`() = runTest {
+        val harness = buildHarness("undecodable_record")
+        harness.dataStore.edit { it[stringPreferencesKey("foss.upgrade")] = "{not json" }
+
+        harness.cache.hasUpgradeRecord() shouldBe true
+        harness.repo.upgradeInfo.first().apply {
+            isPro shouldBe true
+            error shouldNotBe null
+        }
+    }
+
+    @Test
+    fun `persisting again replaces an undecodable record`() = runTest {
+        val harness = buildHarness("undecodable_recovery")
+        harness.dataStore.edit { it[stringPreferencesKey("foss.upgrade")] = "{not json" }
+        harness.repo.upgradeInfo.first { it.error != null }
+
+        harness.repo.persistUpgrade() shouldBe true
+
+        harness.repo.upgradeInfo.first { it.isPro && it.error == null }.isPro shouldBe true
+    }
+
+    @Test
+    fun `no supporter record is free`() = runTest {
+        val harness = buildHarness("no_record")
+
+        harness.cache.hasUpgradeRecord() shouldBe false
+        harness.repo.upgradeInfo.first().isPro shouldBe false
     }
 }

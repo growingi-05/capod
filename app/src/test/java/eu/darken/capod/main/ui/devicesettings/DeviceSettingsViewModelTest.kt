@@ -1,5 +1,6 @@
 package eu.darken.capod.main.ui.devicesettings
 
+import android.content.IntentSender
 import eu.darken.capod.common.TimeSource
 import eu.darken.capod.common.bluetooth.BluetoothAddress
 import eu.darken.capod.common.bluetooth.BluetoothDevice2
@@ -18,13 +19,18 @@ import eu.darken.capod.monitor.core.battery.BatteryDrainStore
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
 import eu.darken.capod.monitor.core.battery.BatteryHealth
 import eu.darken.capod.monitor.core.battery.DrainProfile
+import eu.darken.capod.monitor.core.companion.CompanionLinkManager
+import eu.darken.capod.monitor.core.companion.CompanionLinkPrompt
+import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
+import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
+import eu.darken.capod.reaction.core.conversation.ConversationAction
 import eu.darken.capod.reaction.core.stem.StemAction
 import eu.darken.capod.reaction.core.stem.StemActionsConfig
 import io.kotest.matchers.nulls.shouldBeNull
@@ -42,8 +48,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -85,10 +93,24 @@ class DeviceSettingsViewModelTest : BaseTest() {
     private lateinit var upgradeInfoFlow: MutableStateFlow<UpgradeRepo.Info>
     private lateinit var connectedDevicesFlow: MutableStateFlow<List<BluetoothDevice2>>
     private lateinit var profilesFlow: MutableStateFlow<List<DeviceProfile>>
+    private lateinit var missingAssociationFlow: MutableStateFlow<List<CompanionLinkPrompt>>
+    private lateinit var linkedAddressesFlow: MutableStateFlow<Set<String>?>
+    private lateinit var companionLinkManager: CompanionLinkManager
     private lateinit var offRejectedFlow: kotlinx.coroutines.flow.MutableSharedFlow<BluetoothAddress>
 
     private fun mockBondedDevice(address: BluetoothAddress): BluetoothDevice2 = mockk {
         every { this@mockk.address } returns address
+    }
+
+    @BeforeEach
+    fun setupCompanion() {
+        missingAssociationFlow = MutableStateFlow(emptyList())
+        linkedAddressesFlow = MutableStateFlow(emptySet())
+        companionLinkManager = mockk<CompanionLinkManager>(relaxed = true).also {
+            every { it.missingLinks } returns missingAssociationFlow
+            every { it.linkedAddresses } returns linkedAddressesFlow
+            every { it.linkFailures } returns kotlinx.coroutines.flow.MutableSharedFlow()
+        }
     }
 
     @BeforeEach
@@ -98,8 +120,6 @@ class DeviceSettingsViewModelTest : BaseTest() {
         devicesFlow = MutableStateFlow(emptyList())
         upgradeInfoFlow = MutableStateFlow(mockk<UpgradeRepo.Info>(relaxed = true).also {
             every { it.isPro } returns false
-            // Hot flow + settled + no error: isProForUi resolves immediately. A finite flowOf or an
-            // unsettled Info would send every gate through the fail-open timeout path instead.
             every { it.isSettled } returns true
             every { it.error } returns null
         })
@@ -168,6 +188,8 @@ class DeviceSettingsViewModelTest : BaseTest() {
         nudgeCapabilityStore = nudgeCapabilityStore,
         timeSource = timeSource,
         webpageTool = mockk(relaxed = true),
+        callStateMonitor = mockk(relaxed = true),
+        companionLinkManager = companionLinkManager,
     ).also { vm = it }
 
     private fun runVmTest(testBody: suspend TestScope.() -> Unit) = runTest(testDispatcher) {
@@ -374,6 +396,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
 
     @Test
     fun `hasCustomLongPressStemAction is true when either long-press action is assigned`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
         profilesFlow.value = listOf(
             AppleDeviceProfile(
                 id = testAddress,
@@ -387,6 +410,23 @@ class DeviceSettingsViewModelTest : BaseTest() {
         vm.initialize(testAddress)
 
         vm.state.first().hasCustomLongPressStemAction shouldBe true
+    }
+
+    @Test
+    fun `hasCustomLongPressStemAction ignores a stored mapping without Pro`() = runVmTest {
+        profilesFlow.value = listOf(
+            AppleDeviceProfile(
+                id = testAddress,
+                label = "Test",
+                address = testAddress,
+                stemActions = StemActionsConfig(leftLong = StemAction.PlayPause),
+            )
+        )
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+
+        vm.state.first().hasCustomLongPressStemAction shouldBe false
     }
 
     @Test
@@ -513,6 +553,41 @@ class DeviceSettingsViewModelTest : BaseTest() {
     }
 
     @Test
+    fun `setAllowOffOption(false) never leaves a single-mode listening cycle`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice().also {
+            every { it.listeningModeCycle } returns AapSetting.ListeningModeCycle(modeMask = 0x03)
+        }
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAllowOffOption(false)
+
+        // Off + noise cancellation loses Off and gains transparency.
+        coVerify(ordering = io.mockk.Ordering.ORDERED) {
+            aapManager.sendCommand(testAddress, AapCommand.SetListeningModeCycle(0x06))
+            aapManager.sendCommand(testAddress, AapCommand.SetAllowOffOption(false))
+        }
+    }
+
+    @Test
+    fun `launchUpgrade opens the upgrade for a free user only`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.launchUpgrade()
+        withTimeoutOrNull(1_000) { vm.navEvents.first() }.shouldBeNull()
+
+        every { upgradeInfoFlow.value.isPro } returns false
+        vm.launchUpgrade()
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+    }
+
+    @Test
     fun `setSleepDetection(true) as Pro sends command`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns true
 
@@ -523,6 +598,60 @@ class DeviceSettingsViewModelTest : BaseTest() {
         vm.setSleepDetection(true)
 
         coVerify(exactly = 1) { aapManager.sendCommand(testAddress, AapCommand.SetSleepDetection(true)) }
+    }
+
+    private fun aapReadyEarDetectionDevice(): PodDevice = mockk<PodDevice>(relaxed = true).also {
+        every { it.profileId } returns testAddress
+        every { it.address } returns testAddress
+        every { it.model } returns PodModel.AIRPODS_PRO2
+        every { it.isAapReady } returns true
+    }
+
+    @Test
+    fun `setAutoPlay(true) leaves enabling ear detection to the sender`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPlay(true)
+
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any<AapCommand.SetEarDetectionEnabled>(), any()) }
+    }
+
+    @Test
+    fun `turning off the last of auto-play and auto-pause disables ear detection`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPause(false)
+
+        coVerify(exactly = 1) {
+            aapManager.sendCommand(testAddress, AapCommand.SetEarDetectionEnabled(false), any())
+        }
+    }
+
+    @Test
+    fun `turning off auto-pause keeps ear detection while the saved profile still has auto-play`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
+        profilesFlow.value = listOf(
+            AppleDeviceProfile(id = testAddress, label = "Test", address = testAddress, autoPlay = true),
+        )
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPause(false)
+
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any<AapCommand.SetEarDetectionEnabled>(), any()) }
     }
 
     @Test
@@ -772,9 +901,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `setSleepDetection(false) as non-Pro still sends command`() = runVmTest {
-        // Disabling must work regardless of pro status so users who enabled it
-        // before a subscription expired can still turn it off.
+    fun `setSleepDetection(false) as non-Pro opens upgrade and sends no command`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns false
 
         val vm = createViewModel()
@@ -783,7 +910,8 @@ class DeviceSettingsViewModelTest : BaseTest() {
 
         vm.setSleepDetection(false)
 
-        coVerify(exactly = 1) { aapManager.sendCommand(testAddress, AapCommand.SetSleepDetection(false)) }
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any<AapCommand.SetSleepDetection>()) }
     }
 
     private fun capturedProfileUpdates(base: AppleDeviceProfile): List<AppleDeviceProfile> {
@@ -822,7 +950,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `setNotifyWhenCaseLow(false) as non-Pro disables the reminder without upgrade`() = runVmTest {
+    fun `setNotifyWhenCaseLow(false) as non-Pro opens upgrade and keeps the stored reminder`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns false
 
         val vm = createViewModel()
@@ -831,13 +959,53 @@ class DeviceSettingsViewModelTest : BaseTest() {
 
         vm.setNotifyWhenCaseLow(false)
 
-        capturedProfileUpdates(baseProfile.copy(notifyWhenCaseLow = true))
-            .single().notifyWhenCaseLow shouldBe false
-        withTimeoutOrNull(1_000) { vm.navEvents.first() }.shouldBeNull()
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
+    }
+
+    @Test
+    fun `setAutoPlay(false) as non-Pro opens upgrade and keeps the stored value`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns false
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPlay(false)
+
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
+    }
+
+    @Test
+    fun `setConversationAction(NOTHING) as non-Pro keeps the stored action`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns false
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setConversationAction(ConversationAction.NOTHING)
+
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
+    }
+
+    @Test
+    fun `setChargedThreshold as non-Pro opens upgrade and keeps the stored threshold`() = runVmTest {
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setChargedThreshold(80)
+
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
     }
 
     @Test
     fun `setCaseLowThreshold snaps to the step and clamps to the range`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
         val vm = createViewModel()
         vm.initialize(testAddress)
         vm.state.first()
@@ -848,5 +1016,58 @@ class DeviceSettingsViewModelTest : BaseTest() {
         vm.setCaseLowThreshold(90)
 
         capturedProfileUpdates(baseProfile).map { it.caseLowThreshold } shouldBe listOf(20, 30, 10, 50)
+    }
+
+    @Test
+    fun `the banner shows while this profile lacks a companion link`() = runVmTest {
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first().needsCompanionLink shouldBe false
+
+        val profile = AppleDeviceProfile(id = testAddress, label = "Test", address = testAddress)
+        missingAssociationFlow.value = listOf(CompanionLinkPrompt(profile, requiredForVolume = false))
+
+        vm.state.first().needsCompanionLink shouldBe true
+        vm.state.first().companionLinkRequiredForVolume shouldBe false
+
+        missingAssociationFlow.value = listOf(CompanionLinkPrompt(profile, requiredForVolume = true))
+
+        vm.state.first().companionLinkRequiredForVolume shouldBe true
+    }
+
+    @Test
+    fun `the info card shows the device link once this profile's address is linked`() = runVmTest {
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first().isCompanionLinked shouldBe false
+
+        linkedAddressesFlow.value = setOf("00:00:00:00:00:01")
+        vm.state.first().isCompanionLinked shouldBe false
+
+        linkedAddressesFlow.value = setOf(testAddress.uppercase())
+        vm.state.first { it.isCompanionLinked }
+
+        linkedAddressesFlow.value = null
+        vm.state.first { !it.isCompanionLinked }
+    }
+
+    @Test
+    fun `linking hands out the consent screen and reports a failure`() = runVmTest {
+        val sender = mockk<IntentSender>()
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        val consents = mutableListOf<LinkRequest.Consent>()
+        val events = mutableListOf<DeviceSettingsViewModel.Event>()
+        backgroundScope.launch { vm.requestCompanionLinkEvent.collect { consents.add(it) } }
+        backgroundScope.launch { vm.events.collect { events.add(it) } }
+
+        coEvery { companionLinkManager.link(testAddress) } returns LinkRequest.Consent(1, sender)
+        vm.linkCompanion()
+        coEvery { companionLinkManager.link(testAddress) } returns LinkRequest.Failed
+        vm.linkCompanion()
+        advanceUntilIdle()
+
+        consents shouldBe listOf(LinkRequest.Consent(1, sender))
+        events shouldBe listOf(DeviceSettingsViewModel.Event.CompanionLinkFailed)
     }
 }

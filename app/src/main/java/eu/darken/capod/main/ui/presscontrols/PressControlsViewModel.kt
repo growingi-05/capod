@@ -11,7 +11,7 @@ import eu.darken.capod.common.navigation.Nav
 import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.isProForUi
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.main.core.PermissionTool
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
@@ -66,13 +66,15 @@ class PressControlsViewModel @Inject constructor(
             permissionTool.missingPermissions,
         ) { device, profiles, upgrade, missingPermissions ->
             val profile = profiles.filterIsInstance<AppleDeviceProfile>().firstOrNull { it.id == profileId }
-            val stemActions = profile?.stemActions ?: StemActionsConfig()
+            // The screen shows the mappings in effect.
+            val proFeatures = upgrade.isPro
+            val stemActions = profile?.stemActions?.inEffect(proFeatures) ?: StemActionsConfig()
             val model = device?.model ?: profile?.model
             State(
                 device = device,
                 profile = profile,
                 stemActions = stemActions,
-                isPro = upgrade.isPro,
+                isPro = proFeatures,
                 isAapReady = device?.isAapReady == true,
                 supportsAncCycle = model?.features?.hasListeningModeCycle == true,
                 supportsAncToggle = model?.features?.hasAncControl == true,
@@ -145,16 +147,14 @@ class PressControlsViewModel @Inject constructor(
         val currentProfile = profilesRepo.profiles.first()
             .filterIsInstance<AppleDeviceProfile>()
             .firstOrNull { it.id == profileId } ?: return@launch
-        val current = currentProfile.stemActions.getSide(bud)
-        // 1. No-op short-circuit.
-        if (action == current) return@launch
-        // 2. Free-clear allowance — always allow clearing to None.
-        // 3. Otherwise Pro is required.
-        if (action != StemAction.None && !upgradeRepo.isProForUi()) {
+        // 1. Every change needs Pro, clearing included: without it the stored mappings stay for a resubscriber.
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
-        // 4. Mutate + cross-side effect.
+        // 2. No-op short-circuit.
+        if (action == currentProfile.stemActions.getSide(bud)) return@launch
+        // 3. Mutate + cross-side effect.
         profilesRepo.updateAppleProfile(profileId) { profile ->
             val otherSide = otherSideFor(bud)
             val otherCurrent = profile.stemActions.getSide(otherSide)
@@ -187,6 +187,10 @@ class PressControlsViewModel @Inject constructor(
     fun resetAll() = launch {
         log(TAG, INFO) { "resetAll()" }
         val profileId = targetProfileId.value ?: return@launch
+        if (!upgradeRepo.hasProAccess()) {
+            navTo(Nav.Main.Upgrade())
+            return@launch
+        }
         profilesRepo.updateAppleProfile(profileId) { it.copy(stemActions = StemActionsConfig()) }
     }
 

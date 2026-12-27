@@ -26,6 +26,7 @@ fun SettingsSliderItem(
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    disabledReason: String? = null,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     enabled: Boolean = true,
@@ -37,13 +38,14 @@ fun SettingsSliderItem(
             icon = icon,
             title = title,
             subtitle = subtitle,
-            onClick = {},
+            disabledReason = disabledReason,
+            onClick = null,
             enabled = enabled,
         )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 56.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 8.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -61,7 +63,7 @@ fun SettingsSliderItem(
                 Text(
                     text = valueLabel(value),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 0.6f else 0.3f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 0.6f else 0.38f),
                     modifier = Modifier.width(42.dp),
                 )
             }

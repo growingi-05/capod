@@ -4,15 +4,18 @@ import eu.darken.capod.common.MediaControl
 import eu.darken.capod.common.bluetooth.BluetoothAddress
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
+import eu.darken.capod.monitor.core.companion.CompanionLinkReminder
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.aap.protocol.ConversationAwarenessEvent
 import eu.darken.capod.profiles.core.ReactionConfig
+import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +52,7 @@ class ConversationReactionTest : BaseTest() {
     private lateinit var aapManager: AapConnectionManager
     private lateinit var deviceMonitor: DeviceMonitor
     private lateinit var mediaControl: MediaControl
+    private val companionLinkReminder = mockk<CompanionLinkReminder>(relaxed = true)
     private lateinit var timeSource: TestTimeSource
 
     private fun mockPodDevice(
@@ -98,6 +102,7 @@ class ConversationReactionTest : BaseTest() {
         mediaControl = mediaControl,
         appScope = this,
         timeSource = timeSource,
+        companionLinkReminder = companionLinkReminder,
     ).monitor().launchIn(this)
 
     private suspend fun TestScope.emit(address: BluetoothAddress, event: ConversationAwarenessEvent) {
@@ -149,6 +154,59 @@ class ConversationReactionTest : BaseTest() {
         advanceTimeBy(stopSettleMs + 50)
         runCurrent()
         verify(exactly = 1) { mediaControl.restoreMusicVolume(10) }
+        job.cancel()
+    }
+
+    @Test
+    fun `a duck is reported as pending restore until it is restored`() = runTest(UnconfinedTestDispatcher()) {
+        val reaction = ConversationReaction(
+            aapManager = aapManager,
+            deviceMonitor = deviceMonitor,
+            mediaControl = mediaControl,
+            appScope = this,
+            timeSource = timeSource,
+            companionLinkReminder = companionLinkReminder,
+        )
+        val job = reaction.monitor().launchIn(this)
+        reaction.pendingVolumeRestore.value shouldBe null
+
+        emit(primaryAddress, ConversationAwarenessEvent.START)
+        reaction.pendingVolumeRestore.value shouldBe primaryAddress
+
+        var pendingDuringRestore: String? = null
+        every { mediaControl.restoreMusicVolume(any()) } answers {
+            pendingDuringRestore = reaction.pendingVolumeRestore.value
+        }
+        emit(primaryAddress, ConversationAwarenessEvent.STOP)
+        advanceTimeBy(stopSettleMs + 50)
+        runCurrent()
+        pendingDuringRestore shouldBe primaryAddress
+        reaction.pendingVolumeRestore.value shouldBe null
+        job.cancel()
+    }
+
+    @Test
+    fun `held duck focus is reported as pending restore until released`() = runTest(UnconfinedTestDispatcher()) {
+        every { mediaControl.duckMusicVolume(any()) } returns MediaControl.DuckOutcome.Unchanged(priorVolume = 10)
+        every { mediaControl.requestDuckFocus() } returns true
+        every { mediaControl.currentMusicVolume() } returns 10
+        val reaction = ConversationReaction(
+            aapManager = aapManager,
+            deviceMonitor = deviceMonitor,
+            mediaControl = mediaControl,
+            appScope = this,
+            timeSource = timeSource,
+            companionLinkReminder = companionLinkReminder,
+        )
+        val job = reaction.monitor().launchIn(this)
+
+        emit(primaryAddress, ConversationAwarenessEvent.START)
+        reaction.pendingVolumeRestore.value shouldBe primaryAddress
+
+        emit(primaryAddress, ConversationAwarenessEvent.STOP)
+        advanceBoth(stopSettleMs + 50)
+        verify(exactly = 1) { mediaControl.abandonDuckFocus() }
+        reaction.pendingVolumeRestore.value shouldBe null
         job.cancel()
     }
 
@@ -223,6 +281,7 @@ class ConversationReactionTest : BaseTest() {
         verify(exactly = 1) { mediaControl.restoreMusicVolume(10) }
         verify(exactly = 0) { mediaControl.requestDuckFocus() }
         verify(exactly = 0) { mediaControl.abandonDuckFocus() }
+        verify(exactly = 0) { companionLinkReminder.onAudioControlIgnored(any(), any()) }
         job.cancel()
     }
 
@@ -240,6 +299,7 @@ class ConversationReactionTest : BaseTest() {
         emit(primaryAddress, ConversationAwarenessEvent.START)
         verify(exactly = 1) { mediaControl.requestDuckFocus() }
         verify(exactly = 0) { mediaControl.abandonDuckFocus() }
+        verify(exactly = 1) { companionLinkReminder.onAudioControlIgnored(primaryAddress, any()) }
 
         emit(primaryAddress, ConversationAwarenessEvent.STOP) // cold terminal → settles briefly
         advanceBoth(stopSettleMs + 50)
@@ -247,6 +307,23 @@ class ConversationReactionTest : BaseTest() {
         verify(exactly = 1) { mediaControl.abandonDuckFocus() }
         // Nothing was ever lowered, so there is nothing to restore.
         verify(exactly = 0) { mediaControl.restoreMusicVolume(any()) }
+        job.cancel()
+    }
+
+    @Test
+    fun `LOWER_VOLUME unchanged duck reminds only if the write still hasn't landed`() = runTest(UnconfinedTestDispatcher()) {
+        every { mediaControl.duckMusicVolume(any()) } returns MediaControl.DuckOutcome.Unchanged(priorVolume = 10)
+        every { mediaControl.requestDuckFocus() } returns true
+        val stillIgnored = slot<suspend () -> Boolean>()
+        every { companionLinkReminder.onAudioControlIgnored(primaryAddress, capture(stillIgnored)) } returns Unit
+        val job = launchReaction()
+
+        emit(primaryAddress, ConversationAwarenessEvent.START)
+
+        every { mediaControl.currentMusicVolume() } returns 10
+        stillIgnored.captured() shouldBe true
+        every { mediaControl.currentMusicVolume() } returns 6
+        stillIgnored.captured() shouldBe false
         job.cancel()
     }
 
@@ -263,6 +340,7 @@ class ConversationReactionTest : BaseTest() {
 
         emit(primaryAddress, ConversationAwarenessEvent.START)
         verify(exactly = 1) { mediaControl.requestDuckFocus() }
+        verify(exactly = 1) { companionLinkReminder.onAudioControlIgnored(primaryAddress, any()) }
 
         // Retried from scratch rather than treated as a keep-alive.
         emit(primaryAddress, ConversationAwarenessEvent.START)

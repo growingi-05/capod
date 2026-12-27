@@ -15,9 +15,10 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.SingleEventFlow
 import eu.darken.capod.common.navigation.Nav
+import eu.darken.capod.common.telephony.CallStateMonitor
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.isProForUi
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.main.core.MonitorMode
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.MonitorModeResolver
@@ -28,16 +29,20 @@ import eu.darken.capod.monitor.core.battery.BatteryHealth
 import eu.darken.capod.monitor.core.battery.DrainProfile
 import eu.darken.capod.monitor.core.resolvedAncCycleMask
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
+import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
 import eu.darken.capod.profiles.core.ReactionConfig
+import eu.darken.capod.profiles.core.currentProfiles
 import eu.darken.capod.reaction.core.autoconnect.AutoConnectCondition
 import eu.darken.capod.reaction.core.charged.ChargedSlotScope
 import eu.darken.capod.reaction.core.conversation.ConversationAction
 import eu.darken.capod.reaction.core.stem.StemAction
+import eu.darken.capod.monitor.core.companion.CompanionLinkManager
+import eu.darken.capod.monitor.core.companion.LinkRequest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
@@ -65,6 +70,8 @@ class DeviceSettingsViewModel @Inject constructor(
     private val nudgeCapabilityStore: NudgeCapabilityStore,
     private val timeSource: TimeSource,
     private val webpageTool: WebpageTool,
+    private val callStateMonitor: CallStateMonitor,
+    private val companionLinkManager: CompanionLinkManager,
 ) : ViewModel4(dispatcherProvider) {
 
     private val targetProfileId = MutableStateFlow<ProfileId?>(null)
@@ -92,11 +99,19 @@ class DeviceSettingsViewModel @Inject constructor(
         data object OffModeRejectedByDevice : Event
         data object AncModeNotConfirmedByDevice : Event
         data object DynamicEndOfChargeRejectedByDevice : Event
+        data object CompanionLinkFailed : Event
     }
 
     val events = SingleEventFlow<Event>()
+    val requestCompanionLinkEvent = SingleEventFlow<LinkRequest.Consent>()
+    @Volatile private var pendingLinkRequestId: Long? = null
 
     init {
+        launch {
+            companionLinkManager.linkFailures.collect { failure ->
+                if (failure.requestId == pendingLinkRequestId) events.tryEmit(Event.CompanionLinkFailed)
+            }
+        }
         launch {
             aapManager.offRejectedEvents.collect { address ->
                 if (address == currentAddress()) {
@@ -127,7 +142,7 @@ class DeviceSettingsViewModel @Inject constructor(
             deviceForProfile(profileId),
             upgradeRepo.upgradeInfo,
             isForceConnecting,
-            // The Bluetooth HEADSET profile lookup can be slow to produce its first value.
+            // The Bluetooth profile lookups can be slow to produce their first value.
             // Seed this branch so the screen can render immediately after navigation.
             bluetoothManager.connectedDevices.onStart { emit(emptyList()) },
             monitorModeResolver.effectiveMode,
@@ -151,7 +166,9 @@ class DeviceSettingsViewModel @Inject constructor(
             val drainProfiles = args[8] as Map<ProfileId, DrainProfile>
             val appleProfile = profiles.filterIsInstance<AppleDeviceProfile>()
                 .firstOrNull { it.id == profileId }
-            val stemActions = appleProfile?.stemActions
+            // What's locked matches what runs.
+            val proFeatures = upgrade.isPro
+            val stemActions = appleProfile?.stemActions?.inEffect(proFeatures)
             val connectedAddresses = connectedDevices.map { it.address }.toSet()
             val systemBtName = device?.address?.let { addr ->
                 try {
@@ -169,7 +186,7 @@ class DeviceSettingsViewModel @Inject constructor(
             State(
                 device = device,
                 now = now,
-                isPro = upgrade.isPro,
+                isPro = proFeatures,
                 isNudgeAvailable = nudgeAvailability != NudgeAvailability.BROKEN,
                 isForceConnecting = forcing,
                 isClassicallyConnected = device?.address?.let { it in connectedAddresses } == true,
@@ -180,6 +197,8 @@ class DeviceSettingsViewModel @Inject constructor(
                         (it.rightLong !is StemAction.None && it.rightLong !is StemAction.CycleAnc)
                 } == true,
                 batteryEstimateEnabled = appleProfile?.batteryEstimateEnabled ?: true,
+                isHeadGesturesSupported = callStateMonitor.isSupported &&
+                    device?.model?.features?.hasHeadGestures == true,
                 batteryHealth = batteryHealth,
                 batteryRuntimeWarning = batteryHealth?.lowestPromotable
                     ?.takeIf { it.reading.percent <= BatteryHealth.LOW_RUNTIME_PERCENT },
@@ -190,6 +209,20 @@ class DeviceSettingsViewModel @Inject constructor(
                     (appleProfile?.batteryEstimateEnabled ?: true) &&
                     device.model.batterySpec != null &&
                     device.hasSelectedPairedDevice,
+            )
+        }.combine(
+            combine(
+                companionLinkManager.missingLinks,
+                companionLinkManager.linkedAddresses,
+                profilesRepo.profiles,
+            ) { missing, linked, profiles -> Triple(missing, linked, profiles) }
+        ) { state, (missing, linked, profiles) ->
+            val prompt = missing.firstOrNull { it.profile.id == profileId }
+            val address = profiles.firstOrNull { it.id == profileId }?.address
+            state.copy(
+                needsCompanionLink = prompt != null,
+                companionLinkRequiredForVolume = prompt?.requiredForVolume == true,
+                isCompanionLinked = address != null && linked?.contains(address.uppercase()) == true,
             )
         }
     }.asLiveState()
@@ -216,6 +249,8 @@ class DeviceSettingsViewModel @Inject constructor(
         val systemBluetoothName: String? = null,
         val hasCustomLongPressStemAction: Boolean = false,
         val batteryEstimateEnabled: Boolean = true,
+        /** Model is on the head-gesture list and the phone can observe and answer calls. */
+        val isHeadGesturesSupported: Boolean = false,
         /** Derived per-pod share of the rated listening time (1..100 each), or null when there
          * isn't enough learned data. */
         val batteryHealth: BatteryHealth.PerPod? = null,
@@ -225,8 +260,86 @@ class DeviceSettingsViewModel @Inject constructor(
         /** True when a runtime figure CAN be derived for this device (rated model, feature on) —
          * shows the "still determining" placeholder while [batteryHealth] is null. */
         val batteryHealthPending: Boolean = false,
+        /** The profile's device is not linked through CompanionDeviceManager yet. */
+        val needsCompanionLink: Boolean = false,
+        /** On this Android version, the profile's mute or "Lower volume" only work while linked. */
+        val companionLinkRequiredForVolume: Boolean = false,
+        val isCompanionLinked: Boolean = false,
     ) {
         val reactions: ReactionConfig get() = device?.reactions ?: ReactionConfig()
+
+        /** Null when there is no device or the profile has no paired device to connect to. */
+        val connectionStatus: ConnectionStatus?
+            get() {
+                val device = device?.takeIf { it.hasSelectedPairedDevice } ?: return null
+                return when {
+                    device.isAapReady -> ConnectionStatus.DIRECTLY_CONNECTED
+                    // HANDSHAKING is the earliest session state that reaches the UI.
+                    device.aap?.connectionState == AapPodState.ConnectionState.HANDSHAKING -> ConnectionStatus.CONNECTING
+                    isClassicallyConnected -> ConnectionStatus.CONNECTED
+                    device.ble != null -> ConnectionStatus.NEARBY
+                    else -> ConnectionStatus.NOT_NEARBY
+                }
+            }
+
+        /** Device info is only cached from an AAP session, so cached info for this address means one worked before. */
+        val hadAapSessionBefore: Boolean
+            get() {
+                val cached = device?.cached ?: return false
+                return cached.deviceInfo != null && cached.address != null && cached.address == device.address
+            }
+
+        /** Sections this model offers that stay hidden until the AAP session is ready, while connected without it. */
+        val missingAapSections: List<AapSection>
+            get() {
+                val status = connectionStatus
+                if (status != ConnectionStatus.CONNECTED && status != ConnectionStatus.CONNECTING) return emptyList()
+                val features = device?.model?.features ?: return emptyList()
+                return buildList {
+                    if (features.hasAncControl) add(AapSection.NOISE_CONTROL)
+                    if (features.hasPersonalizedVolume || features.hasToneVolume || features.hasMicrophoneMode ||
+                        features.hasCustomEq
+                    ) {
+                        add(AapSection.SOUND)
+                    }
+                    if (features.hasStemConfig || features.hasEndCallMuteMic || features.hasPressSpeed ||
+                        features.hasPressHoldDuration || features.hasVolumeSwipe || features.hasVolumeSwipeLength
+                    ) {
+                        add(AapSection.CONTROLS)
+                    }
+                }
+            }
+    }
+
+    enum class ConnectionStatus { NOT_NEARBY, NEARBY, CONNECTING, CONNECTED, DIRECTLY_CONNECTED }
+
+    enum class AapSection { NOISE_CONTROL, SOUND, CONTROLS }
+
+    fun linkCompanion() = launch {
+        val profileId = targetProfileId.value ?: return@launch
+        val address = profilesRepo.profiles.first().firstOrNull { it.id == profileId }?.address ?: return@launch
+        log(TAG, INFO) { "linkCompanion($profileId)" }
+        when (val request = companionLinkManager.link(address)) {
+            is LinkRequest.Consent -> {
+                pendingLinkRequestId = request.requestId
+                requestCompanionLinkEvent.tryEmit(request)
+            }
+            LinkRequest.Failed -> events.tryEmit(Event.CompanionLinkFailed)
+            LinkRequest.Busy, LinkRequest.Cancelled -> Unit
+        }
+    }
+
+    fun refreshCompanionLinks() {
+        companionLinkManager.refresh()
+    }
+
+    fun isCompanionLinkCurrent(consent: LinkRequest.Consent): Boolean =
+        companionLinkManager.isLinkActive(consent.requestId)
+
+    fun onCompanionLinkResult(launchFailed: Boolean) {
+        if (launchFailed) events.tryEmit(Event.CompanionLinkFailed)
+        val requestId = pendingLinkRequestId
+        if (requestId != null) companionLinkManager.finishLink(requestId) else companionLinkManager.refresh()
     }
 
     private suspend fun currentAddress(): String? {
@@ -293,7 +406,7 @@ class DeviceSettingsViewModel @Inject constructor(
     }
 
     private fun sendProGated(command: AapCommand) = launch {
-        if (upgradeRepo.isProForUi()) {
+        if (upgradeRepo.hasProAccess()) {
             sendInternal(command)
         } else {
             navTo(Nav.Main.Upgrade())
@@ -323,7 +436,7 @@ class DeviceSettingsViewModel @Inject constructor(
     fun setListeningModeCycle(modeMask: Int) = sendProGated(AapCommand.SetListeningModeCycle(modeMask))
 
     fun setAllowOffOption(enabled: Boolean) = launch {
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -338,7 +451,9 @@ class DeviceSettingsViewModel @Inject constructor(
             // Always send the cycle-mask update first — local state can diverge from the
             // device's actual mask since 0x1A is never echoed. Stripping OFF unconditionally
             // keeps the stem cycle consistent with the disabled capability.
-            val newMask = currentMask and OFF_BIT.inv()
+            val withoutOff = currentMask and OFF_BIT.inv()
+            // The cycle needs two modes; noise cancellation and transparency are what the AirPods fall back to.
+            val newMask = if (Integer.bitCount(withoutOff) < 2) withoutOff or NC_BIT or TRANSPARENCY_BIT else withoutOff
             sendInternal(AapCommand.SetListeningModeCycle(newMask))
             sendInternal(AapCommand.SetAllowOffOption(enabled = false))
         }
@@ -346,7 +461,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setSleepDetection(enabled: Boolean) = launch {
         log(TAG, INFO) { "setSleepDetection($enabled)" }
-        if (enabled && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -393,12 +508,16 @@ class DeviceSettingsViewModel @Inject constructor(
         }
     }
 
-    private fun proGatedReaction(
-        enabled: Boolean,
-        transform: (AppleDeviceProfile) -> AppleDeviceProfile,
-    ) = launch {
-        // Disabling never requires pro; enabling does.
-        if (enabled && !upgradeRepo.isProForUi()) {
+    /** Opens the upgrade and returns false without Pro, so a stale control can't change a stored Pro setting. */
+    private suspend fun requirePro(): Boolean {
+        if (upgradeRepo.hasProAccess()) return true
+        navTo(Nav.Main.Upgrade())
+        return false
+    }
+
+    private fun proGatedReaction(transform: (AppleDeviceProfile) -> AppleDeviceProfile) = launch {
+        // Pro in both directions: without it the stored value stays as it is.
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -414,7 +533,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setAutoPlay(enabled: Boolean) = launch {
         log(TAG, INFO) { "setAutoPlay($enabled)" }
-        if (enabled && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -424,7 +543,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setAutoPause(enabled: Boolean) = launch {
         log(TAG, INFO) { "setAutoPause($enabled)" }
-        if (enabled && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -434,7 +553,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setStartMusicOnWear(enabled: Boolean) = launch {
         log(TAG, INFO) { "setStartMusicOnWear($enabled)" }
-        if (enabled && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -442,23 +561,21 @@ class DeviceSettingsViewModel @Inject constructor(
     }
 
     /**
-     * Keeps the device-side Automatic Ear Detection setting in sync with the
-     * auto-play / auto-pause reaction toggles.  When either reaction is active
-     * the device must report ear-in / ear-out events; when both are off the
-     * setting is disabled to match the user's intent.
-     *
-     * Only sends when the model supports the setting and AAP is ready —
-     * silent no-op otherwise (reactions are per-profile and work offline).
+     * Disables the device-side Automatic Ear Detection setting when the user turns off the last of
+     * auto-play / auto-pause while AAP is ready. Turning it on is
+     * [eu.darken.capod.monitor.core.aap.EarDetectionSender]'s job.
      */
     private suspend fun syncEarDetection(autoPlay: Boolean? = null, autoPause: Boolean? = null) {
+        if (autoPlay == true || autoPause == true) return
         val profileId = targetProfileId.value ?: return
         val device = deviceMonitor.getDeviceForProfile(profileId) ?: return
         if (device.model?.features?.hasEarDetectionToggle != true) return
         if (!device.isAapReady) return
-        val reactions = device.reactions
-        val effectiveAutoPlay = autoPlay ?: reactions.autoPlay
-        val effectiveAutoPause = autoPause ?: reactions.autoPause
-        sendInternal(AapCommand.SetEarDetectionEnabled(effectiveAutoPlay || effectiveAutoPause))
+        val profile = profilesRepo.currentProfiles()
+            .filterIsInstance<AppleDeviceProfile>()
+            .firstOrNull { it.id == profileId } ?: return
+        if (profile.autoPlay || profile.autoPause) return
+        sendInternal(AapCommand.SetEarDetectionEnabled(false))
     }
 
     fun setAutoConnect(enabled: Boolean) = launch {
@@ -473,26 +590,33 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setShowPopUpOnCaseOpen(enabled: Boolean) {
         log(TAG, INFO) { "setShowPopUpOnCaseOpen($enabled)" }
-        proGatedReaction(enabled) { it.copy(showPopUpOnCaseOpen = enabled) }
+        proGatedReaction { it.copy(showPopUpOnCaseOpen = enabled) }
     }
 
     fun setShowPopUpOnConnection(enabled: Boolean) {
         log(TAG, INFO) { "setShowPopUpOnConnection($enabled)" }
-        proGatedReaction(enabled) { it.copy(showPopUpOnConnection = enabled) }
+        proGatedReaction { it.copy(showPopUpOnConnection = enabled) }
+    }
+
+    fun setHeadGestures(enabled: Boolean) {
+        log(TAG, INFO) { "setHeadGestures($enabled)" }
+        proGatedReaction { it.copy(headGestures = enabled) }
     }
 
     fun setNotifyWhenCharged(enabled: Boolean) {
         log(TAG, INFO) { "setNotifyWhenCharged($enabled)" }
-        proGatedReaction(enabled) { it.copy(notifyWhenCharged = enabled) }
+        proGatedReaction { it.copy(notifyWhenCharged = enabled) }
     }
 
     fun setChargedSlotScope(scope: ChargedSlotScope) = launch {
         log(TAG, INFO) { "setChargedSlotScope($scope)" }
+        if (!requirePro()) return@launch
         updateProfileNow { it.copy(chargedSlotScope = scope) }
     }
 
     fun setChargedThreshold(percent: Int) = launch {
         log(TAG, INFO) { "setChargedThreshold($percent)" }
+        if (!requirePro()) return@launch
         val snapped = (percent.toFloat() / ReactionConfig.CHARGED_THRESHOLD_STEP)
             .let { Math.round(it) * ReactionConfig.CHARGED_THRESHOLD_STEP }
             .coerceIn(ReactionConfig.MIN_CHARGED_THRESHOLD, ReactionConfig.MAX_CHARGED_THRESHOLD)
@@ -501,11 +625,12 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setNotifyWhenCaseLow(enabled: Boolean) {
         log(TAG, INFO) { "setNotifyWhenCaseLow($enabled)" }
-        proGatedReaction(enabled) { it.copy(notifyWhenCaseLow = enabled) }
+        proGatedReaction { it.copy(notifyWhenCaseLow = enabled) }
     }
 
     fun setCaseLowThreshold(percent: Int) = launch {
         log(TAG, INFO) { "setCaseLowThreshold($percent)" }
+        if (!requirePro()) return@launch
         val snapped = (percent.toFloat() / ReactionConfig.CASE_LOW_THRESHOLD_STEP)
             .let { Math.round(it) * ReactionConfig.CASE_LOW_THRESHOLD_STEP }
             .coerceIn(ReactionConfig.MIN_CASE_LOW_THRESHOLD, ReactionConfig.MAX_CASE_LOW_THRESHOLD)
@@ -516,7 +641,7 @@ class DeviceSettingsViewModel @Inject constructor(
         log(TAG, INFO) { "setConversationAction($action)" }
         // The action picker is only shown while Conversation Awareness is already enabled (the pod
         // emits no speaking frames otherwise), so no need to auto-enable it here.
-        if (action != ConversationAction.NOTHING && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -525,6 +650,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setConversationVolumeReduction(percent: Int) = launch {
         log(TAG, INFO) { "setConversationVolumeReduction($percent)" }
+        if (!requirePro()) return@launch
         updateProfileNow { it.copy(conversationVolumeReduction = percent) }
     }
 
@@ -553,15 +679,26 @@ class DeviceSettingsViewModel @Inject constructor(
         navTo(Nav.Main.PressControls(profileId = profileId))
     }
 
+    fun navToEqualizer() = launch {
+        log(TAG, INFO) { "navToEqualizer()" }
+        val profileId = targetProfileId.value ?: return@launch
+        val device = deviceMonitor.getDeviceForProfile(profileId)
+        if (device?.isAapReady != true) {
+            log(TAG, INFO) { "navToEqualizer(): aborted, device not AAP-ready" }
+            return@launch
+        }
+        navTo(Nav.Main.Equalizer(profileId = profileId))
+    }
+
     fun navToEditProfile() = launch {
         log(TAG, INFO) { "navToEditProfile()" }
         val profileId = targetProfileId.value ?: return@launch
         navTo(Nav.Main.DeviceProfileCreation(profileId = profileId))
     }
 
-    fun launchUpgrade() {
+    fun launchUpgrade() = launch {
         log(TAG, INFO) { "launchUpgrade()" }
-        navTo(Nav.Main.Upgrade())
+        if (!upgradeRepo.hasProAccess()) navTo(Nav.Main.Upgrade())
     }
 
     fun openIssueTracker() {
@@ -575,6 +712,8 @@ class DeviceSettingsViewModel @Inject constructor(
     companion object {
         private val TAG = logTag("DeviceSettings", "VM")
         private const val OFF_BIT = 0x01
+        private const val NC_BIT = 0x02
+        private const val TRANSPARENCY_BIT = 0x04
 
         // Apple's factory-default listening-mode cycle mask: ON | TRANSPARENCY | ADAPTIVE.
         // Used as a conservative fallback when disabling Allow Off and we don't have a

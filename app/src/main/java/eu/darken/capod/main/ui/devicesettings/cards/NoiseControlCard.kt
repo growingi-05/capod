@@ -75,24 +75,6 @@ internal fun NoiseControlCard(
     val ancMode = device.ancMode ?: return
     val adaptiveNoise = device.adaptiveAudioNoise
     val cycleMask = device.resolvedAncCycleMask
-    val cycleSummary = if (cycleMask != null) listeningModeCycleSummary(context, ancMode.supported, cycleMask) else null
-    val cycleSubtitle = if (cycleSummary != null) {
-        buildString {
-            append(cycleSummary)
-            append('\n')
-            append(
-                context.getString(
-                    if (hasCustomLongPressStemAction) {
-                        R.string.device_settings_listening_mode_cycle_summary_helper_override
-                    } else {
-                        R.string.device_settings_listening_mode_cycle_summary_helper
-                    }
-                ),
-            )
-        }
-    } else {
-        null
-    }
 
     SettingsSection(title = stringResource(R.string.device_settings_noise_control_label)) {
         NoiseControlCurrentModeControl(
@@ -113,11 +95,20 @@ internal fun NoiseControlCard(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
         }
-        if (features.hasListeningModeCycle && cycleMask != null && cycleSubtitle != null) {
+        if (features.hasListeningModeCycle && cycleMask != null) {
+            val cycleSummary = listeningModeCycleSummary(context, ancMode.supported, cycleMask)
             SettingsPreferenceItem(
                 icon = Icons.TwoTone.Loop,
                 title = stringResource(R.string.device_settings_listening_mode_cycle_label),
-                subtitle = cycleSubtitle,
+                subtitle = stringResource(
+                    if (hasCustomLongPressStemAction) {
+                        R.string.device_settings_listening_mode_cycle_summary_helper_override
+                    } else {
+                        R.string.device_settings_listening_mode_cycle_summary_helper
+                    }
+                ),
+                value = cycleSummary.takeIf { it.isNotBlank() },
+                showValueArrow = isPro,
                 onClick = {
                     if (isPro) {
                         onShowListeningModeCycleDialogChange(true)
@@ -152,6 +143,7 @@ internal fun NoiseControlCard(
                 onCheckedChange = { onAllowOffOptionChange(it) },
                 enabled = if (isPro) enabled else true,
                 requiresUpgrade = !isPro,
+                onUpgrade = onUpgrade,
             )
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -238,15 +230,11 @@ private fun AdaptiveNoiseSlider(
     isAdaptiveMode: Boolean,
 ) {
     var sliderValue by remember(level) { mutableIntStateOf(level) }
-    val subtitleRes = if (isAdaptiveMode) {
-        R.string.device_settings_adaptive_noise_description
-    } else {
-        R.string.device_settings_adaptive_noise_requires_adaptive
-    }
     SettingsSliderItem(
         icon = Icons.TwoTone.GraphicEq,
         title = stringResource(R.string.device_settings_adaptive_noise_label),
-        subtitle = stringResource(subtitleRes),
+        subtitle = if (isAdaptiveMode) stringResource(R.string.device_settings_adaptive_noise_description) else null,
+        disabledReason = stringResource(R.string.device_settings_adaptive_noise_requires_adaptive).takeIf { !isAdaptiveMode },
         value = sliderValue.toFloat(),
         onValueChange = { sliderValue = it.toInt() },
         onValueChangeFinished = { onLevelChange(sliderValue) },

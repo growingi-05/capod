@@ -67,6 +67,7 @@ internal fun BatteryCard(
     onCaseLowThresholdChange: (Int) -> Unit = {},
     onEstimateEnabledChange: (Boolean) -> Unit = {},
     onResetEstimate: () -> Unit = {},
+    onUpgrade: () -> Unit = {},
 ) {
     val chargeCap = device.dynamicEndOfCharge?.takeIf { features.hasDynamicEndOfCharge }
     // Per-profile controls (charge notification + estimate) apply to any live, profile-matched device.
@@ -104,7 +105,7 @@ internal fun BatteryCard(
             SettingsSwitchItem(
                 icon = Icons.TwoTone.BatteryChargingFull,
                 title = stringResource(R.string.device_settings_charge_cap_label),
-                subtitle = stringResource(R.string.device_settings_charge_cap_description),
+                subtitle = stringResource(R.string.device_settings_charge_cap_description, 80),
                 checked = chargeCap.enabled,
                 onCheckedChange = onDynamicEndOfChargeChange,
                 enabled = chargeCapControlEnabled,
@@ -118,6 +119,7 @@ internal fun BatteryCard(
                 checked = reactions.notifyWhenCharged,
                 onCheckedChange = onNotifyWhenChargedChange,
                 requiresUpgrade = !isPro,
+                onUpgrade = onUpgrade,
             )
             if (reactions.notifyWhenCharged) {
                 var thresholdValue by remember(reactions.chargedThreshold) {
@@ -139,7 +141,7 @@ internal fun BatteryCard(
                     SettingsBaseItem(
                         icon = Icons.TwoTone.Workspaces,
                         title = stringResource(R.string.settings_charged_scope_label),
-                        subtitle = stringResource(reactions.chargedSlotScope.labelRes),
+                        value = stringResource(reactions.chargedSlotScope.labelRes),
                         onClick = { showChargedScopeDialog = true },
                     )
                 }
@@ -152,6 +154,7 @@ internal fun BatteryCard(
                     checked = reactions.notifyWhenCaseLow,
                     onCheckedChange = onNotifyWhenCaseLowChange,
                     requiresUpgrade = !isPro,
+                    onUpgrade = onUpgrade,
                 )
                 if (reactions.notifyWhenCaseLow) {
                     var caseLowValue by remember(reactions.caseLowThreshold) {

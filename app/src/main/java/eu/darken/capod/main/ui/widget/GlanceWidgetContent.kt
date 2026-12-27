@@ -166,9 +166,11 @@ private fun GlanceDualPod(
                 horizontalPadding = 4.dp,
                 verticalPadding = 0.dp,
             ) {
-                GlanceTinyPodItem(state.leftIcon, state.leftPercent, textStyle, iconTint)
-                GlanceTinyPodItem(state.rightIcon, state.rightPercent, textStyle, iconTint)
-                GlanceTinyPodItem(state.caseIcon, state.casePercent, textStyle, iconTint)
+                Column(horizontalAlignment = Alignment.Start) {
+                    GlanceTinyPodItem(state.leftIcon, state.leftPercent, textStyle, iconTint)
+                    GlanceTinyPodItem(state.rightIcon, state.rightPercent, textStyle, iconTint)
+                    GlanceTinyPodItem(state.caseIcon, state.casePercent, textStyle, iconTint)
+                }
             }
         }
     }

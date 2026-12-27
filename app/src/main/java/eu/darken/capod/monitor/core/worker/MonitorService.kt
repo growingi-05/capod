@@ -54,6 +54,7 @@ import eu.darken.capod.reaction.core.caselow.CaseLowReminderNotifications
 import eu.darken.capod.reaction.core.caselow.CaseLowReminderReaction
 import eu.darken.capod.reaction.core.charged.ChargedReaction
 import eu.darken.capod.reaction.core.charged.ChargedReactionNotifications
+import eu.darken.capod.reaction.core.headgesture.HeadGestureReaction
 import eu.darken.capod.reaction.core.sleep.SleepReaction
 import eu.darken.capod.reaction.ui.popup.PopUpWindow
 import kotlinx.coroutines.CancellationException
@@ -95,6 +96,7 @@ class MonitorService : Service() {
     @Inject lateinit var autoConnect: AutoConnect
     @Inject lateinit var popUpReaction: PopUpReaction
     @Inject lateinit var sleepReaction: SleepReaction
+    @Inject lateinit var headGestureReaction: HeadGestureReaction
     @Inject lateinit var chargedReaction: ChargedReaction
     @Inject lateinit var chargedReactionNotifications: ChargedReactionNotifications
     @Inject lateinit var caseLowReminderReaction: CaseLowReminderReaction
@@ -402,6 +404,10 @@ class MonitorService : Service() {
             .catch { log(TAG, WARN) { "sleepReaction failed:\n${it.asLog()}" } }
             .launchIn(monitorScope)
 
+        headGestureReaction.monitor()
+            .catch { log(TAG, WARN) { "headGestureReaction failed:\n${it.asLog()}" } }
+            .launchIn(monitorScope)
+
         chargedReaction.monitor()
             .onEach { event ->
                 when (event) {
@@ -568,7 +574,7 @@ internal fun monitorModeFlow(
                     log(tag, WARN) { "Main device address not set, staying alive while any is connected" }
                 }
 
-                state.knownAddresses.any { it in state.connectedAddresses } || state.hasAapSession -> {
+                state.wantsSession() -> {
                     log(tag) { "A device is connected, aborting any timeout." }
                 }
 
@@ -587,6 +593,15 @@ internal fun monitorModeFlow(
             }
         }
     }
+}
+
+/** Whether [this] calls for a running monitor session, see [monitorModeFlow]. */
+internal fun MonitorModeState.wantsSession(): Boolean = when (mode) {
+    MonitorMode.MANUAL -> false
+    MonitorMode.ALWAYS -> true
+    MonitorMode.AUTOMATIC -> (!hasProfiles && connectedAddresses.isNotEmpty()) ||
+            knownAddresses.any { it in connectedAddresses } ||
+            hasAapSession
 }
 
 internal fun buildMonitorModeState(
