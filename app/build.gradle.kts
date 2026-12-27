@@ -69,6 +69,9 @@ android {
             include("*.pro")
         }
         debug {
+            // Installs next to the regular app, so the experiment can't disturb it.
+            applicationIdSuffix = ".casefinder"
+            buildConfigField("String", "PACKAGENAME", "\"${projectConfig.packageName}.casefinder\"")
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
