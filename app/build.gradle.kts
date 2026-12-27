@@ -24,6 +24,8 @@ android {
 
         testInstrumentationRunner = "eu.darken.capod.HiltTestRunner"
 
+        val withoutExtras = providers.gradleProperty("capod.withoutExtras").isPresent
+        buildConfigField("boolean", "WITH_EXTRAS", "${!withoutExtras}")
         buildConfigField("String", "PACKAGENAME", "\"${projectConfig.packageName}\"")
         buildConfigField("String", "VERSION_CODE", "\"${projectConfig.version.code}\"")
         buildConfigField("String", "VERSION_NAME", "\"${projectConfig.version.name}\"")
@@ -62,6 +64,11 @@ android {
             signingConfig = signingConfigs["releaseGplay"]
             proguardFiles("proguard-rules-gplay.pro")
         }
+    }
+
+    // -Pcapod.withoutExtras builds the app without the camera remote and Live Listen, see that manifest
+    if (providers.gradleProperty("capod.withoutExtras").isPresent) {
+        sourceSets.getByName("foss") { manifest.srcFile("src/withoutExtras/AndroidManifest.xml") }
     }
 
     buildTypes {

@@ -424,6 +424,14 @@ data class PodDevice(
     val aapSessionId: Long?
         get() = aap?.sessionId
 
+    /** Null until this session announced its heart rate sensor. */
+    val heartRateServiceId: Int?
+        get() = aap?.heartRateServiceId
+
+    /** The last reading of this session, which stays after the measurement ended. */
+    val heartRate: AapPodState.HeartRateReading?
+        get() = aap?.heartRate
+
     val deviceInfo: AapDeviceInfo?
         get() = aap?.deviceInfo ?: cached?.deviceInfo
 

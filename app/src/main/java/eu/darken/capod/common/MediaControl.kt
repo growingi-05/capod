@@ -229,6 +229,9 @@ class MediaControl @Inject constructor(
         sendKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
     }
 
+    /** The user controlled playback without a key from here, so a pending auto-resume is dropped. */
+    suspend fun onUserTookOver() = dispatchLock.withLock { capPaused = false }
+
     internal suspend fun sendKey(keyCode: Int) = withContext(NonCancellable) {
         // DOWN and UP must always be dispatched as a pair: once DOWN is out, cancellation may not
         // strand it unpaired or the media session keeps seeing a held key. Bounded — this defers

@@ -26,12 +26,14 @@ class StemConfigSender @Inject constructor(
     private val aapManager: AapConnectionManager,
     private val profilesRepo: DeviceProfilesRepo,
     private val upgradeRepo: UpgradeRepo,
+    private val pressOverridesSource: PressOverridesSource,
 ) {
     fun monitor(): Flow<Unit> = combine(
         aapManager.allStates,
         profilesRepo.profiles,
         upgradeRepo.proFeaturesEnabled,
-    ) { states, profiles, proFeatures ->
+        pressOverridesSource.overrides,
+    ) { states, profiles, proFeatures, overrides ->
         val readyAddresses = states.entries
             .filter { (_, s) -> s.connectionState == AapPodState.ConnectionState.READY }
             .map { (address, _) -> address }
@@ -39,7 +41,10 @@ class StemConfigSender @Inject constructor(
         profiles
             .filterIsInstance<AppleDeviceProfile>()
             .filter { it.address != null && it.address in readyAddresses && it.model.features.hasStemConfig }
-            .map { profile -> profile.address!! to profile.stemActions.inEffect(proFeatures).toMask() }
+            .map { profile ->
+                val mask = overrides.applyTo(profile.stemActions.inEffect(proFeatures)).toMask()
+                profile.address!! to if (overrides.cameraShutter) mask or MASK_SINGLE else mask
+            }
     }
         .distinctUntilChanged()
         .onEach { commands ->
@@ -57,7 +62,7 @@ class StemConfigSender @Inject constructor(
 
     private fun StemActionsConfig.toMask(): Int {
         var mask = 0
-        if (leftSingle != StemAction.None || rightSingle != StemAction.None) mask = mask or 0x01
+        if (leftSingle != StemAction.None || rightSingle != StemAction.None) mask = mask or MASK_SINGLE
         if (leftDouble != StemAction.None || rightDouble != StemAction.None) mask = mask or 0x02
         if (leftTriple != StemAction.None || rightTriple != StemAction.None) mask = mask or 0x04
         if (leftLong != StemAction.None || rightLong != StemAction.None) mask = mask or 0x08
@@ -65,6 +70,7 @@ class StemConfigSender @Inject constructor(
     }
 
     companion object {
+        private const val MASK_SINGLE = 0x01
         private val TAG = logTag("Monitor", "StemConfigSender")
     }
 }

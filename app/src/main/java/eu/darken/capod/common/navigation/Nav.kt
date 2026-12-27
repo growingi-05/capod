@@ -30,6 +30,12 @@ object Nav {
 
         @Serializable
         data class Equalizer(val profileId: String) : Main
+
+        @Serializable
+        data class HeartRate(val profileId: String) : Main
+
+        @Serializable
+        data object LiveListen : Main
     }
 
     sealed interface Settings : NavigationDestination {

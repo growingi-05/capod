@@ -10,6 +10,7 @@ import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.reaction.core.stem.StemAction
 import eu.darken.capod.reaction.core.stem.StemActionsConfig
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,11 @@ class StemConfigSenderTest : BaseTest() {
 
     private val addressA = "AA:AA:AA:AA:AA:AA"
     private val addressB = "BB:BB:BB:BB:BB:BB"
+
+    private val overrides = MutableStateFlow(PressOverrides())
+    private val overridesSource = mockk<PressOverridesSource> {
+        every { this@mockk.overrides } returns this@StemConfigSenderTest.overrides
+    }
 
     private fun profile(address: String, stemActions: StemActionsConfig) = AppleDeviceProfile(
         label = "Test",
@@ -54,7 +60,7 @@ class StemConfigSenderTest : BaseTest() {
         val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
             every { profiles } returns profilesFlow
         }
-        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo())
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo(), overridesSource)
 
         val job = launch { sender.monitor().collect {} }
         advanceUntilIdle()
@@ -85,7 +91,7 @@ class StemConfigSenderTest : BaseTest() {
         val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
             every { profiles } returns profilesFlow
         }
-        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo())
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo(), overridesSource)
 
         val job = launch { sender.monitor().collect {} }
         advanceUntilIdle()
@@ -109,7 +115,7 @@ class StemConfigSenderTest : BaseTest() {
                 listOf(profile(addressA, StemActionsConfig()))
             )
         }
-        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo())
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo(), overridesSource)
 
         val job = launch { sender.monitor().collect {} }
         advanceUntilIdle()
@@ -142,7 +148,7 @@ class StemConfigSenderTest : BaseTest() {
                 )
             )
         }
-        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo())
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo(), overridesSource)
 
         val job = launch { sender.monitor().collect {} }
         advanceUntilIdle()
@@ -165,7 +171,7 @@ class StemConfigSenderTest : BaseTest() {
                 listOf(profile(addressA, StemActionsConfig(leftSingle = StemAction.PlayPause)))
             )
         }
-        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo(MutableStateFlow(false)))
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo(MutableStateFlow(false)), overridesSource)
 
         val job = launch { sender.monitor().collect {} }
         advanceUntilIdle()
@@ -174,4 +180,38 @@ class StemConfigSenderTest : BaseTest() {
 
         job.cancel()
     }
+
+    @Test
+    fun `claims presses for music control and the camera only while they are active`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val aapManager = mockk<AapConnectionManager>(relaxed = true) {
+                every { allStates } returns MutableStateFlow(
+                    mapOf(addressA to AapPodState(connectionState = AapPodState.ConnectionState.READY))
+                )
+            }
+            val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
+                every { profiles } returns MutableStateFlow<List<DeviceProfile>>(
+                    listOf(profile(addressA, StemActionsConfig()))
+                )
+            }
+            val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo(), overridesSource)
+
+            val job = launch { sender.monitor().collect {} }
+            advanceUntilIdle()
+            overrides.value = PressOverrides(cameraShutter = true)
+            advanceUntilIdle()
+            overrides.value = PressOverrides(musicControl = true)
+            advanceUntilIdle()
+            overrides.value = PressOverrides()
+            advanceUntilIdle()
+
+            coVerifyOrder {
+                aapManager.sendCommand(addressA, AapCommand.SetStemConfig(0x00))
+                aapManager.sendCommand(addressA, AapCommand.SetStemConfig(0x01))
+                aapManager.sendCommand(addressA, AapCommand.SetStemConfig(0x07))
+                aapManager.sendCommand(addressA, AapCommand.SetStemConfig(0x00))
+            }
+
+            job.cancel()
+        }
 }
