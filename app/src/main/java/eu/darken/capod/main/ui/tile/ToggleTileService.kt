@@ -9,7 +9,6 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.throttleLatest
 import eu.darken.capod.main.ui.quickpanel.QuickControls
-import eu.darken.capod.main.ui.quickpanel.QuickPanelActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -57,7 +56,7 @@ abstract class ToggleTileService(
         val current = toggle
         log(TAG, INFO) { "onClick($control): $current" }
         if (current == null) {
-            openActivityAndCollapse(QuickPanelActivity.intent(this))
+            connect()
         } else {
             onToggle(!current.isOn)
         }

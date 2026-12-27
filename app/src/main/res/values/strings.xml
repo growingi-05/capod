@@ -752,7 +752,6 @@
     <string name="live_listen_failed_short">Unavailable</string>
     <string name="live_metric_case_label">Case</string>
     <string name="live_metric_battery_label">Battery</string>
-    <string name="tile_anc_subtitle_battery_dual">L %1$d%% · R %2$d%%</string>
     <string name="quick_toggle_on">On</string>
     <string name="quick_toggle_off">Off</string>
     <string name="quick_toggle_sleep_label">Sleep pause</string>
@@ -761,7 +760,4 @@
     <string name="quick_panel_details_action">Details</string>
     <string name="quick_panel_connect_action">Connect</string>
     <string name="quick_panel_volume_label">Volume</string>
-    <string name="quick_panel_service_label">CAPod in quick settings</string>
-    <string name="quick_panel_service_description">Lets the CAPod button open its controls on top of the quick settings, without closing them. CAPod does not look at the screen or at other apps for this.</string>
-    <string name="settings_quick_panel_description">The CAPod button in the quick settings opens its controls without closing them. To turn it on, find CAPod in quick settings under installed apps in the accessibility settings.</string>
 </resources>

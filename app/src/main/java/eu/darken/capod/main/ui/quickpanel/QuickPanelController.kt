@@ -1,6 +1,8 @@
 package eu.darken.capod.main.ui.quickpanel
 
+import android.content.Context
 import eu.darken.capod.common.MediaVolume
+import eu.darken.capod.common.bluetooth.BluetoothAddress
 import eu.darken.capod.common.bluetooth.BluetoothManager2
 import eu.darken.capod.common.bluetooth.NudgeAttemptResult
 import eu.darken.capod.common.bluetooth.NudgeAvailability
@@ -16,11 +18,13 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-/** What the panel shows and does, for the activity and for the overlay above the quick settings. */
+/** What the panel shows and does, for the activity and for the quick settings. */
 class QuickPanelController @Inject constructor(
     private val quickControls: QuickControls,
     private val mediaVolume: MediaVolume,
@@ -35,15 +39,26 @@ class QuickPanelController @Inject constructor(
         data object OpenUpgrade : Event
     }
 
-    val state: Flow<State> = combine(quickControls.state, mediaVolume.level) { controls, volume ->
-        State(controls = controls, volume = volume)
+    private val bondedNames: Flow<Map<BluetoothAddress, String?>> = bluetoothManager.bondedDevices()
+        .map { devices -> devices.associate { it.address to it.name } }
+        .catch { e ->
+            log(TAG, WARN) { "No bluetooth names: ${e.message}" }
+            emit(emptyMap())
+        }
+
+    val state: Flow<State> = combine(quickControls.state, mediaVolume.level, bondedNames) { controls, volume, names ->
+        State(controls = controls, volume = volume, systemName = controls.device?.address?.let { names[it] })
     }
 
     data class State(
         val controls: QuickControls.State,
         /** 0..1 */
         val volume: Float = 0f,
-    )
+        /** What the system's bluetooth settings call the earbuds. */
+        val systemName: String? = null,
+    ) {
+        fun title(context: Context): String? = systemName ?: controls.device?.let { it.label ?: it.getLabel(context) }
+    }
 
     fun setMode(mode: AapSetting.AncMode.Value) = quickControls.setMode(mode)
 

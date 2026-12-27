@@ -102,7 +102,7 @@ internal fun QuickPanel(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = device?.let { it.label ?: it.getLabel(LocalContext.current) } ?: stringResource(R.string.pods_none_label_short),
+            text = state.title(LocalContext.current) ?: stringResource(R.string.pods_none_label_short),
             color = PanelText,
             fontSize = 24.sp,
             maxLines = 1,

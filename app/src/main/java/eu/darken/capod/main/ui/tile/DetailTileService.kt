@@ -11,13 +11,16 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.throttleLatest
 import eu.darken.capod.main.ui.MainActivity
+import eu.darken.capod.main.ui.quickpanel.QuickPanelController
 import eu.darken.capod.main.ui.quickpanel.QuickPanelDetail
+import eu.darken.capod.main.ui.quickpanel.toIntent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -30,6 +33,9 @@ import javax.inject.Inject
 abstract class DetailTileService : TileService() {
 
     @Inject lateinit var panelDetail: QuickPanelDetail
+    @Inject lateinit var panelController: QuickPanelController
+
+    private val connectScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var detailScope: CoroutineScope? = null
 
@@ -54,7 +60,13 @@ abstract class DetailTileService : TileService() {
 
     override fun onDestroy() {
         detailScope?.cancel()
+        connectScope.cancel()
         super.onDestroy()
+    }
+
+    /** Stays in the quick settings unless only the bluetooth settings can connect. */
+    protected fun connect() {
+        connectScope.launch { panelController.connect()?.let { openActivityAndCollapse(it.toIntent(this@DetailTileService)) } }
     }
 
     private fun updateDetailView() = try {
@@ -66,7 +78,8 @@ abstract class DetailTileService : TileService() {
 
     @Keep
     open fun semGetDetailView(): RemoteViews? {
-        val content = panelDetail.currentContent() ?: return null
+        // Without a view the quick settings take holding the tile for a tap. The update follows when there is content.
+        val content = panelDetail.currentContent() ?: QuickPanelDetail.Content(title = null, volume = 0)
         log(TAG, INFO) { "semGetDetailView(): $content" }
         shownContent = content
         return panelDetail.viewsFor(content)

@@ -211,7 +211,7 @@ class QuickPanelDetail @Inject constructor(
             val controls = state.controls
             val eq = controls.device?.customEq
             return Content(
-                title = controls.device?.let { it.label ?: it.getLabel(context) },
+                title = state.title(context),
                 volume = (state.volume * VOLUME_STEPS).roundToInt(),
                 batteries = controls.device?.batteries(context).orEmpty(),
                 isConnected = controls.isConnected,
