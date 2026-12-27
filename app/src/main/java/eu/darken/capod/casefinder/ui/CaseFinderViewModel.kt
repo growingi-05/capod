@@ -25,6 +25,7 @@ import eu.darken.capod.common.flow.SingleEventFlow
 import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.common.permissions.isRequired
 import eu.darken.capod.common.uix.ViewModel4
+import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import kotlinx.coroutines.CancellationException
@@ -54,6 +55,7 @@ class CaseFinderViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     dispatcherProvider: DispatcherProvider,
     profilesRepo: DeviceProfilesRepo,
+    generalSettings: GeneralSettings,
     private val scanner: CaseFinderScanner,
     private val soundProbe: CaseSoundProbe,
     private val clipboardHelper: ClipboardHelper,
@@ -106,6 +108,8 @@ class CaseFinderViewModel @Inject constructor(
 
     private data class Nearby(val items: List<Item>, val foreignCaseCount: Int)
 
+    private class ScanRequest(val keys: List<CaseKey>, val useFilter: Boolean)
+
     private val probe = MutableStateFlow<Probe>(Probe.Idle)
     private val logLines = MutableStateFlow<List<String>>(emptyList())
     private val scanProblem = MutableStateFlow<ScanProblem?>(null)
@@ -130,12 +134,15 @@ class CaseFinderViewModel @Inject constructor(
     // Scanning is paused while a probe runs: connecting is unreliable during a low latency scan.
     private val sightings: Flow<Map<String, Tracked>> = combine(
         caseKeys,
+        generalSettings.isOffloadedFilteringDisabled.flow,
         probe.map { it is Probe.Running }.distinctUntilChanged(),
         rescanRequests,
-    ) { keys, probing, _ -> keys.takeUnless { probing } }
-        .flatMapLatest { keys ->
+    ) { keys, filteringDisabled, probing, _ ->
+        ScanRequest(keys, useFilter = !filteringDisabled).takeUnless { probing }
+    }
+        .flatMapLatest { request ->
             when {
-                keys == null -> emptyFlow<Sighting>()
+                request == null -> emptyFlow<Sighting>()
                 missesPermission() -> {
                     scanProblem.value = ScanProblem.MissingPermission
                     emptyFlow<Sighting>()
@@ -143,7 +150,7 @@ class CaseFinderViewModel @Inject constructor(
 
                 else -> {
                     scanProblem.value = null
-                    scanner.scan(keys, census).catch { e ->
+                    scanner.scan(request.keys, census, request.useFilter).catch { e ->
                         log(TAG, WARN) { "Case scan failed: ${e.asLog()}" }
                         scanProblem.value = ScanProblem.Failed(e.message)
                     }

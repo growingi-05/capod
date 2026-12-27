@@ -157,7 +157,7 @@ class CaseSoundProbe @Inject constructor(
             note("Connecting to ${device.address.redactedForLogs()}")
             if (!isConnectable) note("The broadcast says it can't be connected to, trying anyway")
             val connectTimeout = if (isConnectable) CONNECT_TIMEOUT_MS else CONNECT_TIMEOUT_UNLIKELY_MS
-            val link = device.connectGatt(context, false, Callback(events), BluetoothDevice.TRANSPORT_LE)
+            val link = device.connectLe(Callback(events))
             if (link == null) {
                 note("connectGatt() returned null")
                 send(Event.Finished(Outcome.CONNECT_FAILED))
@@ -435,6 +435,12 @@ class CaseSoundProbe @Inject constructor(
         }
         match
     }
+
+    // The replacement that takes connection settings only exists from Android 17 on.
+    @Suppress("DEPRECATION")
+    @SuppressLint("MissingPermission")
+    private fun BluetoothDevice.connectLe(callback: BluetoothGattCallback): BluetoothGatt? =
+        connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
 
     @SuppressLint("MissingPermission")
     private fun BluetoothGatt.write(characteristic: BluetoothGattCharacteristic, value: ByteArray): Boolean =

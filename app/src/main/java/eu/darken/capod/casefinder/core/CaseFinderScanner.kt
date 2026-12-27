@@ -55,7 +55,11 @@ class CaseFinderScanner @Inject constructor(
     }
 
     @SuppressLint("MissingPermission")
-    fun scan(keys: Collection<CaseKey>, census: BroadcastCensus): Flow<Sighting> = callbackFlow {
+    fun scan(
+        keys: Collection<CaseKey>,
+        census: BroadcastCensus,
+        useFilter: Boolean = true,
+    ): Flow<Sighting> = callbackFlow {
         val scanner = bluetoothManager.scanner ?: throw IllegalStateException("Bluetooth is off or unavailable")
 
         val callback = object : ScanCallback() {
@@ -73,18 +77,24 @@ class CaseFinderScanner @Inject constructor(
             }
         }
 
-        val filters = listOf(
-            ScanFilter.Builder()
-                .setManufacturerData(ContinuityProtocol.APPLE_COMPANY_IDENTIFIER, byteArrayOf())
-                .build()
-        )
+        // Company id plus a one byte pattern that matches anything: the frame type must stay open,
+        // and a filter with data and mask is the shape the pods' scan is known to work with.
+        val filters = when {
+            useFilter -> listOf(
+                ScanFilter.Builder()
+                    .setManufacturerData(ContinuityProtocol.APPLE_COMPANY_IDENTIFIER, byteArrayOf(0), byteArrayOf(0))
+                    .build()
+            )
+
+            else -> emptyList()
+        }
         val settings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
             .setCallbackType(ScanSettings.CALLBACK_TYPE_ALL_MATCHES)
             .setReportDelay(0L)
             .build()
 
-        log(TAG, INFO) { "Starting case scan (keys=${keys.size})" }
+        log(TAG, INFO) { "Starting case scan (keys=${keys.size}, filtered=$useFilter)" }
         scanner.startScan(filters, settings, callback)
 
         awaitClose {
