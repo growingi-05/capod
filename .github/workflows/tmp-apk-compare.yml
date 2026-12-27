@@ -1,0 +1,43 @@
+name: Temporary APK compare
+on:
+  push:
+    branches: [ tmp-apk-compare ]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Compare signer and version
+        run: |
+          for r in 45739258244 52048486723 52051343266; do
+            gh run download $r -R ${{ github.repository }} -n capod-debug-apk -D apk/$r
+            f=$(find apk/$r -name '*.apk'); cp "$f" $r.apk
+            echo "CMP == $r $(stat -c %s $r.apk) bytes sha256 $(sha256sum < $r.apk)"
+            BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+            $BT/apksigner verify --verbose --print-certs $r.apk | grep -E "SHA-256|Verified|DN" | sed 's/^/CMP /' || true
+            $BT/aapt2 dump badging $r.apk | grep -E "^package|dkVersion|native-code" | sed 's/^/CMP /'
+            unzip -l $r.apk | awk '{print $4}' | sort > $r.lst
+          done
+          echo "CMP == non-dex/res entries only in newest vs oldest"
+          diff 45739258244.lst 52051343266.lst | grep -v ' res/' | head -40 | sed 's/^/CMP /' || true
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install old, then update
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d #v2.38.0
+        with:
+          api-level: 36
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back none
+          script: |
+            echo "CMP old: $(adb install 45739258244.apk 2>&1 | tail -1)"
+            echo "CMP update: $(adb install -r 52051343266.apk 2>&1 | tail -1)"
+            adb shell dumpsys package eu.darken.capod | grep -E "versionName|versionCode" | sed 's/^/CMP /'
