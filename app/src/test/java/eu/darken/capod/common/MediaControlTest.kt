@@ -10,10 +10,12 @@ import io.kotest.matchers.shouldBe
 import io.mockk.CapturingSlot
 import io.mockk.Runs
 import io.mockk.clearMocks
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.slot
+import io.mockk.spyk
 import io.mockk.verify
 import io.mockk.verifyOrder
 import kotlinx.coroutines.launch
@@ -127,6 +129,24 @@ class MediaControlTest : BaseTest() {
         assertFalse(mediaControl.wasRecentlyPausedByCap)
 
         verify(exactly = 2) { audioManager.dispatchMediaKeyEvent(any()) }
+    }
+
+    @Test
+    fun `sendPlayPause sends the same toggle key whether or not other audio is active`() = runTest {
+        // KeyEvent is an android.jar stub in JVM tests, so the key code is captured at sendKey instead.
+        val keyCodes = mutableListOf<Int>()
+        val control = spyk(mediaControl)
+        coEvery { control.sendKey(capture(keyCodes)) } just Runs
+
+        // A running game keeps isMusicActive true even though the music app is paused.
+        every { audioManager.isMusicActive } returns true
+        control.sendPlayPause()
+        control.sendPlayPause()
+
+        every { audioManager.isMusicActive } returns false
+        control.sendPlayPause()
+
+        keyCodes shouldBe List(3) { KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE }
     }
 
     @Test

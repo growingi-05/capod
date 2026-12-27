@@ -214,19 +214,19 @@ class MediaControl @Inject constructor(
         sendKey(KeyEvent.KEYCODE_MEDIA_STOP)
     }
 
-    suspend fun sendPlayPause() {
-        dispatchLock.withLock {
-            log(TAG) { "sendPlayPause()" }
-            if (capPaused) {
-                sendPlayLocked()
-                return@withLock
-            }
-            if (audioManager.isMusicActive) {
-                sendPauseLocked(rememberForResume = false)
-            } else {
-                sendPlayLocked()
-            }
-        }
+    /**
+     * Relays an explicit user play/pause press as a toggle key and lets the receiving media app decide
+     * from its own playback state.
+     *
+     * Deciding here via [AudioManager.isMusicActive] can't resume while a game is running: game audio
+     * counts as active music, so every press would be sent as another pause.
+     *
+     * Any pending auto-resume is dropped, the user has taken over playback.
+     */
+    suspend fun sendPlayPause() = dispatchLock.withLock {
+        log(TAG, INFO) { "sendPlayPause()" }
+        capPaused = false
+        sendKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
     }
 
     internal suspend fun sendKey(keyCode: Int) = withContext(NonCancellable) {
