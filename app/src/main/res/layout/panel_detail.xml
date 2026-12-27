@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shown by Samsung's quick settings, so only what RemoteViews allow -->
+<!-- Shown by Samsung's quick settings, so only what RemoteViews allow. More than 312dp scrolls. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="17dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="8dp">
+    android:paddingHorizontal="17dp">
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp">
+        android:layout_height="46dp">
 
         <ProgressBar
             android:id="@+id/panel_volume"
@@ -19,7 +17,6 @@
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:indeterminateOnly="false"
-            android:max="1000"
             android:progressDrawable="@drawable/panel_volume_bar" />
 
         <ImageView
@@ -42,19 +39,29 @@
         android:id="@+id/panel_batteries"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="8dp"
         android:gravity="center"
         android:orientation="horizontal" />
 
     <LinearLayout
         android:id="@+id/panel_modes"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="horizontal" />
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/panel_mode_bar"
+        android:orientation="horizontal"
+        android:padding="4dp" />
 
     <LinearLayout
-        android:id="@+id/panel_rows"
+        android:id="@+id/panel_mode_labels"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp" />
+
+    <LinearLayout
+        android:id="@+id/panel_tiles"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"

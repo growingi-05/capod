@@ -96,7 +96,7 @@ class QuickPanelDetailTest : BaseTest() {
         view.all(R.id.panel_mode)[1].performClick()
         lastBroadcast() shouldBe QuickPanelActionReceiver.intent(context, QuickPanelAction.Mode(content.modes[1].mode)).action
 
-        view.all(R.id.panel_row)[0].performClick()
+        view.all(R.id.panel_tile)[0].performClick()
         lastBroadcast() shouldBe
                 QuickPanelActionReceiver.intent(context, QuickPanelAction.Toggle(Control.EQUALIZER, false)).action
 
@@ -111,16 +111,16 @@ class QuickPanelDetailTest : BaseTest() {
         val app = shadowOf(context as android.app.Application)
 
         view.all(R.id.panel_preset).shouldBeEmpty()
-        view.all(R.id.panel_row)[0].performClick()
+        view.all(R.id.panel_tile)[0].performClick()
         app.nextStartedActivity.component?.className shouldBe MainActivity::class.java.name
-        view.all(R.id.panel_row)[1].performClick()
+        view.all(R.id.panel_tile)[1].performClick()
         app.nextStartedActivity.component?.className shouldBe QuickPanelActivity::class.java.name
     }
 
     @Test
     fun `without a connection only the volume and the connect button are left`() {
         val view = show(content(MockPodDataProvider.dualPodMonitored()))
-        view.all(R.id.panel_row).shouldBeEmpty()
+        view.all(R.id.panel_tile).shouldBeEmpty()
         view.findViewById<View>(R.id.panel_disconnected).visibility shouldBe View.VISIBLE
         view.findViewById<View>(R.id.panel_connect).visibility shouldBe View.VISIBLE
 
