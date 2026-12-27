@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dminut</string>
     <string name="permission_post_notifications_label">Bildirishnomalarni ko\'rsatish</string>
     <string name="permission_post_notifications_description">"CAPod'ga AirPods haqida bildirishnomalarni ko'rsatish ruxsatini bering, masalan, ulangan paytdagi joriy holati."</string>
-    <string name="permission_read_phone_state_label">Kiruvchi qo\'ng\'iroqlarni ko\'rish</string>
-    <string name="permission_read_phone_state_description">Bosh imo-ishoralari telefoningiz qachon jiringlayotganini bilishi kerak.</string>
-    <string name="permission_answer_phone_calls_label">Qo\'ng\'iroqlarni qabul qilish va rad etish</string>
-    <string name="permission_answer_phone_calls_description">Bosh imo-ishoralari bosh irg\'aganda qo\'ng\'iroqni qabul qiladi, boshni chayqaganda esa uni rad etadi.</string>
     <string name="profiles_empty_title">Qurilma profillari sozlanmagan</string>
     <string name="profiles_empty_description">Maxsus sozlamalar va ustuvorliklar bilan bir nechta qurilmani boshqarish uchun qurilma profillari yarating.</string>
     <string name="profiles_add_action">Profil qo\'shish</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">O\'chirishni tanlash mumkin bo\'lgan shovqin boshqaruvi rejimi sifatida ruxsat bering. O\'chirilganda, stvol aylanishida O\'chirishni o\'tkazib ketadi.</string>
     <string name="device_settings_sleep_detection_label">Uyqu aniqlash</string>
     <string name="device_settings_sleep_detection_description">Uxlab qolganingizda audioni avtomatik to\'xtatib turish</string>
-    <string name="device_settings_head_gestures_label">Bosh imo-ishoralari</string>
-    <string name="device_settings_head_gestures_description">Qo\'ng\'iroqni qabul qilish uchun bosh irg\'ang, rad etish uchun boshingizni chayqang</string>
     <string name="reaction_sleep_channel_label">Uyqu Aniqlash</string>
     <string name="reaction_sleep_notification_title">Uyqu Aniqlash tomonidan to\'xtatildi</string>
     <string name="reaction_sleep_notification_text">%1$s siz uxlab qolganingizni aniqladi, shuning uchun musiqangiz to\'xtatildi. Buni qurilma sozlamalarida o\'chirib qo\'yishingiz mumkin.</string>

@@ -282,10 +282,6 @@
     <string name="battery_time_remaining_format_m">%1$dм</string>
     <string name="permission_post_notifications_label">Прикажи обавештења</string>
     <string name="permission_post_notifications_description">"Дозволите CAPod-у да приказује обавештења о вашим AirPods-има, нпр. тренутни статус док су повезани."</string>
-    <string name="permission_read_phone_state_label">Преглед долазних позива</string>
-    <string name="permission_read_phone_state_description">Покрети главе треба да знају када телефон звони.</string>
-    <string name="permission_answer_phone_calls_label">Прихватање и одбијање позива</string>
-    <string name="permission_answer_phone_calls_description">Климање главом прихвата позив, а одмахивање главом га одбија.</string>
     <string name="profiles_empty_title">Нема подешених профила уређаја</string>
     <string name="profiles_empty_description">Креирајте профиле уређаја за управљање више уређаја са прилагођеним подешавањима и приоритетима.</string>
     <string name="profiles_add_action">Додај профил</string>
@@ -523,8 +519,6 @@
     <string name="device_settings_allow_off_description">Дозволи режим Искључено као режим контроле буке. Када је онемогућено, стабла прескачу Искључено током циклусирања.</string>
     <string name="device_settings_sleep_detection_label">Откривање спавања</string>
     <string name="device_settings_sleep_detection_description">Аутоматски паузирај звук кад заспите</string>
-    <string name="device_settings_head_gestures_label">Покрети главе</string>
-    <string name="device_settings_head_gestures_description">Климни да прихватиш позив, одмахни главом да га одбијеш</string>
     <string name="reaction_sleep_channel_label">Детекција спавања</string>
     <string name="reaction_sleep_notification_title">Паузирано детекцијом спавања</string>
     <string name="reaction_sleep_notification_text">%1$s је пријавио да сте заспали, па је ваша музика паузирана. Ово можете онемогућити у подешавањима уређаја.</string>

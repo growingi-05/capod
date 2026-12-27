@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dλ</string>
     <string name="permission_post_notifications_label">Εμφάνιση ειδοποιήσεων</string>
     <string name="permission_post_notifications_description">"Επιτρέψτε στο CAPod να εμφανίζει ειδοποιήσεις σχετικά με τα AirPods σας, π.χ. την τρέχουσα κατάστασή τους ενώ είναι συνδεδεμένα."</string>
-    <string name="permission_read_phone_state_label">Προβολή εισερχόμενων κλήσεων</string>
-    <string name="permission_read_phone_state_description">Οι κινήσεις κεφαλιού χρειάζεται να γνωρίζουν πότε χτυπά το τηλέφωνό σου.</string>
-    <string name="permission_answer_phone_calls_label">Απάντηση και απόρριψη κλήσεων</string>
-    <string name="permission_answer_phone_calls_description">Οι κινήσεις κεφαλιού απαντούν σε κλήση όταν γνέφεις και την απορρίπτουν όταν κουνάς το κεφάλι σου οριζόντια.</string>
     <string name="profiles_empty_title">Δεν έχουν ρυθμιστεί προφίλ συσκευών</string>
     <string name="profiles_empty_description">Δημιουργήστε προφίλ συσκευών για να διαχειριστείτε πολλαπλές συσκευές με προσαρμοσμένες ρυθμίσεις και προτεραιότητες.</string>
     <string name="profiles_add_action">Προσθήκη προφίλ</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Να επιτρέπεται η Απενεργοποίηση ως επιλέξιμη λειτουργία ελέγχου θορύβου. Όταν είναι απενεργοποιημένη, τα στελέχη παραλείπουν την Απενεργοποίηση κατά τον κύκλο.</string>
     <string name="device_settings_sleep_detection_label">Ανίχνευση ΍πνου</string>
     <string name="device_settings_sleep_detection_description">Αυτόματη παύση ήχου όταν αποκοιμηθείτε</string>
-    <string name="device_settings_head_gestures_label">Κινήσεις κεφαλιού</string>
-    <string name="device_settings_head_gestures_description">Γνέψε για να απαντήσεις σε κλήση, κούνα το κεφάλι σου για να την απορρίψεις</string>
     <string name="reaction_sleep_channel_label">Ανίχνευση Ύπνου</string>
     <string name="reaction_sleep_notification_title">Σε παύση από την Ανίχνευση Ύπνου</string>
     <string name="reaction_sleep_notification_text">%1$s ανέφερε ότι αποκοιμηθήκατε, οπότε η μουσική σας τέθηκε σε παύση. Μπορείτε να το απενεργοποιήσετε στις ρυθμίσεις συσκευής.</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Mostrar las notificaciones</string>
     <string name="permission_post_notifications_description">"Permitir que CAPod muestre notificaciones de tus AirPods, por ejemplo, su estado actual mientras están conectados."</string>
-    <string name="permission_read_phone_state_label">Ver llamadas entrantes</string>
-    <string name="permission_read_phone_state_description">Los gestos con la cabeza necesitan saber cuándo suena tu teléfono.</string>
-    <string name="permission_answer_phone_calls_label">Responder y rechazar llamadas</string>
-    <string name="permission_answer_phone_calls_description">Los gestos con la cabeza responden una llamada cuando asentís y la rechazan cuando negás con la cabeza.</string>
     <string name="profiles_empty_title">Sin perfiles de dispositivos configurados</string>
     <string name="profiles_empty_description">Crear perfiles de dispositivos para administrar múltiples dispositivos con configuraciones y prioridades personalizadas.</string>
     <string name="profiles_add_action">Añadir un perfil</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Permitió Desactivado como modo de control de ruido seleccionable. Cuando está deshabilitado, los tallos omiten Desactivado al ciclar.</string>
     <string name="device_settings_sleep_detection_label">Detección de sueño</string>
     <string name="device_settings_sleep_detection_description">Pausar automáticamente el audio cuando te quedas dormido</string>
-    <string name="device_settings_head_gestures_label">Gestos con la cabeza</string>
-    <string name="device_settings_head_gestures_description">Asentí para responder una llamada, negá con la cabeza para rechazarla</string>
     <string name="reaction_sleep_channel_label">Detección de sueño</string>
     <string name="reaction_sleep_notification_title">Pausado por Detección de sueño</string>
     <string name="reaction_sleep_notification_text">%1$s informó que te quedaste dormido, por lo que tu música fue pausada. Podés desactivar esto en la configuración del dispositivo.</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dನಿ</string>
     <string name="permission_post_notifications_label">ಅಧಿಸೂಚನೆಗಳನ್ನು ತೋರಿಸಿ</string>
     <string name="permission_post_notifications_description">"ನಿಮ್ಮ AirPods ಬಗ್ಗೆ ಅಧಿಸೂಚನೆಗಳನ್ನು ತೋರಿಸಲು CAPod ಅನ್ನು ಅನುಮತಿಸಿ, ಉದಾ. ಸಂಪರ್ಕಗೊಂಡಾಗ ಅವುಗಳ ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ."</string>
-    <string name="permission_read_phone_state_label">ಒಳಬರುವ ಕರೆಗಳನ್ನು ನೋಡಿ</string>
-    <string name="permission_read_phone_state_description">ಹೆಡ್ ಗೆಸ್ಚರ್‌ಗಳಿಗೆ ನಿಮ್ಮ ಫೋನ್ ಯಾವಾಗ ರಿಂಗ್ ಆಗುತ್ತದೆ ಎಂದು ತಿಳಿಯಬೇಕು.</string>
-    <string name="permission_answer_phone_calls_label">ಕರೆಗಳಿಗೆ ಉತ್ತರಿಸಿ ಮತ್ತು ತಿರಸ್ಕರಿಸಿ</string>
-    <string name="permission_answer_phone_calls_description">ತಲೆ ಅಲ್ಲಾಡಿಸಿದಾಗ (ಹೌದು) ಕರೆಗೆ ಉತ್ತರಿಸುತ್ತದೆ ಮತ್ತು ತಲೆ ಅಡ್ಡಡ್ಡ ತಿರುಗಿಸಿದಾಗ (ಇಲ್ಲ) ಅದನ್ನು ತಿರಸ್ಕರಿಸುತ್ತದೆ.</string>
     <string name="profiles_empty_title">ಯಾವುದೇ ಸಾಧನ ಪ್ರೊಫೈಲ್‌ಗಳು ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ</string>
     <string name="profiles_empty_description">ಕಸ್ಟಮ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಮತ್ತು ಆದ್ಯತೆಗಳೊಂದಿಗೆ ಬಹು ಸಾಧನಗಳನ್ನು ನಿರ್ವಹಿಸಲು ಸಾಧನ ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ರಚಿಸಿ.</string>
     <string name="profiles_add_action">ಪ್ರೊಫೈಲ್ ಸೇರಿಸಿ</string>
@@ -515,8 +511,6 @@
     <string name="device_settings_allow_off_description">ಆಫ್ ಅನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದಾದ ಶಬ್ದ ನಿಯಂತ್ರಣ ಮೋಡ್ ಆಗಿ ಅನುಮತಿಸಿ. ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿದಾಗ, ಸೈಕ್ಲಿಂಗ್ ಮಾಡುವಾಗ ಸ್ಟೆಮ್‌ಗಳು ಆಫ್ ಅನ್ನು ಬಿಟ್ಟುಬಿಡುತ್ತವೆ.</string>
     <string name="device_settings_sleep_detection_label">ನಿದ್ದೆ ಪತ್ತೆ</string>
     <string name="device_settings_sleep_detection_description">ನಿಮ್ಮಗೆ ನಿದ್ದೆ ಬಂದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಆಡಿಯೋ ನಿಲ್ಲಿಸಿ</string>
-    <string name="device_settings_head_gestures_label">ಹೆಡ್ ಗೆಸ್ಚರ್‌ಗಳು</string>
-    <string name="device_settings_head_gestures_description">ಕರೆಗೆ ಉತ್ತರಿಸಲು ತಲೆ ಅಲ್ಲಾಡಿಸಿ, ತಿರಸ್ಕರಿಸಲು ತಲೆ ಅಡ್ಡಡ್ಡ ತಿರುಗಿಸಿ</string>
     <string name="reaction_sleep_channel_label">ನಿದ್ರೆ ಪತ್ತೆ</string>
     <string name="reaction_sleep_notification_title">ನಿದ್ರೆ ಪತ್ತೆಯಿಂದ ವಿರಾಮಗೊಂಡಿದೆ</string>
     <string name="reaction_sleep_notification_text">%1$s ನೀವು ನಿದ್ರಿಸಿದಿರಿ ಎಂದು ತಿಳಿಸಿದೆ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಸಂಗೀತವನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ. ಸಾಧನ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಇದನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಬಹುದು.</string>

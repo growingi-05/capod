@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$ddəq</string>
     <string name="permission_post_notifications_label">Bildirişlər göstər</string>
     <string name="permission_post_notifications_description">"CAPod-a AirPods haqqında bildirişlər göstərməyə icazə verin, məsələn, qoşulduqda onların cari statusu."</string>
-    <string name="permission_read_phone_state_label">Gələn zəngləri görmək</string>
-    <string name="permission_read_phone_state_description">Baş jestləri telefonunun nə vaxt zəng çaldığını bilməlidir.</string>
-    <string name="permission_answer_phone_calls_label">Zəngləri cavablandır və rədd et</string>
-    <string name="permission_answer_phone_calls_description">Başını yuxarı-aşağı tərpətdikdə baş jestləri zəngə cavab verir, başını sağa-sola yellədikdə isə zəngi rədd edir.</string>
     <string name="profiles_empty_title">Heç bir cihaz profili konfiqurasiya edilməyib</string>
     <string name="profiles_empty_description">Xüsusi parametrlər və prioritetlərlə birdən çox cihazı idarə etmək üçün cihaz profilləri yaradın.</string>
     <string name="profiles_add_action">Profil əlavə et</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Söndürmə rejiminin səs-küy nəzarətində seçilə bilməsinə icazə ver. Deaktiv edildçə, gövə dövr kəsindi Söndürməni atlayar.</string>
     <string name="device_settings_sleep_detection_label">Yuxu Aşkarlama</string>
     <string name="device_settings_sleep_detection_description">Yuxuya getdikdə audionu avtomatik dayandırın</string>
-    <string name="device_settings_head_gestures_label">Baş jestləri</string>
-    <string name="device_settings_head_gestures_description">Zəngə cavab vermək üçün başını yuxarı-aşağı tərpət, rədd etmək üçün başını sağa-sola yellə</string>
     <string name="reaction_sleep_channel_label">Yuxu Aşkarlaması</string>
     <string name="reaction_sleep_notification_title">Yuxu Aşkarlaması ilə dayandırıldı</string>
     <string name="reaction_sleep_notification_text">%1$s sizin yuxuya getdiyinizi bildirdi, buna görə musiqiniz dayandırıldı. Bunu cihaz parametrlərindən söndürə bilərsiniz.</string>

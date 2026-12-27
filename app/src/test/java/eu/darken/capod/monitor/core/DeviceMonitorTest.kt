@@ -753,7 +753,6 @@ class DeviceMonitorTest : BaseTest() {
         onePodMode = true,
         showPopUpOnCaseOpen = true,
         notifyWhenCharged = true,
-        headGestures = true,
     )
 
     @Test

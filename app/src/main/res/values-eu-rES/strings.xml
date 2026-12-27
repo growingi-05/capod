@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Erakutsi jakinarazpenak</string>
     <string name="permission_post_notifications_description">"Baimendu CAPod-i zure AirPods-ei buruzko jakinarazpenak erakustea, adib. konektatuta dauden bitartean euren egungo egoera."</string>
-    <string name="permission_read_phone_state_label">Ikusi sarrerako deiak</string>
-    <string name="permission_read_phone_state_description">Buru-keinuek telefonoa noiz joten duen jakin behar dute.</string>
-    <string name="permission_answer_phone_calls_label">Erantzun eta ukatu deiak</string>
-    <string name="permission_answer_phone_calls_description">Buru-keinuek deia erantzuten dute buruarekin baiezkoa egiten duzunean, eta ukatzen dute buruarekin ezezkoa egiten duzunean.</string>
     <string name="profiles_empty_title">Ez da gailu-profilik konfiguratu</string>
     <string name="profiles_empty_description">Sortu gailu-profilak gailu anitz kudeatzeko ezarpen eta lehentasun pertsonalizatuekin.</string>
     <string name="profiles_add_action">Gehitu profila</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">Onartu Itzali zarata-kontrolaren modu aukeragarri gisa. Desgaitutakoan, zuztarrak Itzali saltatzen du zikloaren bitartean.</string>
     <string name="device_settings_sleep_detection_label">Lo-detekzioa</string>
     <string name="device_settings_sleep_detection_description">Pausatu audioa automatikoki lo geratzen zarenean</string>
-    <string name="device_settings_head_gestures_label">Buru-keinuak</string>
-    <string name="device_settings_head_gestures_description">Egin baiezkoa buruarekin deia erantzuteko, eta ezezkoa buruarekin deia ukatzeko</string>
     <string name="reaction_sleep_channel_label">Lo Detekzioa</string>
     <string name="reaction_sleep_notification_title">Lo Detekzioak Pausatuta</string>
     <string name="reaction_sleep_notification_text">%1$s-ek jakinarazi du lo geratu zarela, eta musikak pausatu egin zen. Gailu-ezarpenetan desgaitu dezakezu.</string>

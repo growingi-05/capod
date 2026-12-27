@@ -54,7 +54,6 @@ import eu.darken.capod.reaction.core.caselow.CaseLowReminderNotifications
 import eu.darken.capod.reaction.core.caselow.CaseLowReminderReaction
 import eu.darken.capod.reaction.core.charged.ChargedReaction
 import eu.darken.capod.reaction.core.charged.ChargedReactionNotifications
-import eu.darken.capod.reaction.core.headgesture.HeadGestureReaction
 import eu.darken.capod.reaction.core.sleep.SleepReaction
 import eu.darken.capod.reaction.ui.popup.PopUpWindow
 import kotlinx.coroutines.CancellationException
@@ -96,7 +95,6 @@ class MonitorService : Service() {
     @Inject lateinit var autoConnect: AutoConnect
     @Inject lateinit var popUpReaction: PopUpReaction
     @Inject lateinit var sleepReaction: SleepReaction
-    @Inject lateinit var headGestureReaction: HeadGestureReaction
     @Inject lateinit var chargedReaction: ChargedReaction
     @Inject lateinit var chargedReactionNotifications: ChargedReactionNotifications
     @Inject lateinit var caseLowReminderReaction: CaseLowReminderReaction
@@ -402,10 +400,6 @@ class MonitorService : Service() {
         sleepReaction.monitor()
             .setupCommonEventHandlers(TAG) { "sleepReaction" }
             .catch { log(TAG, WARN) { "sleepReaction failed:\n${it.asLog()}" } }
-            .launchIn(monitorScope)
-
-        headGestureReaction.monitor()
-            .catch { log(TAG, WARN) { "headGestureReaction failed:\n${it.asLog()}" } }
             .launchIn(monitorScope)
 
         chargedReaction.monitor()

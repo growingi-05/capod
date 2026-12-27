@@ -286,10 +286,6 @@
     <string name="battery_time_remaining_format_m">%1$dхв</string>
     <string name="permission_post_notifications_label">Паказваць апавяшчэнні</string>
     <string name="permission_post_notifications_description">"Дазвольце CAPod паказваць апавяшчэнні пра вашы AirPods, напрыклад іх бягучы стан пры падключэнні."</string>
-    <string name="permission_read_phone_state_label">Бачыць уваходзячыя выклікі</string>
-    <string name="permission_read_phone_state_description">Для жэстаў галавы патрэбна ведаць, калі тэлефон звініць.</string>
-    <string name="permission_answer_phone_calls_label">Адказваць і адхіляць выклікі</string>
-    <string name="permission_answer_phone_calls_description">Жэсты галавы адказваюць на выклік, калі кіўнуць, і адхіляюць яго, калі пакруцяць галавой.</string>
     <string name="profiles_empty_title">Профілі прылад не наладжаны</string>
     <string name="profiles_empty_description">Стварыце профілі прылад для кіравання некалькімі прыладамі з карыстальніцкімі наладамі і прыярытэтамі.</string>
     <string name="profiles_add_action">Дадаць профіль</string>
@@ -530,8 +526,6 @@
     <string name="device_settings_allow_off_description">Дазволіць рэжым «Выкл» як выбіральны рэжым кіравання шумам. Калі адключана, ножкі прапускаюць «Выкл» пры цыкле.</string>
     <string name="device_settings_sleep_detection_label">Выяўленне сну</string>
     <string name="device_settings_sleep_detection_description">Аўтаматычна ставіць аўдыё на паўзу, калі вы засынаеце</string>
-    <string name="device_settings_head_gestures_label">Жэсты галавы</string>
-    <string name="device_settings_head_gestures_description">Кіўні, каб адказаць на выклік, і пакруці галавой, каб адхіліць яго.</string>
     <string name="reaction_sleep_channel_label">Выяўленне сну</string>
     <string name="reaction_sleep_notification_title">Прыпынена функцыяй выяўлення сну</string>
     <string name="reaction_sleep_notification_text">%1$s паведаміла, што вы заснулі, таму музыка была прыпынена. Вы можаце адключыць гэта ў наладах прылады.</string>

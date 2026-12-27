@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Wys kennisgewings</string>
     <string name="permission_post_notifications_description">"Laat CAPod toe om kennisgewings oor jou AirPods te wys, bv. hul huidige status terwyl hulle gekoppel is."</string>
-    <string name="permission_read_phone_state_label">Sien inkomende oproepe</string>
-    <string name="permission_read_phone_state_description">Kopbewegings moet weet wanneer jou foon lui.</string>
-    <string name="permission_answer_phone_calls_label">Neem oproepe aan en weier hulle</string>
-    <string name="permission_answer_phone_calls_description">Kopbewegings neem \'n oproep aan wanneer jy knik, en weier dit wanneer jy jou kop skud.</string>
     <string name="profiles_empty_title">Geen toestelprofiele gekonfigureer</string>
     <string name="profiles_empty_description">Skep toestelprofiele om veelvuldige toestelle met pasgemaakte instellings en prioriteite te bestuur.</string>
     <string name="profiles_add_action">Voeg profiel by</string>
@@ -514,8 +510,6 @@
     <string name="device_settings_allow_off_description">Laat Af toe as \'n kiesbare geraasbeheermodus. Wanneer gedeaktiveer, slaan stingels Af oor tydens siklus.</string>
     <string name="device_settings_sleep_detection_label">Slaapopsporing</string>
     <string name="device_settings_sleep_detection_description">Pauses oudio outomaties wanneer jy aan die slaap raak</string>
-    <string name="device_settings_head_gestures_label">Kopbewegings</string>
-    <string name="device_settings_head_gestures_description">Knik om \'n oproep aan te neem, skud jou kop om dit te weier</string>
     <string name="reaction_sleep_channel_label">Slaapopsporing</string>
     <string name="reaction_sleep_notification_title">Gepauseer deur Slaapopsporing</string>
     <string name="reaction_sleep_notification_text">%1$s het aangemeld dat jy aan die slaap geraak het, so jou musiek is gepauseer. Jy kan dit in die toestelinstellings deaktiveer.</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Shfaq njoftimet</string>
     <string name="permission_post_notifications_description">"Lejoni CAPod të shfaqë njoftimet rreth AirPods tuaja, p.sh. statusin e tyre aktual ndërsa janë të lidhura."</string>
-    <string name="permission_read_phone_state_label">Shiko thirrjet hyrëse</string>
-    <string name="permission_read_phone_state_description">Gjestet me kokë kanë nevojë të dinë kur telefoni yt bie zilen.</string>
-    <string name="permission_answer_phone_calls_label">Prano dhe refuzo thirrjet</string>
-    <string name="permission_answer_phone_calls_description">Gjestet me kokë pranojnë një thirrje kur ban me kokë po, dhe e refuzojnë kur ban me kokë jo.</string>
     <string name="profiles_empty_title">Asnjë profil pajisje i konfiguruar</string>
     <string name="profiles_empty_description">Krijoni profile pajisjesh për të menaxhuar pajisje të shumta me cilësime dhe prioritete të personalizuara.</string>
     <string name="profiles_add_action">Shto profil</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">Lejo modalitetin Joaktiv si modalitet i zgjedhshëm i kontrollit të zhurmës. Kur çaktivizohet, kërcellet kalojnë Joaktiv gjatë ciklimit.</string>
     <string name="device_settings_sleep_detection_label">Zbulimi i gjumit</string>
     <string name="device_settings_sleep_detection_description">Ndal automatikisht audion kur bini në gjumë</string>
-    <string name="device_settings_head_gestures_label">Gjestet me kokë</string>
-    <string name="device_settings_head_gestures_description">Ban me kokë po për të pranuar një thirrje, tund kokën anash për ta refuzuar</string>
     <string name="reaction_sleep_channel_label">Zbulimi i gjumit</string>
     <string name="reaction_sleep_notification_title">Pauzuar nga Zbulimi i gjumit</string>
     <string name="reaction_sleep_notification_text">%1$s raportoi se keni rënë në gjumë, kështu që muzika juaj u pauzua. Mund ta çaktivizoni këtë në cilësimet e pajisjes.</string>

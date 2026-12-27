@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Mustra notìficas</string>
     <string name="permission_post_notifications_description">"Permiti a CAPod de mustrare notìficas subra is AirPods tuos, es. s'istadu issoro atuale cando sunt cullegados."</string>
-    <string name="permission_read_phone_state_label">Bìdere sas chiamadas in intrada</string>
-    <string name="permission_read_phone_state_description">Sos gestos de conca cheren a sapere cando sonat su telèfonu.</string>
-    <string name="permission_answer_phone_calls_label">Rispone e rifiuta sas chiamadas</string>
-    <string name="permission_answer_phone_calls_description">Sos gestos de conca rispondent a una chiamada cando faghes un\'annuida e la refudant cando iscuties sa conca.</string>
     <string name="profiles_empty_title">Perunu profilu de dispositivu cunfiguradu</string>
     <string name="profiles_empty_description">Crea profilos de dispositivu pro gestire dispositivos mùltiplos cun cunfiguratziones e prioridades personalizadas.</string>
     <string name="profiles_add_action">Agiunghe profilu</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">Permiti Ispento comente modu de controllo de su rumore seletzionabile. Cando est disabilitadu, sos stems saltant Ispento durante su ciclo.</string>
     <string name="device_settings_sleep_detection_label">Detzetzione de su sonnu</string>
     <string name="device_settings_sleep_detection_description">Pausa automàticamente s\'àudiu cando t\'addurmistas</string>
-    <string name="device_settings_head_gestures_label">Gestos de conca</string>
-    <string name="device_settings_head_gestures_description">Annui pro rispondere a una chiamada, iscuti sa conca pro la refudare</string>
     <string name="reaction_sleep_channel_label">Detecada de su Sonnu</string>
     <string name="reaction_sleep_notification_title">Pausada dae sa Detecada de su Sonnu</string>
     <string name="reaction_sleep_notification_text">%1$s at reportadu ca t\'as dormidu, gasi sa musica tua est istada pausada. Podes disabilitare custu in sas impostatziones de su dispositivu.</string>

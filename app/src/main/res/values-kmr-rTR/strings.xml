@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Agahdariyan nîşan bide</string>
     <string name="permission_post_notifications_description">"Destûrê bide CAPod ku li ser AirPods-ên we agahdariyan nîşan bide, mînak rewşa wan a niha dema girêdayî ne."</string>
-    <string name="permission_read_phone_state_label">Bangên hatinê bibîne</string>
-    <string name="permission_read_phone_state_description">Tevgerên serî hewce ne ku bizanin dema telefona we zeng dide.</string>
-    <string name="permission_answer_phone_calls_label">Bangan bersivîne û red bike</string>
-    <string name="permission_answer_phone_calls_description">Bi tevgerên serî bang bersiv bide dema ku hûn serê xwe dadigirin, û red bike dema ku serê xwe dihejînin.</string>
     <string name="profiles_empty_title">Tu profîlên amûran nehatine saz kirin</string>
     <string name="profiles_empty_description">Profîlên amûran biafirînin da ku bi mîheng û pêşaniyên xwerû gelek amûran birêve bibin.</string>
     <string name="profiles_add_action">Profîl lê zêde bike</string>
@@ -514,8 +510,6 @@
     <string name="device_settings_allow_off_description">Destûrê bide Venebûn wekî moda kontrola dengê ya bijartbar. Dema neçalak e, stem dema çerxkirinê Venebûn derbas dike.</string>
     <string name="device_settings_sleep_detection_label">Tespîtkirina Xewê</string>
     <string name="device_settings_sleep_detection_description">Dema ku diketî xewê, dengê medyayê bixweber rawes têne</string>
-    <string name="device_settings_head_gestures_label">Tevgerên serî</string>
-    <string name="device_settings_head_gestures_description">Serê xwe dadigire da ku bang bersiv bidî, serê xwe bihejîne da ku red bikî</string>
     <string name="reaction_sleep_channel_label">Tespîtkirina Xewê</string>
     <string name="reaction_sleep_notification_title">Ji hêla Tespîtkirina Xewê ve hate rawestandin</string>
     <string name="reaction_sleep_notification_text">%1$s ragihand ku hûn xew çûn, ji ber vê yekê muzîka we hate rawestandin. Hûn dikarin vê di mîhengên amûrê de neçalak bikin.</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Onyesha arifa</string>
     <string name="permission_post_notifications_description">"Ruhusu CAPod kuonyesha arifa kuhusu AirPods zako, k.m. hali yao ya sasa wakati zimeunganishwa."</string>
-    <string name="permission_read_phone_state_label">Ona simu zinazoingia</string>
-    <string name="permission_read_phone_state_description">Ishara za kichwa zinahitaji kujua simu yako inapoita.</string>
-    <string name="permission_answer_phone_calls_label">Jibu na kataa simu</string>
-    <string name="permission_answer_phone_calls_description">Ishara za kichwa hujibu simu unapotikisa kichwa juu chini na kuikataa unapotikisa kichwa kushoto kulia.</string>
     <string name="profiles_empty_title">Hakuna wasifu wa vifaa uliowekwa</string>
     <string name="profiles_empty_description">Unda wasifu wa vifaa ili kusimamia vifaa vingi na mipangilio na vipaumbele maalum.</string>
     <string name="profiles_add_action">Ongeza wasifu</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">Ruhusu Kuzima kama hali ya udhibiti wa kelele inayoweza kuchaguliwa. Ikiwa imezimwa, vishikio hupita Kuzima wakati wa mzunguko.</string>
     <string name="device_settings_sleep_detection_label">Ugunduzi wa Usingizi</string>
     <string name="device_settings_sleep_detection_description">Simamisha sauti otomatiki unapolala</string>
-    <string name="device_settings_head_gestures_label">Ishara za kichwa</string>
-    <string name="device_settings_head_gestures_description">Tikisa kichwa juu chini kujibu simu, tikisa kichwa kushoto kulia kuikataa</string>
     <string name="reaction_sleep_channel_label">Ugunduzi wa Usingizi</string>
     <string name="reaction_sleep_notification_title">Imesimamishwa na Ugunduzi wa Usingizi</string>
     <string name="reaction_sleep_notification_text">%1$s iliripoti kuwa umelala, hivyo muziki wako ulisimamishwa. Unaweza kuzima hili katika mipangilio ya kifaa.</string>

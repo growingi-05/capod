@@ -286,10 +286,6 @@
     <string name="battery_time_remaining_format_m">%1$dmin</string>
     <string name="permission_post_notifications_label">Rodyti pranešimus</string>
     <string name="permission_post_notifications_description">"Leiskite CAPod rodyti pranešimus apie jūsų „AirPods\", pvz., jų dabartinę būseną prisijungus."</string>
-    <string name="permission_read_phone_state_label">Matyti gaunamus skambučius</string>
-    <string name="permission_read_phone_state_description">Galvos gestams reikia žinoti, kada skamba jūsų telefonas.</string>
-    <string name="permission_answer_phone_calls_label">Atsiliepti ir atmesti skambučius</string>
-    <string name="permission_answer_phone_calls_description">Galvos gestai priima skambutį, kai linktelite, ir atmeta jį, kai papurtote galvą.</string>
     <string name="profiles_empty_title">Nėra sukonfigūruotų įrenginių profilių</string>
     <string name="profiles_empty_description">Sukurkite įrenginių profilius, kad galėtumėte valdyti kelis įrenginius su pasirinktiniais nustatymais ir prioritetais.</string>
     <string name="profiles_add_action">Pridėti profilį</string>
@@ -531,8 +527,6 @@
     <string name="device_settings_allow_off_description">Leisti išjungimo režimą kaip pasirinktamą triukšmo valdymo režimą. Kai išjungta, kąteliai praleidžia išjungimo režimą cikluodami.</string>
     <string name="device_settings_sleep_detection_label">Miego aptikimas</string>
     <string name="device_settings_sleep_detection_description">Automatiškai pristabdyti garsą, kai užmiegat</string>
-    <string name="device_settings_head_gestures_label">Galvos gestai</string>
-    <string name="device_settings_head_gestures_description">Linktelėkite, kad atsilieptumėte į skambutį, papurtykite galvą, kad jį atmestumėte</string>
     <string name="reaction_sleep_channel_label">Miego aptikimas</string>
     <string name="reaction_sleep_notification_title">Pristabdyta miego aptikimo</string>
     <string name="reaction_sleep_notification_text">%1$s pranešė, kad užmigote, todėl jūsų muzika buvo pristabdyta. Tai galite išjungti įrenginio nustatymuose.</string>

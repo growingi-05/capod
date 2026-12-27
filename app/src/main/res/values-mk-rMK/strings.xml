@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dм</string>
     <string name="permission_post_notifications_label">Прикажи известувања</string>
     <string name="permission_post_notifications_description">"Дозволете CAPod да прикажува известувања за вашите AirPods, на пр. нивниот тековен статус додека се поврзани."</string>
-    <string name="permission_read_phone_state_label">Гледање на дојдовни повици</string>
-    <string name="permission_read_phone_state_description">Движењата со главата треба да знаат кога звони вашиот телефон.</string>
-    <string name="permission_answer_phone_calls_label">Прифаќање и одбивање повици</string>
-    <string name="permission_answer_phone_calls_description">Движењата со главата прифаќаат повик со климање, а одбиваат со тресење на главата.</string>
     <string name="profiles_empty_title">Нема конфигурирани профили на уреди</string>
     <string name="profiles_empty_description">Создајте профили на уреди за управување со повеќе уреди со прилагодени поставки и приоритети.</string>
     <string name="profiles_add_action">Додај профил</string>
@@ -514,8 +510,6 @@
     <string name="device_settings_allow_off_description">Дозволи Исклучено како избирачки режим за контрола на бучава. Кога е оневозможено, стеблата прескокнуваат Исклучено при циклирање.</string>
     <string name="device_settings_sleep_detection_label">Откривање сон</string>
     <string name="device_settings_sleep_detection_description">Автоматски паузирање на звукот кога заспиете</string>
-    <string name="device_settings_head_gestures_label">Движења со главата</string>
-    <string name="device_settings_head_gestures_description">Климање за прифаќање повик, тресење на главата за одбивање</string>
     <string name="reaction_sleep_channel_label">Детекција на спиење</string>
     <string name="reaction_sleep_notification_title">Паузирано од Детекција на спиење</string>
     <string name="reaction_sleep_notification_text">%1$s пријави дека заспавте, па вашата музика беше паузирана. Ова можете да го оневозможите во поставките за уредот.</string>

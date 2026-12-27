@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dм</string>
     <string name="permission_post_notifications_label">Показване на известия</string>
     <string name="permission_post_notifications_description">"Позволете на CAPod да показва известия за вашите AirPods, напр. текущото им състояние, докато са свързани."</string>
-    <string name="permission_read_phone_state_label">Преглед на входящите обаждания</string>
-    <string name="permission_read_phone_state_description">Жестовете с главата трябва да знаят кога телефонът звъни.</string>
-    <string name="permission_answer_phone_calls_label">Приемане и отхвърляне на обаждания</string>
-    <string name="permission_answer_phone_calls_description">Жестовете с главата приемат обаждане, когато кимнете, и го отхвърлят, когато поклатите глава.</string>
     <string name="profiles_empty_title">Няма конфигурирани профили на устройства</string>
     <string name="profiles_empty_description">Създайте профили на устройства за управление на множество устройства с персонализирани настройки и приоритети.</string>
     <string name="profiles_add_action">Добави профил</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Разрешава Изключено като избираем режим за контрол на шума. Когато е деактивирано, стъблата пропускат Изключено при циклиране.</string>
     <string name="device_settings_sleep_detection_label">Разпознаване на сън</string>
     <string name="device_settings_sleep_detection_description">Автоматично поставя звука на пауза, когато заспите</string>
-    <string name="device_settings_head_gestures_label">Жестове с главата</string>
-    <string name="device_settings_head_gestures_description">Кимане за приемане на обаждане, поклащане на глава за отхвърлянето му</string>
     <string name="reaction_sleep_channel_label">Откриване на сън</string>
     <string name="reaction_sleep_notification_title">Поставено на пауза от Откриване на сън</string>
     <string name="reaction_sleep_notification_text">%1$s откри, че сте заспали, затова музиката ви беше поставена на пауза. Можете да деактивирате това в настройките на устройството.</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$d د</string>
     <string name="permission_post_notifications_label">نمایش اعلان‌ها</string>
     <string name="permission_post_notifications_description">"به CAPod اجازه دهید اعلان‌هایی درباره AirPods شما نشان دهد، مثلاً وضعیت فعلی آن‌ها هنگام اتصال."</string>
-    <string name="permission_read_phone_state_label">مشاهده تماس‌های ورودی</string>
-    <string name="permission_read_phone_state_description">ژست‌های سر باید بدانند چه زمانی تلفن زنگ می‌خورد.</string>
-    <string name="permission_answer_phone_calls_label">پاسخ دادن و رد کردن تماس‌ها</string>
-    <string name="permission_answer_phone_calls_description">ژست‌های سر با تکان دادن سر به نشانه تأیید به تماس پاسخ می‌دهند و با تکان دادن سر به نشانه نفی آن را رد می‌کنند.</string>
     <string name="profiles_empty_title">هیچ پروفایل دستگاهی پیکربندی نشده</string>
     <string name="profiles_empty_description">پروفایل‌های دستگاه ایجاد کنید تا چندین دستگاه را با تنظیمات و اولویت‌های سفارشی مدیریت کنید.</string>
     <string name="profiles_add_action">افزودن پروفایل</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">اجازه دادن به حالت خاموش به عنوان یک حالت قابل انتخاب کنترل نویز. وقتی غیرفعال است، ساقه‌ها هنگام چرخش از حالت خاموش رد می‌شوند.</string>
     <string name="device_settings_sleep_detection_label">تشخیص خواب</string>
     <string name="device_settings_sleep_detection_description">به‌طور خودکار صدا را مکث کن هنگامی که به خواب می‌روید</string>
-    <string name="device_settings_head_gestures_label">ژست‌های سر</string>
-    <string name="device_settings_head_gestures_description">پاسخ دادن به تماس با تکان دادن سر به نشانه تأیید و رد آن با تکان دادن سر به نشانه نفی</string>
     <string name="reaction_sleep_channel_label">تشخیص خواب</string>
     <string name="reaction_sleep_notification_title">توسط تشخیص خواب متوقف شد</string>
     <string name="reaction_sleep_notification_text">%1$s گزارش داد که به خواب رفتید، بنابراین موسیقی شما متوقف شد. می‌توانید این را در تنظیمات دستگاه غیرفعال کنید.</string>

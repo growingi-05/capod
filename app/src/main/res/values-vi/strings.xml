@@ -274,10 +274,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Hiển thị thông báo</string>
     <string name="permission_post_notifications_description">"Cho phép CAPod hiển thị thông báo về AirPods của bạn, ví dụ trạng thái hiện tại của chúng khi đang kết nối."</string>
-    <string name="permission_read_phone_state_label">Xem cuộc gọi đến</string>
-    <string name="permission_read_phone_state_description">Cử chỉ đầu cần biết khi nào điện thoại đổ chuông.</string>
-    <string name="permission_answer_phone_calls_label">Trả lời và từ chối cuộc gọi</string>
-    <string name="permission_answer_phone_calls_description">Cử chỉ đầu sẽ trả lời cuộc gọi khi bạn gật đầu và từ chối khi bạn lắc đầu.</string>
     <string name="profiles_empty_title">Chưa cấu hình hồ sơ thiết bị</string>
     <string name="profiles_empty_description">Tạo hồ sơ thiết bị để quản lý nhiều thiết bị với cài đặt và mức ưu tiên tùy chỉnh.</string>
     <string name="profiles_add_action">Thêm hồ sơ</string>
@@ -510,8 +506,6 @@
     <string name="device_settings_allow_off_description">Cho phép Tắt là chế độ kiểm soát tiếng ồn có thể chọn. Khi tắt, thân tai nghe sẽ bỏ qua Tắt trong khi chu kỳ.</string>
     <string name="device_settings_sleep_detection_label">Phát hiện ngủ</string>
     <string name="device_settings_sleep_detection_description">Tự động tạm dừng âm thanh khi bạn ngủ thiết đi</string>
-    <string name="device_settings_head_gestures_label">Cử chỉ đầu</string>
-    <string name="device_settings_head_gestures_description">Gật đầu để trả lời cuộc gọi, lắc đầu để từ chối</string>
     <string name="reaction_sleep_channel_label">Phát hiện ngủ</string>
     <string name="reaction_sleep_notification_title">Đã tạm dừng bởi Phát hiện ngủ</string>
     <string name="reaction_sleep_notification_text">%1$s phát hiện bạn đã ngủ quên, vì vậy nhạc của bạn đã được tạm dừng. Bạn có thể tắt tính năng này trong cài đặt thiết bị.</string>

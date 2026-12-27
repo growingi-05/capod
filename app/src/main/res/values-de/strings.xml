@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$d Min</string>
     <string name="permission_post_notifications_label">Zeige Benachrichtigungen</string>
     <string name="permission_post_notifications_description">"Erlaube CAPod, Benachrichtigungen über deine AirPods anzuzeigen, z. B. deren aktuellen Status, während die Verbindung besteht."</string>
-    <string name="permission_read_phone_state_label">Eingehende Anrufe sehen</string>
-    <string name="permission_read_phone_state_description">Kopfgesten müssen erkennen, wann dein Handy klingelt.</string>
-    <string name="permission_answer_phone_calls_label">Anrufe annehmen und ablehnen</string>
-    <string name="permission_answer_phone_calls_description">Mit Kopfbewegungen nimmst du einen Anruf an, wenn du nickst, und lehnst ihn ab, wenn du den Kopf schüttelst.</string>
     <string name="profiles_empty_title">Keine Geräteprofile konfiguriert</string>
     <string name="profiles_empty_description">Erstelle Geräteprofile, um mehrere Geräte mit eigenen Einstellungen und Prioritäten zu verwalten.</string>
     <string name="profiles_add_action">Profil hinzufügen</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Aus als auswählbaren Geräuschsteuerungsmodus erlauben. Wenn deaktiviert, überspringen die Stiele den Aus-Modus beim Durchschalten.</string>
     <string name="device_settings_sleep_detection_label">Schlaferkennung</string>
     <string name="device_settings_sleep_detection_description">Audio automatisch pausieren, wenn du einschläfst</string>
-    <string name="device_settings_head_gestures_label">Kopfgesten</string>
-    <string name="device_settings_head_gestures_description">Nicke, um einen Anruf anzunehmen, schüttle den Kopf, um ihn abzulehnen</string>
     <string name="reaction_sleep_channel_label">Schlaferkennung</string>
     <string name="reaction_sleep_notification_title">Pausiert durch Schlafmodus-Erkennung</string>
     <string name="reaction_sleep_notification_text">%1$s hat erkannt, dass du eingeschlafen bist, daher wurde deine Musik pausiert. Du kannst dies in den Geräteeinstellungen deaktivieren.</string>

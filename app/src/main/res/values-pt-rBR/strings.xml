@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Mostrar notificações</string>
     <string name="permission_post_notifications_description">"Permitir que o CAPod mostre notificações sobre seus AirPods, por exemplo, o status atual enquanto conectado."</string>
-    <string name="permission_read_phone_state_label">Ver chamadas recebidas</string>
-    <string name="permission_read_phone_state_description">Os gestos com a cabeça precisam saber quando seu telefone toca.</string>
-    <string name="permission_answer_phone_calls_label">Atender e recusar chamadas</string>
-    <string name="permission_answer_phone_calls_description">Os gestos com a cabeça atendem uma chamada quando você acena com a cabeça e a recusam quando você balança a cabeça.</string>
     <string name="profiles_empty_title">Nenhum perfil de dispositivo configurado</string>
     <string name="profiles_empty_description">Crie perfis de dispositivos para gerenciar vários dispositivos com configurações e prioridades personalizadas.</string>
     <string name="profiles_add_action">Adicionar perfil</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Permitir Desligado como um modo de controle de ruído selecionável. Quando desativado, os cabos ignoram o Desligado ao ciclar.</string>
     <string name="device_settings_sleep_detection_label">Detecção de sono</string>
     <string name="device_settings_sleep_detection_description">Pausar áudio automaticamente quando você adormecer</string>
-    <string name="device_settings_head_gestures_label">Gestos com a cabeça</string>
-    <string name="device_settings_head_gestures_description">Acene com a cabeça para atender uma chamada e balance a cabeça para recusá-la</string>
     <string name="reaction_sleep_channel_label">Detecção de Sono</string>
     <string name="reaction_sleep_notification_title">Pausado pela Detecção de Sono</string>
     <string name="reaction_sleep_notification_text">%1$s informou que você adormeceu, então sua música foi pausada. Você pode desativar isso nas configurações do dispositivo.</string>

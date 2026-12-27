@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Mostrar notificacións</string>
     <string name="permission_post_notifications_description">"Permitir que CAPod mostre notificacións sobre os teus AirPods, p. ex., o seu estado actual mentres están conectados."</string>
-    <string name="permission_read_phone_state_label">Ver as chamadas entrantes</string>
-    <string name="permission_read_phone_state_description">Os xestos da cabeza necesitan saber cando soa o teu teléfono.</string>
-    <string name="permission_answer_phone_calls_label">Atender e rexeitar chamadas</string>
-    <string name="permission_answer_phone_calls_description">Os xestos da cabeza atenden unha chamada cando asentes e rexéitana cando negas coa cabeza.</string>
     <string name="profiles_empty_title">Sen perfís de dispositivo configurados</string>
     <string name="profiles_empty_description">Crea perfís de dispositivo para xestionar varios dispositivos con axustes e prioridades personalizados.</string>
     <string name="profiles_add_action">Engadir perfil</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Permite o modo Desactivado como modo de control de ruído seleccionable. Cando está desactivado, os tallos omiten Desactivado durante o ciclo.</string>
     <string name="device_settings_sleep_detection_label">Detección do sono</string>
     <string name="device_settings_sleep_detection_description">Pausar o audio automaticamente cando te quedas durmído</string>
-    <string name="device_settings_head_gestures_label">Xestos da cabeza</string>
-    <string name="device_settings_head_gestures_description">Asente para atender unha chamada, nega coa cabeza para rexeitala</string>
     <string name="reaction_sleep_channel_label">Detección de sono</string>
     <string name="reaction_sleep_notification_title">Pausado pola detección de sono</string>
     <string name="reaction_sleep_notification_text">%1$s detectou que te durmiches, polo que a túa música foi pausada. Podes desactivar isto na configuración do dispositivo.</string>

@@ -274,10 +274,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">ສະແດງການແຈ້ງເຕືອນ</string>
     <string name="permission_post_notifications_description">"ອະນຸຍາດໃຫ້ CAPod ສະແດງການແຈ້ງເຕືອນກ່ຽວກັບ AirPods ຂອງທ່ານ, ຕົວຢ່າງ: ສະຖານະປັດຈຸບັນໃນຂະນະເຊື່ອມຕໍ່."</string>
-    <string name="permission_read_phone_state_label">ເບິ່ງສາຍໂທເຂົ້າ</string>
-    <string name="permission_read_phone_state_description">ທ່າທາງຫົວຕ້ອງຮູ້ເວລາໂທລະສັບຂອງທ່ານດັງ.</string>
-    <string name="permission_answer_phone_calls_label">ຮັບສາຍ ແລະ ປະຕິເສດສາຍ</string>
-    <string name="permission_answer_phone_calls_description">ທ່າທາງຫົວຈະຮັບສາຍເມື່ອທ່ານພະຍັກໜ້າ ແລະ ປະຕິເສດສາຍເມື່ອທ່ານສ່າຍຫົວ.</string>
     <string name="profiles_empty_title">ບໍ່ມີໂປຣໄຟລ໌ອຸປະກອນທີ່ຕັ້ງຄ່າ</string>
     <string name="profiles_empty_description">ສ້າງໂປຣໄຟລ໌ອຸປະກອນເພື່ອຈັດການຫຼາຍອຸປະກອນດ້ວຍການຕັ້ງຄ່າ ແລະ ລຳດັບຄວາມສຳຄັນແບບກຳນົດເອງ.</string>
     <string name="profiles_add_action">ເພີ່ມໂປຣໄຟລ໌</string>
@@ -509,8 +505,6 @@
     <string name="device_settings_allow_off_description">ອະນຸຍາດໂໝດປິດເປັນໂໝດຄວບຄຸມສຽງລົບກວນທີ່ເລືອກໄດ້. ເມື່ອປິດໃຊ້ງານ, stems ຂ້າມ Off ໃນການແວ່ນວງ.</string>
     <string name="device_settings_sleep_detection_label">ການຕຣວຈຈັບການນອນ</string>
     <string name="device_settings_sleep_detection_description">ພ଱ກເສີງອັດຕະໂນມັດເມື່ອທ່ານຫລັບ</string>
-    <string name="device_settings_head_gestures_label">ທ່າທາງຫົວ</string>
-    <string name="device_settings_head_gestures_description">ພະຍັກໜ້າເພື່ອຮັບສາຍ, ສ່າຍຫົວເພື່ອປະຕິເສດ</string>
     <string name="reaction_sleep_channel_label">ການກວດຈັບການນອນ</string>
     <string name="reaction_sleep_notification_title">ຢຸດຊົ່ວຄາວໂດຍການກວດຈັບການນອນ</string>
     <string name="reaction_sleep_notification_text">%1$s ລາຍງານວ່າທ່ານຫຼັບໄປ, ດັ່ງນັ້ນດົນຕີຂອງທ່ານໄດ້ຖືກຢຸດຊົ່ວຄາວ. ທ່ານສາມາດປິດການໃຊ້ງານນີ້ໄດ້ໃນການຕັ້ງຄ່າອຸປະກອນ.</string>

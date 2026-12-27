@@ -282,10 +282,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Prikaži obavijesti</string>
     <string name="permission_post_notifications_description">"Dopustite CAPod-u prikazivanje obavijesti o vašim AirPods, npr. njihov trenutni status dok su povezane."</string>
-    <string name="permission_read_phone_state_label">Vidi dolazne pozive</string>
-    <string name="permission_read_phone_state_description">Pokreti glavom trebaju znati kada telefon zvoni.</string>
-    <string name="permission_answer_phone_calls_label">Odgovaraj na pozive i odbijaj ih</string>
-    <string name="permission_answer_phone_calls_description">Pokretom glave kimni za odgovor na poziv, a odmahni glavom za odbijanje poziva.</string>
     <string name="profiles_empty_title">Nema konfiguriranih profila uređaja</string>
     <string name="profiles_empty_description">Stvorite profile uređaja za upravljanje više uređaja s prilagođenim postavkama i prioritetima.</string>
     <string name="profiles_add_action">Dodaj profil</string>
@@ -524,8 +520,6 @@
     <string name="device_settings_allow_off_description">Dozvoli Isključeno kao odabrani način kontrole buke. Kada je onemogućeno, stabljike preskakovanjem Isključeno pri cikliranju.</string>
     <string name="device_settings_sleep_detection_label">Detekcija sna</string>
     <string name="device_settings_sleep_detection_description">Automatski pauziraj zvuk kad zaspite</string>
-    <string name="device_settings_head_gestures_label">Pokreti glavom</string>
-    <string name="device_settings_head_gestures_description">Kimni za odgovor na poziv, odmahni glavom za odbijanje.</string>
     <string name="reaction_sleep_channel_label">Otkrivanje spavanja</string>
     <string name="reaction_sleep_notification_title">Pauzirano otkrivanjem spavanja</string>
     <string name="reaction_sleep_notification_text">%1$s je prijavio da ste zaspali, pa je vaša glazba pauzirana. Možete to onemogućiti u postavkama uređaja.</string>

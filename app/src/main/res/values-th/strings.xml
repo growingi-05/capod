@@ -274,10 +274,6 @@
     <string name="battery_time_remaining_format_m">%1$dนาที</string>
     <string name="permission_post_notifications_label">แสดงการแจ้งเตือน</string>
     <string name="permission_post_notifications_description">"อนุญาตให้ CAPod แสดงการแจ้งเตือนเกี่ยวกับ AirPods ของคุณ เช่น สถานะปัจจุบันขณะเชื่อมต่อ"</string>
-    <string name="permission_read_phone_state_label">ดูสายเรียกเข้า</string>
-    <string name="permission_read_phone_state_description">ท่าทางศีรษะจำเป็นต้องรู้ว่าโทรศัพท์ของคุณกำลังดังเมื่อใด</string>
-    <string name="permission_answer_phone_calls_label">รับและปฏิเสธสาย</string>
-    <string name="permission_answer_phone_calls_description">ท่าทางศีรษะจะรับสายเมื่อคุณพยักหน้า และปฏิเสธสายเมื่อคุณส่ายหน้า</string>
     <string name="profiles_empty_title">ไม่มีโปรไฟล์อุปกรณ์ที่กำหนดค่า</string>
     <string name="profiles_empty_description">สร้างโปรไฟล์อุปกรณ์เพื่อจัดการอุปกรณ์หลายเครื่องด้วยการตั้งค่าและลำดับความสำคัญที่กำหนดเอง</string>
     <string name="profiles_add_action">เพิ่มโปรไฟล์</string>
@@ -510,8 +506,6 @@
     <string name="device_settings_allow_off_description">อนุญาต ปิด เป็นโหมดควบคุมเสียงรบกวนที่เลือกได้ เมื่อปิดใช้งาน ก้านหูฟังจะข้ามโหมด ปิด ขณะสลับ</string>
     <string name="device_settings_sleep_detection_label">การตรวจจับการหลับ</string>
     <string name="device_settings_sleep_detection_description">หยุดเสียงโดยอัตโนมัติเมื่อคุณหลับไป</string>
-    <string name="device_settings_head_gestures_label">ท่าทางศีรษะ</string>
-    <string name="device_settings_head_gestures_description">พยักหน้าเพื่อรับสาย ส่ายหน้าเพื่อปฏิเสธ</string>
     <string name="reaction_sleep_channel_label">การตรวจจับการนอนหลับ</string>
     <string name="reaction_sleep_notification_title">หยุดชั่วคราวโดยการตรวจจับการนอนหลับ</string>
     <string name="reaction_sleep_notification_text">%1$s รายงานว่าคุณหลับไป ดังนั้นเพลงของคุณจึงถูกหยุดชั่วคราว คุณสามารถปิดใช้งานได้ในการตั้งค่าอุปกรณ์</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">सूचनाएं दिखाएं</string>
     <string name="permission_post_notifications_description">"CAPod को आपके AirPods के बारे में सूचनाएं दिखाने की अनुमति दें, जैसे कनेक्ट होने पर उनकी वर्तमान स्थिति।"</string>
-    <string name="permission_read_phone_state_label">आने वाली कॉल देखें</string>
-    <string name="permission_read_phone_state_description">हेड जेस्चर के लिए यह जानना ज़रूरी है कि आपका फ़ोन कब बजता है।</string>
-    <string name="permission_answer_phone_calls_label">कॉल स्वीकार और अस्वीकार करें</string>
-    <string name="permission_answer_phone_calls_description">हेड जेस्चर से सिर हिलाकर हाँ करने पर कॉल स्वीकार होती है और सिर को इधर-उधर हिलाने पर अस्वीकार।</string>
     <string name="profiles_empty_title">कोई डिवाइस प्रोफ़ाइल कॉन्फ़िगर नहीं है</string>
     <string name="profiles_empty_description">कस्टम सेटिंग्स और प्राथमिकताओं के साथ कई डिवाइस प्रबंधित करने के लिए डिवाइस प्रोफ़ाइल बनाएं।</string>
     <string name="profiles_add_action">प्रोफ़ाइल जोड़ें</string>
@@ -514,8 +510,6 @@
     <string name="device_settings_allow_off_description">Off को चयनयोग्य शोर नियंत्रण मोड के रूप में अनुमति दें। अक्षम होने पर, स्टेम साइकिल करते समय Off को छोड़ देते हैं।</string>
     <string name="device_settings_sleep_detection_label">नींद पहचान</string>
     <string name="device_settings_sleep_detection_description">सोने पर स्वचालित रूप से ऑडियो रोकें</string>
-    <string name="device_settings_head_gestures_label">हेड जेस्चर</string>
-    <string name="device_settings_head_gestures_description">कॉल उठाने के लिए सिर हिलाकर हाँ करें, अस्वीकार करने के लिए सिर को इधर-उधर हिलाएँ</string>
     <string name="reaction_sleep_channel_label">नींद का पता लगाना</string>
     <string name="reaction_sleep_notification_title">नींद का पता लगाने से रोका गया</string>
     <string name="reaction_sleep_notification_text">%1$s ने बताया कि आप सो गए, इसलिए आपका संगीत रोक दिया गया। आप इसे डिवाइस सेटिंग्स में बंद कर सकते हैं।</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dደ</string>
     <string name="permission_post_notifications_label">ማሳወቂያዎችን አሳይ</string>
     <string name="permission_post_notifications_description">"CAPod ስለ AirPodsዎ ማሳወቂያዎችን እንዲያሳይ ፍቀድ፣ ለምሳሌ ሲገናኙ የአሁኑ ሁኔታቸውን።"</string>
-    <string name="permission_read_phone_state_label">ገቢ ጥሪዎችን ማየት</string>
-    <string name="permission_read_phone_state_description">የጭንቅላት ምልክቶች ስልክዎ መቼ እንደሚደወል ማወቅ አለባቸው።</string>
-    <string name="permission_answer_phone_calls_label">ጥሪዎችን መመለስ እና መከልከል</string>
-    <string name="permission_answer_phone_calls_description">የጭንቅላት ነቀላ ጥሪን ይመልሳል፣ ጭንቅላትን ወደ ጎን ማወዛወዝ ደግሞ ጥሪውን ውድቅ ያደርጋል።</string>
     <string name="profiles_empty_title">ምንም የመሣሪያ መገለጫዎች አልተዋቀሩም</string>
     <string name="profiles_empty_description">ብዙ መሣሪያዎችን በብጁ ቅንብሮች እና ቅድሚያ ለማስተዳደር የመሣሪያ መገለጫዎችን ይፍጠሩ።</string>
     <string name="profiles_add_action">መገለጫ ጨምር</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">ጠፍን እንደ ሊመረጥ የሚችል የጫጫታ ቁጥጥር ሁኔታ ፍቀድ። ሲሰናከል፣ ቀንዶቹ ዑደት ሲያደርጉ ጠፍን ይዝለሉ።</string>
     <string name="device_settings_sleep_detection_label">እንቅልፍ ማወቃያ</string>
     <string name="device_settings_sleep_detection_description">ሲተኝ ድምጹን ራስ-ሰር አቁም</string>
-    <string name="device_settings_head_gestures_label">የጭንቅላት ምልክቶች</string>
-    <string name="device_settings_head_gestures_description">ጥሪን ለመመለስ ጭንቅላትን መንቀስ፣ ለመከልከል ጭንቅላትን ወደ ጎን ማወዛወዝ</string>
     <string name="reaction_sleep_channel_label">የእንቅልፍ ማወቂያ</string>
     <string name="reaction_sleep_notification_title">በእንቅልፍ ማወቂያ ምክንያት ታግዷል</string>
     <string name="reaction_sleep_notification_text">%1$s እርስዎ ተኝተዋል ብሎ ዘገበ፣ ስለዚህ ሙዚቃዎ ተቋርጧል። ይህን በመሣሪያ ቅንብሮች ውስጥ ማሰናከል ይችላሉ።</string>

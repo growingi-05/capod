@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">அறிவிப்புகளைக் காட்டு</string>
     <string name="permission_post_notifications_description">"உங்கள் AirPods பற்றிய அறிவிப்புகளைக் காட்ட CAPod-ஐ அனுமதிக்கவும், எ.கா. இணைக்கப்பட்டிருக்கும்போது அவற்றின் தற்போதைய நிலை."</string>
-    <string name="permission_read_phone_state_label">உள்வரும் அழைப்புகளைப் பார்</string>
-    <string name="permission_read_phone_state_description">தலை சைகைகள் உங்கள் தொலைபேசி எப்போது ஒலிக்கிறது என்பதை அறிய வேண்டும்.</string>
-    <string name="permission_answer_phone_calls_label">அழைப்புகளை ஏற்று நிராகரி</string>
-    <string name="permission_answer_phone_calls_description">தலையை மேலும் கீழும் அசைத்தால் தலை சைகைகள் அழைப்பை ஏற்கும், தலையை இருபுறமும் அசைத்தால் அதை நிராகரிக்கும்.</string>
     <string name="profiles_empty_title">சாதன சுயவிவரங்கள் அமைக்கப்படவில்லை</string>
     <string name="profiles_empty_description">தனிப்பயன் அமைப்புகள் மற்றும் முன்னுரிமைகளுடன் பல சாதனங்களை நிர்வகிக்க சாதன சுயவிவரங்களை உருவாக்கவும்.</string>
     <string name="profiles_add_action">சுயவிவரத்தைச் சேர்</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">ஆஃஃப்-ஐ தேர்வுசெய்யக்கூடிய சத்தக் கட்டுப்பாட்டு முறையாக அனுமதிக்கவும். முடக்கப்படும்போது, சுழற்சியின் போது ஸ்டெம்கள் ஆஃஃப்-ஐ தவிர்க்கும்.</string>
     <string name="device_settings_sleep_detection_label">தூக்க கண்டறிதல்</string>
     <string name="device_settings_sleep_detection_description">நீங்கள் தூங்கும்போது ஆடியோவை தானாக இடைநிறுத்தவும்</string>
-    <string name="device_settings_head_gestures_label">தலை சைகைகள்</string>
-    <string name="device_settings_head_gestures_description">அழைப்பை ஏற்க தலையை மேலும் கீழும் அசை, நிராகரிக்க தலையை இருபுறமும் அசை</string>
     <string name="reaction_sleep_channel_label">தூக்க கண்டறிதல்</string>
     <string name="reaction_sleep_notification_title">தூக்க கண்டறிதலால் இடைநிறுத்தப்பட்டது</string>
     <string name="reaction_sleep_notification_text">%1$s நீங்கள் தூங்கிவிட்டீர்கள் என்று தெரிவித்தது, எனவே உங்கள் இசை இடைநிறுத்தப்பட்டது. சாதன அமைப்புகளில் இதை முடக்கலாம்.</string>

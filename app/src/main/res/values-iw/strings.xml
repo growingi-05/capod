@@ -282,10 +282,6 @@
     <string name="battery_time_remaining_format_m">%1$dד</string>
     <string name="permission_post_notifications_label">הצגת התראות</string>
     <string name="permission_post_notifications_description">"אפשר ל-CAPod להציג התראות על ה-AirPods שלך, למשל המצב הנוכחי שלהם בזמן חיבור."</string>
-    <string name="permission_read_phone_state_label">לראות שיחות נכנסות</string>
-    <string name="permission_read_phone_state_description">תנועות ראש דורשות לדעת מתי הטלפון מצלצל.</string>
-    <string name="permission_answer_phone_calls_label">מענה לשיחות ודחייתן</string>
-    <string name="permission_answer_phone_calls_description">תנועות ראש מאפשרות לענות לשיחה בהנהון, ולדחות אותה בניעור הראש לשלילה.</string>
     <string name="profiles_empty_title">לא הוגדרו פרופילי מכשיר</string>
     <string name="profiles_empty_description">צור פרופילי מכשיר כדי לנהל מכשירים מרובים עם הגדרות ועדיפויות מותאמות אישית.</string>
     <string name="profiles_add_action">הוסף פרופיל</string>
@@ -524,8 +520,6 @@
     <string name="device_settings_allow_off_description">אפשר כבוי כמצב בקרת רעש ניתן לבחירה. כאשר מבוטל, הגבעולים דולגים על כבוי במהלך המחזור.</string>
     <string name="device_settings_sleep_detection_label">זיהוי שינה</string>
     <string name="device_settings_sleep_detection_description">השהית שמע אוטומטית כשאתה נרדם</string>
-    <string name="device_settings_head_gestures_label">תנועות ראש</string>
-    <string name="device_settings_head_gestures_description">הנהון כדי לענות לשיחה, ניעור הראש כדי לדחות אותה</string>
     <string name="reaction_sleep_channel_label">זיהוי שינה</string>
     <string name="reaction_sleep_notification_title">הושהה על ידי זיהוי שינה</string>
     <string name="reaction_sleep_notification_text">%1$s דיווח שנרדמת, לכן המוזיקה הושהתה. ניתן להשבית זאת בהגדרות המכשיר.</string>

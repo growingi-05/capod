@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dм</string>
     <string name="permission_post_notifications_label">Мэдэгдэл харуулах</string>
     <string name="permission_post_notifications_description">"CAPod-д таны AirPods-ийн талаарх мэдэгдлүүдийг, жишээ нь холбогдсон үеийн одоогийн төлөвийг харуулах зөвшөөрөл олгоно уу."</string>
-    <string name="permission_read_phone_state_label">Ирж буй дуудлагыг харах</string>
-    <string name="permission_read_phone_state_description">Толгойн хөдөлгөөнд утас хонх дуугарахыг мэдэх шаардлагатай.</string>
-    <string name="permission_answer_phone_calls_label">Дуудлагад хариулах ба татгалзах</string>
-    <string name="permission_answer_phone_calls_description">Толгойгоо доош бөхийлгөхөд дуудлагад хариулж, толгойгоо сэгсрэхэд татгалзана.</string>
     <string name="profiles_empty_title">Төхөөрөмжийн профайл тохируулаагүй</string>
     <string name="profiles_empty_description">Олон төхөөрөмжийг тохиргоо, ач холбогдлын дагуу удирдахын тулд төхөөрөмжийн профайл үүсгэнэ үү.</string>
     <string name="profiles_add_action">Профайл нэмэх</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">Унтарсаныг сонгох шуугайн хяналтын горим болгохыг зөвшөөрө. Идэвхгүй бол, ширхүүд циклэх үед унтарсаныг алгасана.</string>
     <string name="device_settings_sleep_detection_label">Нойр илрүүлэх</string>
     <string name="device_settings_sleep_detection_description">Унтахад аудиог автоматаар зогсох</string>
-    <string name="device_settings_head_gestures_label">Толгойн хөдөлгөөн</string>
-    <string name="device_settings_head_gestures_description">Толгойгоо доош бөхийлгөж дуудлагад хариулах, толгойгоо сэгсрэн татгалзах</string>
     <string name="reaction_sleep_channel_label">Нойрны мэдрэгч</string>
     <string name="reaction_sleep_notification_title">Нойрны мэдрэгчээр түр зогссон</string>
     <string name="reaction_sleep_notification_text">%1$s таныг унтаж байна гэж мэдээллэсэн тул хөгжим нь түр зогссон. Үүнийг төхөөрөмжийн тохиргооноос идэвхгүй болгож болно.</string>

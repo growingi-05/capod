@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Bonisa izaziso</string>
     <string name="permission_post_notifications_description">"Vumela i-CAPod ukuthi ibonise izaziso mayelana nama-AirPods akho, isb. isimo sawo samanje ngenkathi exhunyiwe."</string>
-    <string name="permission_read_phone_state_label">Bona amakholi angenayo</string>
-    <string name="permission_read_phone_state_description">Izinikezi zekhanda zidinga ukwazi lapho ifoni yakho ikhala.</string>
-    <string name="permission_answer_phone_calls_label">Amukela futhi wenqabe amakholi</string>
-    <string name="permission_answer_phone_calls_description">Izinikezi zekhanda zamukela ikholi uma unikeza ikhanda phansi, futhi iyinqabe uma uphendula ngokuphika ikhanda.</string>
     <string name="profiles_empty_title">Azikho amaphrofayili edivayisi alungiselelwe</string>
     <string name="profiles_empty_description">Dala amaphrofayili edivayisi ukuze uphathe amadivayisi amaningi ngezilungiselelo ezingokwezifiso nokubaluleka.</string>
     <string name="profiles_add_action">Engeza iphrofayili</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">Vumela imodi evaliwe njengemodi yokukhethwa yokulawula umsindo. Uma ivaliwe, imisuka yeqa imodi evaliwe ngesikhathi ijikele.</string>
     <string name="device_settings_sleep_detection_label">Ukubona Ukulala</string>
     <string name="device_settings_sleep_detection_description">Misa umsindo ngokuzenzakalela lapho ulele</string>
-    <string name="device_settings_head_gestures_label">Izinikezi zekhanda</string>
-    <string name="device_settings_head_gestures_description">Nikeza ikhanda phansi ukuze wamukele ikholi, uphendule ngokuphika ikhanda ukuze uyinqabe</string>
     <string name="reaction_sleep_channel_label">Ukuhlola Ukulala</string>
     <string name="reaction_sleep_notification_title">Imisiwe yi-Sleep Detection</string>
     <string name="reaction_sleep_notification_text">%1$s wabika ukuthi ulele, ngakho umculo wakho wamiswa. Ungakuvula lokhu ezilungiselelo zedivayisi.</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">నోటిఫికేషన్‌లు చూపించు</string>
     <string name="permission_post_notifications_description">"మీ AirPods గురించి నోటిఫికేషన్‌లు చూపించడానికి CAPodను అనుమతించండి, ఉదా. కనెక్ట్ అయినప్పుడు వాటి ప్రస్తుత స్థితి."</string>
-    <string name="permission_read_phone_state_label">ఇన్‌కమింగ్ కాల్స్ చూడటం</string>
-    <string name="permission_read_phone_state_description">హెడ్ జెస్చర్లకు మీ ఫోన్ ఎప్పుడు మోగుతుందో తెలియాలి.</string>
-    <string name="permission_answer_phone_calls_label">కాల్స్‌కు సమాధానమివ్వడం మరియు తిరస్కరించడం</string>
-    <string name="permission_answer_phone_calls_description">తల ఊపినప్పుడు హెడ్ జెస్చర్లు కాల్‌కు సమాధానమిస్తాయి, తల అడ్డంగా ఊపినప్పుడు కాల్‌ను తిరస్కరిస్తాయి.</string>
     <string name="profiles_empty_title">పరికర ప్రొఫైల్‌లు కాన్ఫిగర్ చేయబడలేదు</string>
     <string name="profiles_empty_description">అనుకూల సెట్టింగ్‌లు మరియు ప్రాధాన్యతలతో బహుళ పరికరాలను నిర్వహించడానికి పరికర ప్రొఫైల్‌లను సృష్టించండి.</string>
     <string name="profiles_add_action">ప్రొఫైల్ జోడించు</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">ఎంచుకోదగిన నాయిస్ కంట్రోల్ మోడ్‌గా Offను అనుమతించండి. నిష్క్రియం చేసినప్పుడు, సైకలింగ్ చేసే సమయంలో స్టెమ్ Offను దాటుతాయి.</string>
     <string name="device_settings_sleep_detection_label">నిద్ర గుర్తింపు</string>
     <string name="device_settings_sleep_detection_description">మీరు నిద్రపోయినప్పుడు స్వయంచాలకంగా ఆడియో పాజ్ చేయండి</string>
-    <string name="device_settings_head_gestures_label">హెడ్ జెస్చర్లు</string>
-    <string name="device_settings_head_gestures_description">కాల్‌కు సమాధానమివ్వడానికి తల ఊపడం, తిరస్కరించడానికి తల అడ్డంగా ఊపడం</string>
     <string name="reaction_sleep_channel_label">నిద్ర గుర్తింపు</string>
     <string name="reaction_sleep_notification_title">నిద్ర గుర్తింపు ద్వారా నిలిపివేయబడింది</string>
     <string name="reaction_sleep_notification_text">%1$s మీరు నిద్రపోయారని నివేదించింది, కాబట్టి మీ సంగీతం నిలిపివేయబడింది. మీరు దీన్ని పరికర సెట్టింగ్‌లలో నిలిపివేయవచ్చు.</string>

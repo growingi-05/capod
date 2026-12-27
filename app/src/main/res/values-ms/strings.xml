@@ -274,10 +274,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Tunjukkan pemberitahuan</string>
     <string name="permission_post_notifications_description">"Benarkan CAPod menunjukkan pemberitahuan tentang AirPods anda, cth. status semasa mereka semasa disambungkan."</string>
-    <string name="permission_read_phone_state_label">Lihat panggilan masuk</string>
-    <string name="permission_read_phone_state_description">Gerak isyarat kepala perlu tahu bila telefon anda berdering.</string>
-    <string name="permission_answer_phone_calls_label">Jawab dan tolak panggilan</string>
-    <string name="permission_answer_phone_calls_description">Gerak isyarat kepala menjawab panggilan apabila anda angguk dan menolaknya apabila anda gelengkan kepala.</string>
     <string name="profiles_empty_title">Tiada profil peranti dikonfigurasikan</string>
     <string name="profiles_empty_description">Cipta profil peranti untuk mengurus berbilang peranti dengan tetapan dan keutamaan tersuai.</string>
     <string name="profiles_add_action">Tambah profil</string>
@@ -510,8 +506,6 @@
     <string name="device_settings_allow_off_description">Benarkan Mati sebagai mod kawalan hingar yang boleh dipilih. Apabila dilumpuhkan, batang melangkau Mati semasa kitaran.</string>
     <string name="device_settings_sleep_detection_label">Pengesanan Tidur</string>
     <string name="device_settings_sleep_detection_description">Jeda audio secara automatik apabila anda tertidur</string>
-    <string name="device_settings_head_gestures_label">Gerak isyarat kepala</string>
-    <string name="device_settings_head_gestures_description">Angguk untuk menjawab panggilan, gelengkan kepala untuk menolaknya</string>
     <string name="reaction_sleep_channel_label">Pengesanan Tidur</string>
     <string name="reaction_sleep_notification_title">Dijeda oleh Pengesanan Tidur</string>
     <string name="reaction_sleep_notification_text">%1$s melaporkan anda tertidur, jadi muzik anda telah dijeda. Anda boleh melumpuhkan ini dalam tetapan peranti.</string>

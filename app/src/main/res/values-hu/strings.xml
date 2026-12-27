@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dp</string>
     <string name="permission_post_notifications_label">Értesítések megjelenítése</string>
     <string name="permission_post_notifications_description">"Engedélyezze a CAPod-nak, hogy értesítéseket jelenítsen meg az AirPods-ról, pl. aktuális állapotuk csatlakozás közben."</string>
-    <string name="permission_read_phone_state_label">Bejövő hívások megtekintése</string>
-    <string name="permission_read_phone_state_description">A fejmozdulatokhoz tudnia kell, mikor csörög a telefon.</string>
-    <string name="permission_answer_phone_calls_label">Hívások fogadása és elutasítása</string>
-    <string name="permission_answer_phone_calls_description">A fejmozdulatokkal bólintva fogadhatod a hívást, a fejed rázásával pedig elutasíthatod.</string>
     <string name="profiles_empty_title">Nincsenek konfigurált eszközprofilok</string>
     <string name="profiles_empty_description">Hozzon létre eszközprofilokat több eszköz kezeléséhez egyéni beállításokkal és prioritásokkal.</string>
     <string name="profiles_add_action">Profil hozzáadása</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">A Ki mód engedélyezése választható zajvezérlési módként. Ha le van tiltva, a szárak kihagyják a Ki módot a ciklizálás során.</string>
     <string name="device_settings_sleep_detection_label">Alvásérzékelés</string>
     <string name="device_settings_sleep_detection_description">Audíó automatikus szüneteltetéseelalváskor</string>
-    <string name="device_settings_head_gestures_label">Fejmozdulatok</string>
-    <string name="device_settings_head_gestures_description">Bólintás a hívás fogadásához, fejrázás az elutasításához</string>
     <string name="reaction_sleep_channel_label">Alvásérzékelés</string>
     <string name="reaction_sleep_notification_title">Az alvásérzékelés által szüneteltetve</string>
     <string name="reaction_sleep_notification_text">%1$s jelezte, hogy elaludtál, ezért a zene szünetelt. Ezt a készülék beállításaiban kapcsolhatod ki.</string>

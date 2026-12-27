@@ -274,10 +274,6 @@
     <string name="battery_time_remaining_format_m">%1$dမိနစ်</string>
     <string name="permission_post_notifications_label">အသိပေးချက်များပြသရန်</string>
     <string name="permission_post_notifications_description">"သင့် AirPods အကြောင်း အသိပေးချက်များပြသရန် CAPod ကိုခွင့်ပြုပါ၊ ဥပမာ ချိတ်ဆက်ထားစဉ် ၎င်းတို့၏ လက်ရှိအခြေအနေ။"</string>
-    <string name="permission_read_phone_state_label">ဝင်လာသော ခေါ်ဆိုမှုများကို ကြည့်ရန်</string>
-    <string name="permission_read_phone_state_description">ခေါင်းလှုပ်ဟန်များသည် သင့်ဖုန်း အမြည်ထွက်သည့်အချိန်ကို သိရန် လိုအပ်ပါသည်။</string>
-    <string name="permission_answer_phone_calls_label">ခေါ်ဆိုမှုများကို ဖြေရန်နှင့် ပယ်ရန်</string>
-    <string name="permission_answer_phone_calls_description">ခေါင်းညိတ်သောအခါ ခေါ်ဆိုမှုကို ဖြေပြီး ခေါင်းခါသောအခါ ပယ်ပါသည်။</string>
     <string name="profiles_empty_title">စက်ပစ္စည်းပရိုဖိုင်များ ပြင်ဆင်မထားပါ</string>
     <string name="profiles_empty_description">စိတ်ကြိုက်ဆက်တင်များနှင့် ဦးစားပေးအဆင့်များဖြင့် စက်ပစ္စည်းအမျိုးမျိုးကို စီမံခန့်ခွဲရန် စက်ပစ္စည်းပရိုဖိုင်များ ဖန်တီးပါ။</string>
     <string name="profiles_add_action">ပရိုဖိုင်ထည့်ရန်</string>
@@ -509,8 +505,6 @@
     <string name="device_settings_allow_off_description">Off ကို စတ်လှောကး ဆူညံသံထိန်းချုပ် မုဒ်တစ်ခုအဖြစ်အသုံး ခွင့်ပြုနိုင်သည်။ ပိတ်ထားသည်အခါ၊ stem များသည် စက်ပြေးစေအခါ Off ကို ကြားသောမည်။</string>
     <string name="device_settings_sleep_detection_label">အိပ်ငိုက်မှု ရှာဖွေမှု</string>
     <string name="device_settings_sleep_detection_description">အိပ်ပျားသည့်အချား အသံ အလိုအလျောက် ခညေရပ်ပါ</string>
-    <string name="device_settings_head_gestures_label">ခေါင်းလှုပ်ဟန်များ</string>
-    <string name="device_settings_head_gestures_description">ခေါ်ဆိုမှုကို ဖြေရန် ခေါင်းညိတ်ပါ၊ ပယ်ရန် ခေါင်းခါပါ။</string>
     <string name="reaction_sleep_channel_label">အိပ်ငိုက်ခြင်း ထောက်လှမ်းခြင်း</string>
     <string name="reaction_sleep_notification_title">အိပ်ငိုက်ခြင်း ထောက်လှမ်းခြင်းဖြင့် ခေတ္တရပ်ထားသည်</string>
     <string name="reaction_sleep_notification_text">%1$s က သင်အိပ်ငိုက်သွားသည်ဟု သတင်းပို့သောကြောင့် သင့်သီချင်းကို ခေတ္တရပ်ထားသည်။ ဤဆက်တင်ကို စက်ပစ္စည်းဆက်တင်များတွင် ပိတ်နိုင်သည်။</string>

@@ -288,10 +288,6 @@ K4r0lSz;</string>
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Wyświetl powiadomienia</string>
     <string name="permission_post_notifications_description">"Zezwól CAPod na wyświetlanie powiadomień o słuchawkach AirPods, np. ich aktualnym statusie podczas połączenia."</string>
-    <string name="permission_read_phone_state_label">Dostęp do połączeń przychodzących</string>
-    <string name="permission_read_phone_state_description">Gesty głowy muszą wiedzieć, kiedy dzwoni telefon.</string>
-    <string name="permission_answer_phone_calls_label">Odbieranie i odrzucanie połączeń</string>
-    <string name="permission_answer_phone_calls_description">Gesty głowy odbierają połączenie, gdy kiwniesz głową, i odrzucają je, gdy pokręcisz głową.</string>
     <string name="profiles_empty_title">Brak skonfigurowanych profili urządzenia</string>
     <string name="profiles_empty_description">Utwórz profile urządzenia, aby zarządzać wieloma urządzeniami z niestandardowymi ustawieniami i priorytetami.</string>
     <string name="profiles_add_action">Dodaj profil</string>
@@ -533,8 +529,6 @@ K4r0lSz;</string>
     <string name="device_settings_allow_off_description">Zezwól na tryb wyłączony jako wybieralny tryb kontroli hałasu. Gdy wyłączony, trzony pomijają tryb wyłączony podczas cyklu.</string>
     <string name="device_settings_sleep_detection_label">Wykrywanie snu</string>
     <string name="device_settings_sleep_detection_description">Automatycznie wstrzymaj audio, gdy zasypiasz</string>
-    <string name="device_settings_head_gestures_label">Gesty głowy</string>
-    <string name="device_settings_head_gestures_description">Kiwnij głową, aby odebrać połączenie, pokręć głową, aby je odrzucić</string>
     <string name="reaction_sleep_channel_label">Wykrywanie snu</string>
     <string name="reaction_sleep_notification_title">Wstrzymano przez wykrywanie snu</string>
     <string name="reaction_sleep_notification_text">%1$s wykrył, że zasnąłeś, więc muzyka została wstrzymana. Możesz to wyłączyć w ustawieniach urządzenia.</string>

@@ -282,10 +282,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Afișare notificări</string>
     <string name="permission_post_notifications_description">"Permiteți CAPod să afișeze notificări despre AirPods-urile dvs., de ex. starea curentă în timp ce sunt conectate."</string>
-    <string name="permission_read_phone_state_label">Vezi apelurile primite</string>
-    <string name="permission_read_phone_state_description">Gesturile cu capul trebuie să știe când sună telefonul.</string>
-    <string name="permission_answer_phone_calls_label">Răspunde și respinge apelurile</string>
-    <string name="permission_answer_phone_calls_description">Gesturile cu capul răspund la un apel când dai din cap în semn de da și îl resping când clatini din cap.</string>
     <string name="profiles_empty_title">Niciun profil de dispozitiv configurat</string>
     <string name="profiles_empty_description">Creați profiluri de dispozitive pentru a gestiona mai multe dispozitive cu setări și priorități personalizate.</string>
     <string name="profiles_add_action">Adăugare profil</string>
@@ -523,8 +519,6 @@
     <string name="device_settings_allow_off_description">Permite selectarea modului Off ca mod de control al zgomotului. Când este dezactivat, tijele sărită modul Off la ciclare.</string>
     <string name="device_settings_sleep_detection_label">Detectare somn</string>
     <string name="device_settings_sleep_detection_description">Pauzează automat audio când adormi</string>
-    <string name="device_settings_head_gestures_label">Gesturi cu capul</string>
-    <string name="device_settings_head_gestures_description">Dă din cap pentru a răspunde la un apel, clatină capul pentru a-l respinge</string>
     <string name="reaction_sleep_channel_label">Detectare somn</string>
     <string name="reaction_sleep_notification_title">Pauză prin Detectare somn</string>
     <string name="reaction_sleep_notification_text">%1$s a detectat că ai adormit, astfel că muzica a fost oprită. Poți dezactiva aceasta din setările dispozitivului.</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dमि</string>
     <string name="permission_post_notifications_label">सूचनाहरू देखाउनुहोस्</string>
     <string name="permission_post_notifications_description">"CAPod लाई तपाईंको AirPods बारे सूचनाहरू देखाउन अनुमति दिनुहोस्, जस्तै जडान भएको बेला तिनीहरूको हालको स्थिति।"</string>
-    <string name="permission_read_phone_state_label">आउने कलहरू हेर्नुहोस्</string>
-    <string name="permission_read_phone_state_description">हेड जेस्चरहरूलाई तिम्रो फोन कहिले बज्छ थाहा हुनुपर्छ।</string>
-    <string name="permission_answer_phone_calls_label">कल स्वीकार र अस्वीकार गर्नुहोस्</string>
-    <string name="permission_answer_phone_calls_description">टाउको तल-माथि हल्लाउँदा हेड जेस्चरले कल स्वीकार गर्छ, र टाउको दायाँ-बायाँ हल्लाउँदा कल अस्वीकार गर्छ।</string>
     <string name="profiles_empty_title">कुनै उपकरण प्रोफाइल कन्फिगर गरिएको छैन</string>
     <string name="profiles_empty_description">अनुकूलन सेटिङहरू र प्राथमिकताहरू सहित बहु उपकरणहरू व्यवस्थापन गर्न उपकरण प्रोफाइलहरू सिर्जना गर्नुहोस्।</string>
     <string name="profiles_add_action">प्रोफाइल थप्नुहोस्</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">अफलाई चयन गर्न मिल्ने ध्वनि नियन्त्रण मोडको रूपमा अनुमति दिनुहोस्। अक्षम गर्दा, स्टेमले चक्र गर्दा अफ छोड्छ।</string>
     <string name="device_settings_sleep_detection_label">निद्रा पहिचान</string>
     <string name="device_settings_sleep_detection_description">सुत्दा स्वचालित रूपमा अडियो रोक्नुहोस्</string>
-    <string name="device_settings_head_gestures_label">हेड जेस्चर</string>
-    <string name="device_settings_head_gestures_description">कल उत्तर दिन टाउको तल-माथि हल्लाउनुहोस्, अस्वीकार गर्न टाउको दायाँ-बायाँ हल्लाउनुहोस्</string>
     <string name="reaction_sleep_channel_label">निद्रा पत्ता लगाउने</string>
     <string name="reaction_sleep_notification_title">निद्रा पत्ता लगाउनेद्वारा रोकिएको</string>
     <string name="reaction_sleep_notification_text">%1$s ले रिपोर्ट गर्यो कि तपाईं सुत्नुभयो, त्यसैले तपाईंको संगीत रोकिएको थियो। तपाईं यसलाई यन्त्र सेटिङहरूमा अक्षम गर्न सक्नुहुन्छ।</string>

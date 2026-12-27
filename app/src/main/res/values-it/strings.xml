@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Mostra notifiche</string>
     <string name="permission_post_notifications_description">"Consenti a CAPod di mostrare notifiche sui tuoi AirPods, ad es. il loro stato attuale mentre sono connessi."</string>
-    <string name="permission_read_phone_state_label">Vedere le chiamate in arrivo</string>
-    <string name="permission_read_phone_state_description">I gesti della testa devono sapere quando squilla il telefono.</string>
-    <string name="permission_answer_phone_calls_label">Rispondere e rifiutare le chiamate</string>
-    <string name="permission_answer_phone_calls_description">I gesti della testa rispondono a una chiamata quando annuisci e la rifiutano quando scuoti la testa.</string>
     <string name="profiles_empty_title">Nessun profilo dispositivo configurato</string>
     <string name="profiles_empty_description">Crea profili dispositivo per gestire più dispositivi con impostazioni e priorità personalizzate.</string>
     <string name="profiles_add_action">Aggiungi profilo</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Consenti Off come modalità di controllo del rumore selezionabile. Se disabilitato, i gambi saltano Off durante il ciclo.</string>
     <string name="device_settings_sleep_detection_label">Rilevamento sonno</string>
     <string name="device_settings_sleep_detection_description">Metti automaticamente in pausa l’audio quando ti addormenti</string>
-    <string name="device_settings_head_gestures_label">Gesti della testa</string>
-    <string name="device_settings_head_gestures_description">Annuisci per rispondere a una chiamata, scuoti la testa per rifiutarla</string>
     <string name="reaction_sleep_channel_label">Rilevamento del sonno</string>
     <string name="reaction_sleep_notification_title">In pausa per Rilevamento del sonno</string>
     <string name="reaction_sleep_notification_text">%1$s ha rilevato che ti sei addormentato/a, quindi la musica è stata messa in pausa. Puoi disabilitarlo nelle impostazioni del dispositivo.</string>

@@ -188,7 +188,6 @@ class DeviceSettingsViewModelTest : BaseTest() {
         nudgeCapabilityStore = nudgeCapabilityStore,
         timeSource = timeSource,
         webpageTool = mockk(relaxed = true),
-        callStateMonitor = mockk(relaxed = true),
         companionLinkManager = companionLinkManager,
     ).also { vm = it }
 

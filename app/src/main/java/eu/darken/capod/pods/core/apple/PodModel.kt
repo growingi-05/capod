@@ -98,7 +98,6 @@ enum class PodModel(
             hasEarDetectionToggle = true,
             hasSleepDetection = true,
             hasCustomEq = true,
-            hasHeadGestures = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOff = 5f, chargeFractionPerHour = 2.4f),
         caseSpec = CaseSpec(fullPairRecharges = 5.0f),
@@ -134,7 +133,6 @@ enum class PodModel(
             hasStemConfig = true,
             hasSleepDetection = true,
             hasCustomEq = true,
-            hasHeadGestures = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 4f, listeningHoursAncOff = 5f, chargeFractionPerHour = 2.4f),
         caseSpec = CaseSpec(fullPairRecharges = 4.0f),
@@ -162,7 +160,6 @@ enum class PodModel(
             hasListeningModeCycle = true,
             hasAllowOffOption = true,
             hasCustomEq = true,
-            hasHeadGestures = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 4f, listeningHoursAncOff = 6f, chargeFractionPerHour = 2.0f),
         caseSpec = CaseSpec(fullPairRecharges = 4.0f),
@@ -191,7 +188,6 @@ enum class PodModel(
             hasListeningModeCycle = true,
             hasAllowOffOption = true,
             hasCustomEq = true,
-            hasHeadGestures = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 4f, listeningHoursAncOff = 6f, chargeFractionPerHour = 2.0f),
         caseSpec = CaseSpec(fullPairRecharges = 4.0f),
@@ -254,7 +250,6 @@ enum class PodModel(
             hasStemConfig = true,
             hasSleepDetection = true,
             hasCustomEq = true,
-            hasHeadGestures = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 6f, chargeFractionPerHour = 2.0f),
         caseSpec = CaseSpec(fullPairRecharges = 4.0f),
@@ -292,7 +287,6 @@ enum class PodModel(
             hasStemConfig = true,
             hasSleepDetection = true,
             hasCustomEq = true,
-            hasHeadGestures = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 6f, chargeFractionPerHour = 2.0f),
         caseSpec = CaseSpec(fullPairRecharges = 4.0f),
@@ -331,7 +325,6 @@ enum class PodModel(
             hasSleepDetection = true,
             hasDynamicEndOfCharge = true,
             hasCustomEq = true,
-            hasHeadGestures = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 8f, chargeFractionPerHour = 1.5f),
         caseSpec = CaseSpec(fullPairRecharges = 2.0f),
@@ -395,7 +388,6 @@ enum class PodModel(
             hasListeningModeCycle = true,
             hasAllowOffOption = true,
             hasCustomEq = true,
-            hasHeadGestures = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 20f, chargeFractionPerHour = 0.9f),
         modelNumbers = setOf("A3454"), // headphones
@@ -546,7 +538,6 @@ enum class PodModel(
             hasMicrophoneMode = true,
             hasEarDetectionToggle = true,
             hasSleepDetection = true,
-            hasHeadGestures = true,
         ),
         modelNumbers = setOf("A3157", "A3158", "A3159"), // L/R earbuds + case
         leftPodIconRes = R.drawable.device_powerbeats_pro2_left,
@@ -697,11 +688,6 @@ enum class PodModel(
          * on connect and accept writes to it.
          */
         val hasDynamicEndOfCharge: Boolean = false,
-        /**
-         * Head gestures (nod/shake) via the RTBuddy motion stream. Models on Apple's head-gesture
-         * list (support.apple.com/102536); hardware-verified on AirPods Pro 2 USB-C.
-         */
-        val hasHeadGestures: Boolean = false,
     )
 
     /**

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Mostrar notificações</string>
     <string name="permission_post_notifications_description">"Permitir que o CAPod mostre notificações sobre os seus AirPods, p. ex., o estado atual enquanto ligado."</string>
-    <string name="permission_read_phone_state_label">Ver chamadas recebidas</string>
-    <string name="permission_read_phone_state_description">Os gestos da cabeça têm de saber quando o seu telemóvel toca.</string>
-    <string name="permission_answer_phone_calls_label">Atender e recusar chamadas</string>
-    <string name="permission_answer_phone_calls_description">Os gestos da cabeça atendem uma chamada quando acena com a cabeça, e recusam-na quando a abana.</string>
     <string name="profiles_empty_title">Nenhum perfil de dispositivo configurado</string>
     <string name="profiles_empty_description">Crie perfis de dispositivos para gerir vários dispositivos com definições e prioridades personalizadas.</string>
     <string name="profiles_add_action">Adicionar perfil</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Permitir Desligado como modo de controlo de ruído selecionável. Quando desativado, os hastes ignoram Desligado ao ciclar.</string>
     <string name="device_settings_sleep_detection_label">Deteção de sono</string>
     <string name="device_settings_sleep_detection_description">Pausar automaticamente o áudio quando adormece</string>
-    <string name="device_settings_head_gestures_label">Gestos da cabeça</string>
-    <string name="device_settings_head_gestures_description">Acene com a cabeça para atender uma chamada e abane-a para a recusar</string>
     <string name="reaction_sleep_channel_label">Deteção de Sono</string>
     <string name="reaction_sleep_notification_title">Pausado pela Deteção de Sono</string>
     <string name="reaction_sleep_notification_text">%1$s detetou que adormeceu, por isso a sua música foi pausada. Pode desativar esta funcionalidade nas definições do dispositivo.</string>

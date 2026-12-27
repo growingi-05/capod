@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Näita teateid</string>
     <string name="permission_post_notifications_description">"Luba CAPodil näidata AirPodsi teateid, nt praegust olekut ühendatud olles."</string>
-    <string name="permission_read_phone_state_label">Näha sissetulevaid kõnesid</string>
-    <string name="permission_read_phone_state_description">Peavärinate tuvastamiseks on vaja teada, millal teie telefon heliseb.</string>
-    <string name="permission_answer_phone_calls_label">Kõnedele vastamine ja keeldumine</string>
-    <string name="permission_answer_phone_calls_description">Peanoogutusega vastate kõnele ja pea raputamisega keeldute sellest.</string>
     <string name="profiles_empty_title">Puuduvad seadistatud seadme profiilid</string>
     <string name="profiles_empty_description">Looge seadme profiilid, et hallata mitu seadet enda kujundatud seadete ja tähtsusega.</string>
     <string name="profiles_add_action">Lisa profiil</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Luba „Väljas“ valik mürakontrolli režiimis. Kui keelatud, jätavad varretikud tsüklimise ajal „Väljas“ vahele.</string>
     <string name="device_settings_sleep_detection_label">Une tuvastamine</string>
     <string name="device_settings_sleep_detection_description">Heli vaigistub, kui jääd magama</string>
-    <string name="device_settings_head_gestures_label">Peavärinad</string>
-    <string name="device_settings_head_gestures_description">Noogutage kõne vastuvõtmiseks, raputage pead kõne tagasilükkamiseks</string>
     <string name="reaction_sleep_channel_label">Une tuvastamine</string>
     <string name="reaction_sleep_notification_title">Uinumise tõttu peatatud</string>
     <string name="reaction_sleep_notification_text">%1$s teatas, et uinusite, seega muusika vaikis. Saate selle seadme seadetes keelata.</string>

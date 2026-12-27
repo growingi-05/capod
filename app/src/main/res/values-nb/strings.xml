@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Vis varslinger</string>
     <string name="permission_post_notifications_description">"Tillat CAPod å vise varslinger om AirPods, f.eks. nåværende status mens de er tilkoblet."</string>
-    <string name="permission_read_phone_state_label">Se innkommende anrop</string>
-    <string name="permission_read_phone_state_description">Hodebevegelser må vite når telefonen ringer.</string>
-    <string name="permission_answer_phone_calls_label">Besvar og avvis anrop</string>
-    <string name="permission_answer_phone_calls_description">Hodebevegelser lar deg besvare et anrop når du nikker, og avvise det når du rister på hodet.</string>
     <string name="profiles_empty_title">Ingen enhetsprofiler konfigurert</string>
     <string name="profiles_empty_description">Opprett enhetsprofiler for å administrere flere enheter med egne innstillinger og prioriteringer.</string>
     <string name="profiles_add_action">Legg til profil</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Tillat Av som en valgbar støykontrrollmodus. Når deaktivert, hopper stilkene over Av under sykling.</string>
     <string name="device_settings_sleep_detection_label">Søvndeteksjon</string>
     <string name="device_settings_sleep_detection_description">Sett automatisk lyd på pause når du sovner</string>
-    <string name="device_settings_head_gestures_label">Hodebevegelser</string>
-    <string name="device_settings_head_gestures_description">Nikk for å besvare et anrop, rist på hodet for å avvise det</string>
     <string name="reaction_sleep_channel_label">Søvnregistrering</string>
     <string name="reaction_sleep_notification_title">Satt på pause av søvnregistrering</string>
     <string name="reaction_sleep_notification_text">%1$s registrerte at du sovnet, så musikken ble satt på pause. Du kan deaktivere dette i enhetsinnstillingene.</string>

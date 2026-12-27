@@ -286,10 +286,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Prikaži obvestila</string>
     <string name="permission_post_notifications_description">"Dovolite CAPod prikazovanje obvestil o vaših AirPods, npr. njihovo trenutno stanje, ko so povezane."</string>
-    <string name="permission_read_phone_state_label">Ogled dohodnih klicev</string>
-    <string name="permission_read_phone_state_description">Gibi glave potrebujejo podatek, kdaj telefon zvoni.</string>
-    <string name="permission_answer_phone_calls_label">Sprejemanje in zavračanje klicev</string>
-    <string name="permission_answer_phone_calls_description">Gibi glave sprejmejo klic, ko prikimaš, in ga zavrnejo, ko odmajaš z glavo.</string>
     <string name="profiles_empty_title">Nobeni profili naprav niso konfigurirani</string>
     <string name="profiles_empty_description">Ustvarite profile naprav za upravljanje več naprav z lastnimi nastavitvami in prioritetami.</string>
     <string name="profiles_add_action">Dodaj profil</string>
@@ -530,8 +526,6 @@
     <string name="device_settings_allow_off_description">Dovoli Izklop kot izbiročeni način nadzora hrupa. Ko je onemogočeno, stebla preskakujejo Izklop med menjavo.</string>
     <string name="device_settings_sleep_detection_label">Zaznavanje spanja</string>
     <string name="device_settings_sleep_detection_description">Samodejno ustavi zvok, ko zaspite</string>
-    <string name="device_settings_head_gestures_label">Gibi glave</string>
-    <string name="device_settings_head_gestures_description">Prikimaj za sprejem klica, odmajaj z glavo za zavrnitev.</string>
     <string name="reaction_sleep_channel_label">Zaznavanje spanja</string>
     <string name="reaction_sleep_notification_title">Zaustavljeno z zaznavanjem spanja</string>
     <string name="reaction_sleep_notification_text">%1$s je zaznal, da ste zaspali, zato je bila glasba zaustavljena. To lahko onemogočite v nastavitvah naprave.</string>

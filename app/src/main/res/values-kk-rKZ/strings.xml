@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dмин</string>
     <string name="permission_post_notifications_label">Хабарламаларды көрсету</string>
     <string name="permission_post_notifications_description">"CAPod-қа AirPods құрылғыларыңыз туралы хабарламаларды көрсетуге рұқсат беріңіз, мысалы, қосылған кезде олардың ағымдағы күйі."</string>
-    <string name="permission_read_phone_state_label">Кіріс қоңырауларды көру</string>
-    <string name="permission_read_phone_state_description">Бас қимылдары телефоныңыздың қашан шырылдайтынын білуі керек.</string>
-    <string name="permission_answer_phone_calls_label">Қоңырауларға жауап беру және бас тарту</string>
-    <string name="permission_answer_phone_calls_description">Бас қимылдары бас изегенде қоңырауға жауап береді, ал бас шайқағанда оны қабылдамайды.</string>
     <string name="profiles_empty_title">Құрылғы профильдері реттелмеген</string>
     <string name="profiles_empty_description">Бірнеше құрылғыны арнайы параметрлермен және басымдықпен басқару үшін құрылғы профильдерін жасаңыз.</string>
     <string name="profiles_add_action">Профиль қосу</string>
@@ -513,8 +509,6 @@
     <string name="device_settings_allow_off_description">Шуды басқару режимі ретінде Өшірулі режимін таңдауға рұқсат беру. Өшірсеңіз, таяқшалар айналу кезінде Өшірулі режимін өткізіп жібереді.</string>
     <string name="device_settings_sleep_detection_label">Ұйқыны анықтау</string>
     <string name="device_settings_sleep_detection_description">Ұйықтап қалғанда аудионы автоматты түрде кідірту</string>
-    <string name="device_settings_head_gestures_label">Бас қимылдары</string>
-    <string name="device_settings_head_gestures_description">Қоңырауға жауап беру үшін изе, оны қабылдамау үшін басыңды шайқа</string>
     <string name="reaction_sleep_channel_label">Ұйқыны анықтау</string>
     <string name="reaction_sleep_notification_title">Ұйқыны анықтау арқылы кідіртілді</string>
     <string name="reaction_sleep_notification_text">%1$s ұйықтап қалғаныңызды анықтады, сондықтан музыка кідіртілді. Мұны құрылғы параметрлерінде өшіре аласыз.</string>

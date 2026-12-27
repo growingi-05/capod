@@ -40,7 +40,6 @@ data class AppleDeviceProfile(
     @SerialName("reactionChargedSlotScope") val chargedSlotScope: ChargedSlotScope = ChargedSlotScope.PODS_AND_CASE,
     @SerialName("reactionNotifyWhenCaseLow") val notifyWhenCaseLow: Boolean = false,
     @SerialName("reactionCaseLowThreshold") val caseLowThreshold: Int = ReactionConfig.DEFAULT_CASE_LOW_THRESHOLD,
-    @SerialName("reactionHeadGestures") val headGestures: Boolean = false,
     /** Whether the dashboard battery time-remaining estimate is shown for this device. */
     @SerialName("batteryEstimateEnabled") val batteryEstimateEnabled: Boolean = true,
     /**
@@ -81,7 +80,6 @@ data class AppleDeviceProfile(
             chargedSlotScope = chargedSlotScope,
             notifyWhenCaseLow = notifyWhenCaseLow,
             caseLowThreshold = caseLowThreshold,
-            headGestures = headGestures,
         )
 
     override fun toString(): String = "AppleDeviceProfile(" +
@@ -102,7 +100,6 @@ data class AppleDeviceProfile(
         "chargedSlotScope=$chargedSlotScope, " +
         "notifyWhenCaseLow=$notifyWhenCaseLow, " +
         "caseLowThreshold=$caseLowThreshold, " +
-        "headGestures=$headGestures, " +
         "batteryEstimateEnabled=$batteryEstimateEnabled, " +
         "learnedAllowOffEnabled=$learnedAllowOffEnabled, " +
         "lastRequestedListeningModeCycleMask=$lastRequestedListeningModeCycleMask, " +

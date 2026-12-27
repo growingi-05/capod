@@ -274,10 +274,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Tampilkan notifikasi</string>
     <string name="permission_post_notifications_description">"Izinkan CAPod menampilkan notifikasi tentang AirPods Anda, mis. status saat ini saat terhubung."</string>
-    <string name="permission_read_phone_state_label">Lihat panggilan masuk</string>
-    <string name="permission_read_phone_state_description">Gestur kepala perlu tahu saat telepon berdering.</string>
-    <string name="permission_answer_phone_calls_label">Jawab dan tolak panggilan</string>
-    <string name="permission_answer_phone_calls_description">Gestur kepala menjawab panggilan saat kamu mengangguk dan menolaknya saat kamu menggelengkan kepala.</string>
     <string name="profiles_empty_title">Tidak ada profil perangkat yang dikonfigurasi</string>
     <string name="profiles_empty_description">Buat profil perangkat untuk mengelola beberapa perangkat dengan pengaturan dan prioritas khusus.</string>
     <string name="profiles_add_action">Tambah profil</string>
@@ -510,8 +506,6 @@
     <string name="device_settings_allow_off_description">Izinkan Mati sebagai mode kontrol kebisingan yang dapat dipilih. Jika dinonaktifkan, stem melewati Mati saat bersiklus.</string>
     <string name="device_settings_sleep_detection_label">Deteksi Tidur</string>
     <string name="device_settings_sleep_detection_description">Otomatis jeda audio saat Anda tertidur</string>
-    <string name="device_settings_head_gestures_label">Gestur kepala</string>
-    <string name="device_settings_head_gestures_description">Angguk untuk menjawab panggilan, gelengkan kepala untuk menolaknya</string>
     <string name="reaction_sleep_channel_label">Deteksi Tidur</string>
     <string name="reaction_sleep_notification_title">Dijeda oleh Deteksi Tidur</string>
     <string name="reaction_sleep_notification_text">%1$s mendeteksi Anda tertidur, sehingga musik Anda dijeda. Anda dapat menonaktifkan ini di pengaturan perangkat.</string>

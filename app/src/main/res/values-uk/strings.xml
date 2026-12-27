@@ -286,10 +286,6 @@
     <string name="battery_time_remaining_format_m">%1$d хв</string>
     <string name="permission_post_notifications_label">Показувати сповіщення</string>
     <string name="permission_post_notifications_description">"Дозволити CAPod показувати сповіщення про ваші AirPods, наприклад, їхній поточний статус під час підключення."</string>
-    <string name="permission_read_phone_state_label">Бачити вхідні дзвінки</string>
-    <string name="permission_read_phone_state_description">Жестам головою потрібно знати, коли телефон дзвонить.</string>
-    <string name="permission_answer_phone_calls_label">Відповідати на дзвінки та відхиляти їх</string>
-    <string name="permission_answer_phone_calls_description">Жести головою дозволяють відповісти на дзвінок кивком і відхилити його похитуванням головою.</string>
     <string name="profiles_empty_title">Профілі пристроїв не налаштовано</string>
     <string name="profiles_empty_description">Створіть профілі пристроїв, щоб керувати кількома пристроями з власними налаштуваннями та пріоритетами.</string>
     <string name="profiles_add_action">Додати профіль</string>
@@ -531,8 +527,6 @@
     <string name="device_settings_allow_off_description">Дозволити «Вимкнено» як вибираний режим контролю шуму. Якщо вимкнено, ніжки пропускають режим «Вимкнено» при циклічному перемиканні.</string>
     <string name="device_settings_sleep_detection_label">Визначення сну</string>
     <string name="device_settings_sleep_detection_description">Автоматично призупиняти аудіо, коли ви засинаєте</string>
-    <string name="device_settings_head_gestures_label">Жести головою</string>
-    <string name="device_settings_head_gestures_description">Кивок відповідає на дзвінок, а похитування головою його відхиляє</string>
     <string name="reaction_sleep_channel_label">Виявлення сну</string>
     <string name="reaction_sleep_notification_title">Призупинено виявленням сну</string>
     <string name="reaction_sleep_notification_text">%1$s визначив, що ви заснули, тому музику було призупинено. Ви можете вимкнути це в налаштуваннях пристрою.</string>

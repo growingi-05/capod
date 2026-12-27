@@ -274,10 +274,6 @@
     <string name="battery_time_remaining_format_m">%1$dន</string>
     <string name="permission_post_notifications_label">បង្ហាញការជូនដំណឹង</string>
     <string name="permission_post_notifications_description">"អនុញ្ញាតឱ្យ CAPod បង្ហាញការជូនដំណឹងអំពី AirPods របស់អ្នក ឧ. ស្ថានភាពបច្ចុប្បន្នរបស់ពួកគេខណៈពេលភ្ជាប់។"</string>
-    <string name="permission_read_phone_state_label">មើលការហៅទូរសព្ទចូល</string>
-    <string name="permission_read_phone_state_description">ចលនាក្បាលត្រូវដឹងពេលទូរសព្ទរបស់អ្នករោទ៍។</string>
-    <string name="permission_answer_phone_calls_label">ទទួល និងបដិសេធការហៅទូរសព្ទ</string>
-    <string name="permission_answer_phone_calls_description">ចលនាក្បាលអាចទទួលការហៅនៅពេលអ្នកងក់ក្បាល ហើយបដិសេធនៅពេលអ្នកគ្រវីក្បាល។</string>
     <string name="profiles_empty_title">មិនមានទម្រង់ឧបករណ៍បានកំណត់រចនាសម្ព័ន្ធ</string>
     <string name="profiles_empty_description">បង្កើតទម្រង់ឧបករណ៍ដើម្បីគ្រប់គ្រងឧបករណ៍ច្រើនជាមួយការកំណត់ និងអាទិភាពផ្ទាល់ខ្លួន។</string>
     <string name="profiles_add_action">បន្ថែមទម្រង់</string>
@@ -509,8 +505,6 @@
     <string name="device_settings_allow_off_description">អនុញ្ញាត Off ជារបឰបគ្រប់គ្រងសំឡេងរំខានដែលអាចជ្រើររើសបាន។ នៅពេលបិទ stems នឹងរំលង Off ខណែពេលកំពុងប្តូរ។</string>
     <string name="device_settings_sleep_detection_label">ការរកៃើញការដេក</string>
     <string name="device_settings_sleep_detection_description">ផ្អាកអូឌីយ័ឡដោយស្វ័យប្រវត្តិពេលអ្នកដេកលក់</string>
-    <string name="device_settings_head_gestures_label">ចលនាក្បាល</string>
-    <string name="device_settings_head_gestures_description">ងក់ក្បាលដើម្បីទទួលការហៅ គ្រវីក្បាលដើម្បីបដិសេធ</string>
     <string name="reaction_sleep_channel_label">ការរកឃើញការគេង</string>
     <string name="reaction_sleep_notification_title">ផ្អាកដោយការរកឃើញការគេង</string>
     <string name="reaction_sleep_notification_text">%1$s រាយការណ៍ថាអ្នកគេងលក់ ដូច្នេះតន្ត្រីរបស់អ្នកត្រូវបានផ្អាក។ អ្នកអាចបិទមុខងារនេះបានក្នុងការកំណត់ឧបករណ៍។</string>

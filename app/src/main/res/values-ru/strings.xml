@@ -287,10 +287,6 @@ AL_Cool_T</string>
     <string name="battery_time_remaining_format_m">%1$d мин</string>
     <string name="permission_post_notifications_label">Показывать уведомления</string>
     <string name="permission_post_notifications_description">"Разрешить CAPod показывать уведомления о Ваших AirPods, например текущий статус при подключении."</string>
-    <string name="permission_read_phone_state_label">Видеть входящие звонки</string>
-    <string name="permission_read_phone_state_description">Жестам головой нужно знать, когда звонит Ваш телефон.</string>
-    <string name="permission_answer_phone_calls_label">Отвечать на звонки и отклонять их</string>
-    <string name="permission_answer_phone_calls_description">Жесты головой позволяют ответить на звонок, когда Вы киваете, и отклонить его, когда Вы качаете головой.</string>
     <string name="profiles_empty_title">Профили устройства не настроены</string>
     <string name="profiles_empty_description">Создайте профили устройств для управления несколькими устройствами с пользовательскими настройками и приоритетами.</string>
     <string name="profiles_add_action">Добавить профиль</string>
@@ -532,8 +528,6 @@ AL_Cool_T</string>
     <string name="device_settings_allow_off_description">Разрешить режим «Отключено» как выбираемый режим управления шумом. При отключении штокер пропускает «Отключено» при циклическом переключении.</string>
     <string name="device_settings_sleep_detection_label">Определение сна</string>
     <string name="device_settings_sleep_detection_description">Автоматическая пауза звука, когда Вы засыпаете</string>
-    <string name="device_settings_head_gestures_label">Жесты головой</string>
-    <string name="device_settings_head_gestures_description">Кивните, чтобы ответить на звонок, покачайте головой, чтобы отклонить его</string>
     <string name="reaction_sleep_channel_label">Определение сна</string>
     <string name="reaction_sleep_notification_title">Приостановлено функцией обнаружения сна</string>
     <string name="reaction_sleep_notification_text">%1$s сообщает, что Вы уснули, поэтому музыка была приостановлена. Вы можете отключить это в настройках устройства.</string>

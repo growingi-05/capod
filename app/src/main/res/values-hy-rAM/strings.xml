@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dր</string>
     <string name="permission_post_notifications_label">Ցուցադրել ծանուցումներ</string>
     <string name="permission_post_notifications_description">"Թույլ տվեք CAPod-ին ցուցադրել ծանուցումներ ձեր AirPods-ների մասին, օրինակ՝ դրանց ընթացիկ կարգավիճակը՝ երբ միացված են։"</string>
-    <string name="permission_read_phone_state_label">Տեսնել մուտքային զանգերը</string>
-    <string name="permission_read_phone_state_description">Գլխի շարժումներին պետք է իմանալ, երբ ձեր հեռախոսը զանգում է։</string>
-    <string name="permission_answer_phone_calls_label">Պատասխանել և մերժել զանգերը</string>
-    <string name="permission_answer_phone_calls_description">Գլխի շարժումներով պատասխանում եք զանգին՝ գլուխը վերևից ներքև շարժելով, և մերժում՝ գլուխը կողքից կողք շարժելով։</string>
     <string name="profiles_empty_title">Սարքի պրոֆիլներ կարգավորված չեն</string>
     <string name="profiles_empty_description">Ստեղծեք սարքի պրոֆիլներ՝ բազմաթիվ սարքերի կառավարման համար՝ անհատական կարգավորումներով և առաջնահերթություններով։</string>
     <string name="profiles_add_action">Ավելացնել պրոֆիլ</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">Թույլատրել Անջատ-ը որպես ընտրովի աղմուկի կառավարման ռեժիմ: Անջատելու դեպքում կառուները շրջանի ժամանակ բաց են թողնում Անջատ-ը:</string>
     <string name="device_settings_sleep_detection_label">Քնի հայտնաբերում</string>
     <string name="device_settings_sleep_detection_description">Ավտոմատ կասեցնել ձայնը, երբ քնում եք</string>
-    <string name="device_settings_head_gestures_label">Գլխի շարժումներ</string>
-    <string name="device_settings_head_gestures_description">Գլխով դրական շարժումով պատասխանեք զանգին, գլուխը կողքից կողք շարժեք՝ մերժելու համար</string>
     <string name="reaction_sleep_channel_label">Քնի հայտնաբերում</string>
     <string name="reaction_sleep_notification_title">Դադարեցված Քնի հայտնաբերման կողմից</string>
     <string name="reaction_sleep_notification_text">%1$s-ը հայտնել է, որ դուք քնեցիք, ուստի ձեր երաժշտությունը դադարեցվեց։ Դուք կարող եք անջատել սա սարքի կարգավորումներում։</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$d min</string>
     <string name="permission_post_notifications_label">Affichage des notifications</string>
     <string name="permission_post_notifications_description">"Cette autorisation permet à CAPod d’afficher des notifications sur vos AirPods, p. ex. leur état actuel quand ils sont connectés."</string>
-    <string name="permission_read_phone_state_label">Détecter les appels entrants</string>
-    <string name="permission_read_phone_state_description">CAPod doit détecter les appels entrants pour réagir aux gestes de la tête.</string>
-    <string name="permission_answer_phone_calls_label">Répondre aux appels et les refuser</string>
-    <string name="permission_answer_phone_calls_description">Hochez la tête pour répondre à un appel et secouez-la pour le refuser.</string>
     <string name="profiles_empty_title">Aucun profil d’appareil n’est configuré</string>
     <string name="profiles_empty_description">Créez des profils d’appareils pour gérer plusieurs appareils, chacun avec ses propres paramètres et sa propre priorité.</string>
     <string name="profiles_add_action">Ajouter un profil</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Autoriser le mode « Désactivé » parmi les modes de contrôle du bruit. Si cette option est désactivée, ce mode est exclu du défilement par appui sur la tige.</string>
     <string name="device_settings_sleep_detection_label">Détection du sommeil</string>
     <string name="device_settings_sleep_detection_description">Mettre automatiquement en pause l’audio quand vous vous endormez</string>
-    <string name="device_settings_head_gestures_label">Gestes de la tête</string>
-    <string name="device_settings_head_gestures_description">Hochez la tête pour répondre à un appel et secouez-la pour le refuser</string>
     <string name="reaction_sleep_channel_label">Détection du sommeil</string>
     <string name="reaction_sleep_notification_title">Lecture mise en pause par la détection du sommeil</string>
     <string name="reaction_sleep_notification_text">%1$s a signalé votre endormissement. CAPod a donc mis la lecture en pause. Vous pouvez désactiver cette fonction dans les paramètres de l’appareil.</string>

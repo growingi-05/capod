@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dmin</string>
     <string name="permission_post_notifications_label">Visa aviseringar</string>
     <string name="permission_post_notifications_description">"Tillåt CAPod att visa aviseringar om dina AirPods, t.ex. deras aktuella status när de är anslutna."</string>
-    <string name="permission_read_phone_state_label">Se inkommande samtal</string>
-    <string name="permission_read_phone_state_description">Huvudgester behöver veta när telefonen ringer.</string>
-    <string name="permission_answer_phone_calls_label">Besvara och avvisa samtal</string>
-    <string name="permission_answer_phone_calls_description">Huvudgester besvarar ett samtal när du nickar och avvisar det när du skakar på huvudet.</string>
     <string name="profiles_empty_title">Inga enhetsprofiler konfigurerade</string>
     <string name="profiles_empty_description">Skapa enhetsprofiler för att hantera flera enheter med anpassade inställningar och prioriteringar.</string>
     <string name="profiles_add_action">Lägg till profil</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Tillåt Av som ett valbart brusregleringläge. När inaktiverat hoppar stammarna över Av under cykling.</string>
     <string name="device_settings_sleep_detection_label">Själbdetektering</string>
     <string name="device_settings_sleep_detection_description">Pausa automatiskt ljud när du somnar</string>
-    <string name="device_settings_head_gestures_label">Huvudgester</string>
-    <string name="device_settings_head_gestures_description">Nicka för att besvara ett samtal, skaka på huvudet för att avvisa det</string>
     <string name="reaction_sleep_channel_label">Sömnidentifiering</string>
     <string name="reaction_sleep_notification_title">Pausad av sömnidentifiering</string>
     <string name="reaction_sleep_notification_text">%1$s rapporterade att du somnade, så din musik pausades. Du kan inaktivera detta i enhetsinställningarna.</string>

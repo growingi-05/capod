@@ -274,10 +274,6 @@
     <string name="battery_time_remaining_format_m">%1$d分鐘</string>
     <string name="permission_post_notifications_label">顯示通知</string>
     <string name="permission_post_notifications_description">"允許 CAPod 顯示關於您 AirPods 的通知，例如在連線時顯示它們的目前狀態。"</string>
-    <string name="permission_read_phone_state_label">查看來電</string>
-    <string name="permission_read_phone_state_description">頭部手勢需要知道你的手機何時響鈴。</string>
-    <string name="permission_answer_phone_calls_label">接聽和拒絕來電</string>
-    <string name="permission_answer_phone_calls_description">頭部手勢可讓你在點頭時接聽來電，搖頭時拒絕來電。</string>
     <string name="profiles_empty_title">尚未設定任何裝置設定檔</string>
     <string name="profiles_empty_description">建立裝置設定檔，以自訂設定與優先順序來管理多個裝置。</string>
     <string name="profiles_add_action">新增設定檔</string>
@@ -510,8 +506,6 @@
     <string name="device_settings_allow_off_description">將「關閉」作為可選擇的噪音控制模式。停用後，提桿循環時會跳過「關閉」模式。</string>
     <string name="device_settings_sleep_detection_label">睡眠偵測</string>
     <string name="device_settings_sleep_detection_description">入睡後自動暫停播放</string>
-    <string name="device_settings_head_gestures_label">頭部手勢</string>
-    <string name="device_settings_head_gestures_description">點頭接聽來電，搖頭拒絕來電</string>
     <string name="reaction_sleep_channel_label">睡眠偵測</string>
     <string name="reaction_sleep_notification_title">已由睡眠偵測暫停</string>
     <string name="reaction_sleep_notification_text">%1$s 偵測到您已入睡，因此您的音樂已暫停。您可以在裝置設定中停用此功能。</string>

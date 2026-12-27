@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dമി</string>
     <string name="permission_post_notifications_label">അറിയിപ്പുകൾ കാണിക്കുക</string>
     <string name="permission_post_notifications_description">"നിങ്ങളുടെ AirPods-നെ കുറിച്ചുള്ള അറിയിപ്പുകൾ കാണിക്കാൻ CAPod-നെ അനുവദിക്കുക, ഉദാ. കണക്റ്റുചെയ്തിരിക്കുമ്പോൾ അവയുടെ നിലവിലെ നില."</string>
-    <string name="permission_read_phone_state_label">വരുന്ന കോളുകൾ കാണുക</string>
-    <string name="permission_read_phone_state_description">ഫോൺ റിങ് ചെയ്യുമ്പോൾ അറിയാൻ ഹെഡ് ജെസ്ചറുകൾക്ക് ആവശ്യമാണ്.</string>
-    <string name="permission_answer_phone_calls_label">കോളുകൾക്ക് മറുപടി നൽകുകയും നിരസിക്കുകയും ചെയ്യുക</string>
-    <string name="permission_answer_phone_calls_description">ഹെഡ് ജെസ്ചറുകൾ ഉപയോഗിച്ച്, തലയാട്ടുമ്പോൾ കോളിന് മറുപടി നൽകാനും തല ഇരുവശത്തേക്കും ചലിപ്പിക്കുമ്പോൾ നിരസിക്കാനും കഴിയും.</string>
     <string name="profiles_empty_title">ഉപകരണ പ്രൊഫൈലുകൾ ക്രമീകരിച്ചിട്ടില്ല</string>
     <string name="profiles_empty_description">ഇഷ്‌ടാനുസൃത ക്രമീകരണങ്ങളും മുൻഗണനകളുമുള്ള ഒന്നിലധികം ഉപകരണങ്ങൾ നിയന്ത്രിക്കാൻ ഉപകരണ പ്രൊഫൈലുകൾ സൃഷ്ടിക്കുക.</string>
     <string name="profiles_add_action">പ്രൊഫൈൽ ചേർക്കുക</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">Off-നെ തിരഞ്ഞെടുക്കാവുന്ന ശബ്ദ നിയന്ത്രണ മോഡായി അനുവദിക്കുക. പ്രപ്തമാക്കിയില്ലെങ്കിൽ, സൈക്കിൾ ചെയ്യുമ്പോൾ സ്റ്റെംകൾ Off അവിടെയ് കടന്നു പോകും.</string>
     <string name="device_settings_sleep_detection_label">ഉറക്ക ഡിറ്റക്ഷൻ</string>
     <string name="device_settings_sleep_detection_description">നിങ്ങൾ ഉറങ്ങുമ്പോൾ ഓഡിയോ ഓട്ടോമാറ്റിക്കായി താൽക്കാലികമായി നിർത്തുക</string>
-    <string name="device_settings_head_gestures_label">ഹെഡ് ജെസ്ചറുകൾ</string>
-    <string name="device_settings_head_gestures_description">കോളിന് മറുപടി നൽകാൻ തലയാട്ടുക, നിരസിക്കാൻ തല ഇരുവശത്തേക്കും ചലിപ്പിക്കുക</string>
     <string name="reaction_sleep_channel_label">ഉറക്ക കണ്ടെത്തൽ</string>
     <string name="reaction_sleep_notification_title">ഉറക്ക കണ്ടെത്തൽ മൂലം താൽക്കാലികമായി നിർത്തി</string>
     <string name="reaction_sleep_notification_text">%1$s നിങ്ങൾ ഉറങ്ങിപ്പോയതായി റിപ്പോർട്ട് ചെയ്തതിനാൽ സംഗീതം താൽക്കാലികമായി നിർത്തി. ഉപകരണ ക്രമീകരണങ്ങളിൽ ഇത് പ്രവർത്തനരഹിതമാക്കാം.</string>

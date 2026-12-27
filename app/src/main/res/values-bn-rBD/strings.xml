@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dমি</string>
     <string name="permission_post_notifications_label">বিজ্ঞপ্তি দেখান</string>
     <string name="permission_post_notifications_description">"CAPod-কে আপনার AirPods সম্পর্কে বিজ্ঞপ্তি দেখানোর অনুমতি দিন, যেমন সংযুক্ত থাকাকালীন তাদের বর্তমান অবস্থা।"</string>
-    <string name="permission_read_phone_state_label">আসা কল দেখুন</string>
-    <string name="permission_read_phone_state_description">হেড জেস্চারের জন্য জানতে হবে কখন আপনার ফোন বাজছে।</string>
-    <string name="permission_answer_phone_calls_label">কলের উত্তর দিন এবং প্রত্যাখ্যান করুন</string>
-    <string name="permission_answer_phone_calls_description">মাথা নেড়ে হ্যাঁ বললে কলের উত্তর দেওয়া হবে, আর মাথা এদিক-ওদিক নাড়লে কল প্রত্যাখ্যান করা হবে।</string>
     <string name="profiles_empty_title">কোনো ডিভাইস প্রোফাইল কনফিগার করা হয়নি</string>
     <string name="profiles_empty_description">কাস্টম সেটিংস এবং অগ্রাধিকার সহ একাধিক ডিভাইস পরিচালনা করতে ডিভাইস প্রোফাইল তৈরি করুন।</string>
     <string name="profiles_add_action">প্রোফাইল যোগ করুন</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">অফকে একটি নির্বাচনযোগ্য নয়েজ কন্ট্রোল মোড হিসেবে অনুমতি দিন। অক্ষম থাকলে, স্টেম সাইক্লিং করার সময় অফ এড়িয়ে যায়।</string>
     <string name="device_settings_sleep_detection_label">ঘুম শনাক্তি</string>
     <string name="device_settings_sleep_detection_description">ঘুমিয়ে পড়লে স্বয়ংক্রিয়ভাবে অডিও বিরত করুন</string>
-    <string name="device_settings_head_gestures_label">হেড জেস্চার</string>
-    <string name="device_settings_head_gestures_description">কলের উত্তর দিতে মাথা নাড়ুন, প্রত্যাখ্যান করতে মাথা এদিক-ওদিক নাড়ুন</string>
     <string name="reaction_sleep_channel_label">ঘুম শনাক্তকরণ</string>
     <string name="reaction_sleep_notification_title">ঘুম শনাক্তকরণ দ্বারা বিরতি দেওয়া হয়েছে</string>
     <string name="reaction_sleep_notification_text">%1$s জানিয়েছে আপনি ঘুমিয়ে পড়েছেন, তাই আপনার সঙ্গীত বিরতি দেওয়া হয়েছে। আপনি ডিভাইস সেটিংসে এটি নিষ্ক্রিয় করতে পারেন।</string>

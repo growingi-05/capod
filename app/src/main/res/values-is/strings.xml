@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Sýna tilkynningar</string>
     <string name="permission_post_notifications_description">"Leyfðu CAPod að sýna tilkynningar um AirPods, t.d. núverandi stöðu þeirra á meðan þau eru tengd."</string>
-    <string name="permission_read_phone_state_label">Sjá innhringingar</string>
-    <string name="permission_read_phone_state_description">Höfuðbendingar þurfa að vita hvenær síminn hringir.</string>
-    <string name="permission_answer_phone_calls_label">Svara og hafna símtölum</string>
-    <string name="permission_answer_phone_calls_description">Höfuðbendingar svara símtali þegar þú kinkar kolli og hafna því þegar þú hristir höfuðið.</string>
     <string name="profiles_empty_title">Engin tækjasnið stillt</string>
     <string name="profiles_empty_description">Búðu til tækjasnið til að hafa umsjón með mörgum tækjum með sérsniðnum stillingum og forgangsstillingum.</string>
     <string name="profiles_add_action">Bæta við sniði</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">Leyfa Af sem valanlega hljóðstýringunarstillingu. Þegar slökt er á þessu sleppir stillingarpinninn Af í hringrás.</string>
     <string name="device_settings_sleep_detection_label">Svefngreining</string>
     <string name="device_settings_sleep_detection_description">Gera hljóð hljóðlegt sjálfvirkt þá sem þu sofnar</string>
-    <string name="device_settings_head_gestures_label">Höfuðbendingar</string>
-    <string name="device_settings_head_gestures_description">Kinka kolli til að svara símtali, hrista höfuðið til að hafna því</string>
     <string name="reaction_sleep_channel_label">Svefngreining</string>
     <string name="reaction_sleep_notification_title">Gert hlé af svefngreiningu</string>
     <string name="reaction_sleep_notification_text">%1$s greindi að þú sefur, þannig var tónlistin sett í hlé. Þú getur slökkt á þessu í tækjastillingum.</string>

@@ -282,10 +282,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Rādīt paziņojumus</string>
     <string name="permission_post_notifications_description">"Atļaujiet CAPod rādīt paziņojumus par jūsu AirPods, piem., to pašreizējo statusu, kamēr tie ir savienoti."</string>
-    <string name="permission_read_phone_state_label">Skatīt ienākošos zvanus</string>
-    <string name="permission_read_phone_state_description">Galvas žestiem jāzina, kad tavs tālrunis zvana.</string>
-    <string name="permission_answer_phone_calls_label">Atbildēt uz zvaniem un noraidīt tos</string>
-    <string name="permission_answer_phone_calls_description">Galvas žesti ļauj atbildēt uz zvanu, kad pamāj ar galvu, un noraidīt to, kad pakrati galvu.</string>
     <string name="profiles_empty_title">Nav konfigurēti ierīču profili</string>
     <string name="profiles_empty_description">Izveidojiet ierīču profilus, lai pārvaldītu vairākas ierīces ar pielāgotiem iestatījumiem un prioritātēm.</string>
     <string name="profiles_add_action">Pievienot profilu</string>
@@ -523,8 +519,6 @@
     <string name="device_settings_allow_off_description">Atļaut Izslēgts kā izvēlamu trokšņu kontroles režīmu. Ja atspējots, kāti izslēgšanas režīmu izlaiž ciklā.</string>
     <string name="device_settings_sleep_detection_label">Miega noteikšana</string>
     <string name="device_settings_sleep_detection_description">Automātiski apturēt audio, kad aizmiegat</string>
-    <string name="device_settings_head_gestures_label">Galvas žesti</string>
-    <string name="device_settings_head_gestures_description">Pamāj ar galvu, lai atbildētu uz zvanu, pakrati galvu, lai to noraidītu</string>
     <string name="reaction_sleep_channel_label">Miega noteikšana</string>
     <string name="reaction_sleep_notification_title">Apturēts ar miega noteikšanu</string>
     <string name="reaction_sleep_notification_text">%1$s ziņoja, ka jūs aizmigsāt, tāpēc mūzika tika pauzēta. To var atspējot ierīces iestatījumos.</string>

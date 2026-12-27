@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dмүн</string>
     <string name="permission_post_notifications_label">Билдирүүлөрдү көрсөтүү</string>
     <string name="permission_post_notifications_description">"CAPod'го AirPods жөнүндө билдирүүлөрдү көрсөтүүгө уруксат бериңиз, мис., учурдагы абалы туташып турганда."</string>
-    <string name="permission_read_phone_state_label">Кирүүчү чалууларды көрүү</string>
-    <string name="permission_read_phone_state_description">Баш жаңсоолору телефонуңуз шыңгырап жатканын билиши керек.</string>
-    <string name="permission_answer_phone_calls_label">Чалууларга жооп берүү жана четке кагуу</string>
-    <string name="permission_answer_phone_calls_description">Баш ийкегенде чалууга жооп берилет, баш чайкалганда чалуу четке кагылат.</string>
     <string name="profiles_empty_title">Түзмөк профилдери конфигурацияланган эмес</string>
     <string name="profiles_empty_description">Бир нече түзмөктөрдү ыңгайлаштырылган жөндөөлөр жана артыкчылыктар менен башкаруу үчүн түзмөк профилдерин түзүңүз.</string>
     <string name="profiles_add_action">Профиль кошуу</string>
@@ -515,8 +511,6 @@
     <string name="device_settings_allow_off_description">Өчүрүктү шуум башкаруу режими ретинде тандалууга жол беріңиз. Өчүрүлгөндө, стержендер цикл жүрүшүндө Өчүрүкты өткөрүп өтөшөт.</string>
     <string name="device_settings_sleep_detection_label">Уйку аныктоо</string>
     <string name="device_settings_sleep_detection_description">Уйкуга кеткенде аудиону автоматтык түрдө токтотуу</string>
-    <string name="device_settings_head_gestures_label">Баш жаңсоолору</string>
-    <string name="device_settings_head_gestures_description">Чалууга жооп берүү үчүн баш ийкөө, четке кагуу үчүн баш чайкоо</string>
     <string name="reaction_sleep_channel_label">Уйку аныктоо</string>
     <string name="reaction_sleep_notification_title">Уйку аныктоо аркылуу токтотулду</string>
     <string name="reaction_sleep_notification_text">%1$s сиздин уктап калганыңызды аныктады, ошондуктан музыкаңыз токтотулду. Муну түзмөк жөндөөлөрүнөн өчүрсөңүз болот.</string>

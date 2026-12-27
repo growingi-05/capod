@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Toon notificaties</string>
     <string name="permission_post_notifications_description">"Sta CAPod toe om meldingen over je AirPods weer te geven, bijv. over hun huidige status wanneer ze verbonden zijn."</string>
-    <string name="permission_read_phone_state_label">Inkomende oproepen zien</string>
-    <string name="permission_read_phone_state_description">Hoofdgebaren moeten weten wanneer je telefoon overgaat.</string>
-    <string name="permission_answer_phone_calls_label">Oproepen aannemen en weigeren</string>
-    <string name="permission_answer_phone_calls_description">Met hoofdgebaren neem je een oproep aan door te knikken, en weiger je die door je hoofd te schudden.</string>
     <string name="profiles_empty_title">Geen apparaatprofielen geconfigureerd</string>
     <string name="profiles_empty_description">Maak apparaatprofielen aan om meerdere apparaten te beheren met aangepaste instellingen en prioriteiten.</string>
     <string name="profiles_add_action">Profiel toevoegen</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Schakel \'Uit\' in als selecteerbare geluidsbeheersingsmodus. Indien uitgeschakeld, slaan de stemmechanieken \'Uit\' over tijdens het fietsen.</string>
     <string name="device_settings_sleep_detection_label">Slaapdetectie</string>
     <string name="device_settings_sleep_detection_description">Audio automatisch pauzeren wanneer je in slaap valt</string>
-    <string name="device_settings_head_gestures_label">Hoofdgebaren</string>
-    <string name="device_settings_head_gestures_description">Knik om een oproep aan te nemen, schud je hoofd om hem te weigeren</string>
     <string name="reaction_sleep_channel_label">Slaapdetectie</string>
     <string name="reaction_sleep_notification_title">Gepauzeerd door slaapdetectie</string>
     <string name="reaction_sleep_notification_text">%1$s heeft gedetecteerd dat je in slaap bent gevallen, dus je muziek is gepauzeerd. Je kunt dit uitschakelen in de apparaatinstellingen.</string>

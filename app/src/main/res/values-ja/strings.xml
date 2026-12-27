@@ -274,10 +274,6 @@
     <string name="battery_time_remaining_format_m">%1$d分</string>
     <string name="permission_post_notifications_label">通知を表示</string>
     <string name="permission_post_notifications_description">"接続中の現在の状態など、AirPodsに関する通知をCAPodが表示できるようにします。"</string>
-    <string name="permission_read_phone_state_label">着信を確認する</string>
-    <string name="permission_read_phone_state_description">頭の動きによる操作には、電話の着信を知る必要があります。</string>
-    <string name="permission_answer_phone_calls_label">通話への応答と拒否</string>
-    <string name="permission_answer_phone_calls_description">頭を縦に振ると通話に応答し、横に振ると拒否します。</string>
     <string name="profiles_empty_title">デバイスプロファイルが設定されていません</string>
     <string name="profiles_empty_description">複数デバイスをカスタム設定や優先度で管理するために、デバイスプロファイルを作成してください。</string>
     <string name="profiles_add_action">プロファイルを追加</string>
@@ -510,8 +506,6 @@
     <string name="device_settings_allow_off_description">ノイズコントロールの選択能なモードとしてオフを許可します。無効の場合、ステムのサイクル中にオフがスキップされます。</string>
     <string name="device_settings_sleep_detection_label">睡眠検知</string>
     <string name="device_settings_sleep_detection_description">眠りに就いたときに自動的にオーディオを一時停止</string>
-    <string name="device_settings_head_gestures_label">頭の動きによる操作</string>
-    <string name="device_settings_head_gestures_description">うなずくと通話に応答し、首を横に振ると拒否します。</string>
     <string name="reaction_sleep_channel_label">睡眠検出</string>
     <string name="reaction_sleep_notification_title">睡眠検出によって一時停止されました</string>
     <string name="reaction_sleep_notification_text">%1$s が眠りについたことを検出したため、音楽が一時停止されました。デバイス設定で無効にできます。</string>

@@ -294,10 +294,6 @@
     <string name="battery_time_remaining_format_m">%1$dد</string>
     <string name="permission_post_notifications_label">إظهار الإشعارات</string>
     <string name="permission_post_notifications_description">"السماح لـ CAPod بعرض إشعارات حول AirPods، مثل حالتها الحالية أثناء الاتصال."</string>
-    <string name="permission_read_phone_state_label">الاطّلاع على المكالمات الواردة</string>
-    <string name="permission_read_phone_state_description">تحتاج إيماءات الرأس إلى معرفة متى يرنّ الهاتف.</string>
-    <string name="permission_answer_phone_calls_label">الرد على المكالمات ورفضها</string>
-    <string name="permission_answer_phone_calls_description">تتيح إيماءات الرأس الرد على المكالمة بإيماءة الموافقة، ورفضها بهزّ الرأس.</string>
     <string name="profiles_empty_title">لم يتم تكوين ملفات تعريف الأجهزة</string>
     <string name="profiles_empty_description">أنشئ ملفات تعريف للأجهزة لإدارة أجهزة متعددة بإعدادات وأولويات مخصصة.</string>
     <string name="profiles_add_action">إضافة ملف تعريف</string>
@@ -545,8 +541,6 @@
     <string name="device_settings_allow_off_description">السماح بوضع إيقاف كوضع تحكم قابل للتحديد في الضوضاء. عند التعطيل، تتجاوز الذراعان وضع إيقاف أثناء الدوران.</string>
     <string name="device_settings_sleep_detection_label">اكتشاف النوم</string>
     <string name="device_settings_sleep_detection_description">إيقاف الصوت تلقائيًا عند النوم</string>
-    <string name="device_settings_head_gestures_label">إيماءات الرأس</string>
-    <string name="device_settings_head_gestures_description">أومئ للرد على مكالمة، وهزّ رأسك لرفضها</string>
     <string name="reaction_sleep_channel_label">اكتشاف النوم</string>
     <string name="reaction_sleep_notification_title">تم الإيقاف المؤقت بواسطة اكتشاف النوم</string>
     <string name="reaction_sleep_notification_text">%1$s أفاد بأنك نمت، لذا تم إيقاف موسيقاك مؤقتًا. يمكنك تعطيل هذا في إعدادات الجهاز.</string>

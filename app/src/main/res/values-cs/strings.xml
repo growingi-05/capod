@@ -286,10 +286,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Zobrazit oznámení</string>
     <string name="permission_post_notifications_description">"Povolte aplikaci CAPod zobrazovat oznámení o sluchátkách AirPods, např. o jejich aktuálním stavu během připojení."</string>
-    <string name="permission_read_phone_state_label">Zobrazení příchozích hovorů</string>
-    <string name="permission_read_phone_state_description">Gesta hlavou potřebují vědět, kdy telefon zvoní.</string>
-    <string name="permission_answer_phone_calls_label">Přijímat a odmítat hovory</string>
-    <string name="permission_answer_phone_calls_description">Gesta hlavou přijmou hovor, když kývnete, a odmítnou ho, když zavrtíte hlavou.</string>
     <string name="profiles_empty_title">Není nakonfigurován žádný profil zařízení</string>
     <string name="profiles_empty_description">Vytvořte profily zařízení pro správu více zařízení s vlastními nastaveními a prioritami.</string>
     <string name="profiles_add_action">Přidat profil</string>
@@ -531,8 +527,6 @@
     <string name="device_settings_allow_off_description">Povolit Vypnuto jako volitelný režim kontroly hluku. Pokud je zakázáno, tlačítka při cyklování přeskočí Vypnuto.</string>
     <string name="device_settings_sleep_detection_label">Detekce spánku</string>
     <string name="device_settings_sleep_detection_description">Automaticky pozastavit zvuk, když usnete</string>
-    <string name="device_settings_head_gestures_label">Gesta hlavou</string>
-    <string name="device_settings_head_gestures_description">Kývnutím přijmeš hovor, zavrtěním hlavou ho odmítneš.</string>
     <string name="reaction_sleep_channel_label">Detekce spánku</string>
     <string name="reaction_sleep_notification_title">Pozastaveno detekcí spánku</string>
     <string name="reaction_sleep_notification_text">%1$s oznámil, že jste usnuli, takže vaše hudba byla pozastavena. Toto můžete vypnout v nastavení zařízení.</string>

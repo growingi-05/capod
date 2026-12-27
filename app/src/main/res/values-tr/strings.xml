@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$ddk</string>
     <string name="permission_post_notifications_label">Bildirimleri göster</string>
     <string name="permission_post_notifications_description">"CAPod'un AirPods hakkında bildirimler göstermesine izin verin, ör. bağlıyken mevcut durumları."</string>
-    <string name="permission_read_phone_state_label">Gelen aramaları gör</string>
-    <string name="permission_read_phone_state_description">Kafa hareketlerinin telefonunuzun ne zaman çaldığını bilmesi gerekir.</string>
-    <string name="permission_answer_phone_calls_label">Aramaları yanıtla ve reddet</string>
-    <string name="permission_answer_phone_calls_description">Kafa hareketleri, başınızı aşağı yukarı sallayarak bir aramayı yanıtlar ve başınızı iki yana sallayarak reddeder.</string>
     <string name="profiles_empty_title">Yapılandırılmış cihaz profili yok</string>
     <string name="profiles_empty_description">Özel ayarlar ve önceliklerle birden fazla cihazı yönetmek için cihaz profilleri oluşturun.</string>
     <string name="profiles_add_action">Profil ekle</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Kapalı modun seçilebilir bir gürültü kontrol modu olarak kullanılmasına izin verir. Devre dışı bırakıldığında, saplar döngü yaparken Kapalı modunu atlar.</string>
     <string name="device_settings_sleep_detection_label">Uyku Algılama</string>
     <string name="device_settings_sleep_detection_description">Uyuyakaldığınızda sesi otomatik olarak duraklat</string>
-    <string name="device_settings_head_gestures_label">Kafa hareketleri</string>
-    <string name="device_settings_head_gestures_description">Aramayı yanıtlamak için başını aşağı yukarı salla, reddetmek için başını iki yana salla</string>
     <string name="reaction_sleep_channel_label">Uyku Algılama</string>
     <string name="reaction_sleep_notification_title">Uyku Algılama ile Duraklatıldı</string>
     <string name="reaction_sleep_notification_text">%1$s uyuduğunuzu bildirdi, bu nedenle müziğiniz duraklatıldı. Bunu cihaz ayarlarından devre dışı bırakabilirsiniz.</string>

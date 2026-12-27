@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Mussar notificaziuns</string>
     <string name="permission_post_notifications_description">"Permetter a CAPod da mussar notificaziuns davart Voss AirPods, p.ex. il stadi actual durant ch'els èn connectads."</string>
-    <string name="permission_read_phone_state_label">Guardar las clamadas en entrada</string>
-    <string name="permission_read_phone_state_description">Gests dal chau basegnan da savair quand che Voss telefonin sune.</string>
-    <string name="permission_answer_phone_calls_label">Respunder a clamadas e refusar ellas</string>
-    <string name="permission_answer_phone_calls_description">Gests dal chau respondan a in\'clamada cun in cenn da chau e refusan ella cun in scuoter da chau.</string>
     <string name="profiles_empty_title">Nagins profils d\'apparat configurads</string>
     <string name="profiles_empty_description">Creai profils d\'apparat per administrar plirs apparats cun configuraziuns e prioritads persunalisadas.</string>
     <string name="profiles_add_action">Agiuntar profil</string>
@@ -515,8 +511,6 @@
     <string name="device_settings_allow_off_description">Permetter il modus Deactivà sco modus selectabel da controlla dal rumur. Cur che deactivà, ils stems survolan Deactivà durant la cicla.</string>
     <string name="device_settings_sleep_detection_label">Detecziun dal durmir</string>
     <string name="device_settings_sleep_detection_description">Pausa automatica dal audio sche ti t\'endormas</string>
-    <string name="device_settings_head_gestures_label">Gests dal chau</string>
-    <string name="device_settings_head_gestures_description">Cenn da chau per respunder a ina clamada, scuoter il chau per refusar ella</string>
     <string name="reaction_sleep_channel_label">Detecziun dal Somen</string>
     <string name="reaction_sleep_notification_title">Stoppà da la Detecziun dal Somen</string>
     <string name="reaction_sleep_notification_text">%1$s ha rapportà ch\'Vus avais endormì, uschia è Vossa musica vegnida stoppada. Vus pudais deactivar quai en las configurazions dal apparat.</string>

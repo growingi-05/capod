@@ -279,10 +279,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Mostra notificacions</string>
     <string name="permission_post_notifications_description">"Permet que el CAPod mostri notificacions sobre els vostres AirPods, p. ex. el seu estat actual mentre estan connectats."</string>
-    <string name="permission_read_phone_state_label">Veure les trucades entrants</string>
-    <string name="permission_read_phone_state_description">Els gestos amb el cap permeten saber quan sona el telèfon.</string>
-    <string name="permission_answer_phone_calls_label">Respondre i rebutjar trucades</string>
-    <string name="permission_answer_phone_calls_description">Els gestos amb el cap permeten respondre una trucada si assentiu, o rebutjar-la si negueu amb el cap.</string>
     <string name="profiles_empty_title">No hi ha perfils de dispositiu configurats</string>
     <string name="profiles_empty_description">Creu perfils de dispositiu per gestionar diversos dispositius amb configuracions i prioritats personalitzades.</string>
     <string name="profiles_add_action">Afegeix un perfil</string>
@@ -541,8 +537,6 @@
     <string name="device_settings_allow_off_description">Permet l\'opció Desactivat com a mode de control de soroll seleccionable. Quan està desactivat, les pliques ometen l\'opció Desactivat durant el cicle.</string>
     <string name="device_settings_sleep_detection_label">Detecció del son</string>
     <string name="device_settings_sleep_detection_description">Pausa automàticament l\'àudio quan us adormiu</string>
-    <string name="device_settings_head_gestures_label">Gestos del cap</string>
-    <string name="device_settings_head_gestures_description">Assentiu per respondre a una trucada, negueu amb el cap per rebutjar-la</string>
     <string name="reaction_sleep_channel_label">Detecció del son</string>
     <string name="reaction_sleep_notification_title">Pausat per la detecció del son</string>
     <string name="reaction_sleep_notification_text">%1$s ha informat que us heu adormit, de manera que la vostra música s\'ha posat en pausa. Podeu desactivar-ho a la configuració del dispositiu.</string>

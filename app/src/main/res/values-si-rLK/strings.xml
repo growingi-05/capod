@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dමි</string>
     <string name="permission_post_notifications_label">දැනුම්දීම් පෙන්වන්න</string>
     <string name="permission_post_notifications_description">"ඔබගේ AirPods ගැන දැනුම්දීම් පෙන්වීමට CAPod හට ඉඩ දෙන්න, උදා: සම්බන්ධ වූ විට ඔවුන්ගේ වර්තමාන තත්ත්වය."</string>
-    <string name="permission_read_phone_state_label">ඇතුළු වන ඇමතුම් බලන්න</string>
-    <string name="permission_read_phone_state_description">හිස් චලන විශේෂාංගවලට ඔබගේ දුරකථනය නාද වන විට දැන ගැනීම අවශ්‍යයි.</string>
-    <string name="permission_answer_phone_calls_label">ඇමතුම් පිළිගන්න සහ ප්‍රතික්ෂේප කරන්න</string>
-    <string name="permission_answer_phone_calls_description">හිස නමා ඇමතුමකට පිළිතුරු දෙන අතර හිස දෙපසට සලා ප්‍රතික්ෂේප කරයි.</string>
     <string name="profiles_empty_title">උපාංග පැතිකඩ වින්‍යාසගත කර නැත</string>
     <string name="profiles_empty_description">අභිරුචි සැකසුම් සහ ප්‍රමුඛතා සමඟ බහු උපාංග කළමනාකරණය කිරීමට උපාංග පැතිකඩ සාදන්න.</string>
     <string name="profiles_add_action">පැතිකඩ එක් කරන්න</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Off ශබ්ද පාලන මාතයක් ලේස තෝරාගත හැකි ලේස ඉඩ දෙන්න. අක්‍රිය වූ විට, දණ්ඩු චක්‍රගත කිරීමේදී Off මාතය මග් හරී.</string>
     <string name="device_settings_sleep_detection_label">නිදි හොදුනාගෙඳීම</string>
     <string name="device_settings_sleep_detection_description">ඔබ නිදා වැටෙන විට ස්වයංක්‍රීයව ශ්‍රව්‍ය විරාම කරන්න</string>
-    <string name="device_settings_head_gestures_label">හිස් චලන</string>
-    <string name="device_settings_head_gestures_description">ඇමතුමකට පිළිතුරු දීමට නමන්න, ප්‍රතික්ෂේප කිරීමට හිස සලන්න</string>
     <string name="reaction_sleep_channel_label">නිදිමත හඳුනාගැනීම</string>
     <string name="reaction_sleep_notification_title">නිදිමත හඳුනාගැනීම මගින් විරාම කළා</string>
     <string name="reaction_sleep_notification_text">%1$s ඔබ නිදා ගැනීම වාර්තා කළා, එබැවින් ඔබේ සංගීතය විරාම කළා. ඔබට උපාංග සැකසුම් තුළ මෙය අක්‍රිය කළ හැකිය.</string>

@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$d m</string>
     <string name="permission_post_notifications_label">Ipakita ang mga notipikasyon</string>
     <string name="permission_post_notifications_description">"Payagan ang CAPod na magpakita ng mga notipikasyon tungkol sa iyong AirPods, hal. ang kanilang kasalukuyang status habang konektado."</string>
-    <string name="permission_read_phone_state_label">Makita ang mga papasok na tawag</string>
-    <string name="permission_read_phone_state_description">Kailangang malaman ng mga galaw ng ulo kung kailan tumutunog ang iyong telepono.</string>
-    <string name="permission_answer_phone_calls_label">Sagutin at tanggihan ang mga tawag</string>
-    <string name="permission_answer_phone_calls_description">Sinasagot ng mga galaw ng ulo ang tawag kapag tumango ka, at tinatanggihan ito kapag umiling ka.</string>
     <string name="profiles_empty_title">Walang naka-configure na mga device profile</string>
     <string name="profiles_empty_description">Gumawa ng mga device profile para pamahalaan ang maraming device na may custom na mga setting at priority.</string>
     <string name="profiles_add_action">Magdagdag ng profile</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Payagan ang Off bilang mapipiling noise control mode. Kapag naka-disable, nilalaktawan ng mga stem ang Off habang nagcy-cycle.</string>
     <string name="device_settings_sleep_detection_label">Sleep Detection</string>
     <string name="device_settings_sleep_detection_description">Awtomatikong i-pause ang audio kapag nakatulog ka</string>
-    <string name="device_settings_head_gestures_label">Mga galaw ng ulo</string>
-    <string name="device_settings_head_gestures_description">Tumango para sagutin ang tawag, umiling para tanggihan ito</string>
     <string name="reaction_sleep_channel_label">Pagtuklas ng Pagtulog</string>
     <string name="reaction_sleep_notification_title">Naka-pause ng Pagtuklas ng Pagtulog</string>
     <string name="reaction_sleep_notification_text">Naiulat ng %1$s na nakatulog ka, kaya na-pause ang iyong musika. Maaari mong i-disable ito sa mga setting ng device.</string>

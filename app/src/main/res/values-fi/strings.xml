@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Näytä ilmoitukset</string>
     <string name="permission_post_notifications_description">"Salli CAPod-sovelluksen näyttää ilmoituksia AirPodeistasi, esim. niiden nykyinen tila yhdistettynä."</string>
-    <string name="permission_read_phone_state_label">Näe saapuvat puhelut</string>
-    <string name="permission_read_phone_state_description">Pääeleet tarvitsevat tiedon, kun puhelin soi.</string>
-    <string name="permission_answer_phone_calls_label">Vastaa ja hylkää puhelut</string>
-    <string name="permission_answer_phone_calls_description">Pääeleet vastaavat puheluun, kun nyökkäät, ja hylkäävät sen, kun pudistat päätä.</string>
     <string name="profiles_empty_title">Laiteprofiileja ei ole määritetty</string>
     <string name="profiles_empty_description">Luo laiteprofiileja hallitaksesi useita laitteita mukautetuilla asetuksilla ja prioriteeteilla.</string>
     <string name="profiles_add_action">Lisää profiili</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Salli Pois valittavaksi melunhallintatilaksi. Kun poistettu käytöstä, varret ohittavat Pois-tilan kierrossa.</string>
     <string name="device_settings_sleep_detection_label">Unitunnistus</string>
     <string name="device_settings_sleep_detection_description">Pysäytä ääni automaattisesti, kun nukahdat</string>
-    <string name="device_settings_head_gestures_label">Pääeleet</string>
-    <string name="device_settings_head_gestures_description">Nyökkää vastataksesi puheluun, pudista päätä hylätäksesi sen</string>
     <string name="reaction_sleep_channel_label">Unitunnistus</string>
     <string name="reaction_sleep_notification_title">Unitunnistus keskeytti toiston</string>
     <string name="reaction_sleep_notification_text">%1$s havaitsi sinun nukahtaneen, joten musiikkisi keskeytettiin. Voit poistaa tämän käytöstä laiteasetuksista.</string>

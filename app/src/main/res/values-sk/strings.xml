@@ -286,10 +286,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Zobraziť oznámenia</string>
     <string name="permission_post_notifications_description">"Povoliť CAPodu zobrazovať oznámenia o vašich AirPods, napr. ich aktuálny stav počas pripojenia."</string>
-    <string name="permission_read_phone_state_label">Zobrazovať prichádzajúce hovory</string>
-    <string name="permission_read_phone_state_description">Gestá hlavou potrebujú vedieť, kedy vám zvoní telefón.</string>
-    <string name="permission_answer_phone_calls_label">Prijímať a odmietať hovory</string>
-    <string name="permission_answer_phone_calls_description">Gestá hlavou prijmú hovor, keď prikývnete, a odmietnu ho, keď pokrútite hlavou.</string>
     <string name="profiles_empty_title">Žiadne profily zariadení nie sú nakonfigurované</string>
     <string name="profiles_empty_description">Vytvorte profily zariadení na správu viacerých zariadení s vlastnými nastaveniami a prioritami.</string>
     <string name="profiles_add_action">Pridať profil</string>
@@ -531,8 +527,6 @@
     <string name="device_settings_allow_off_description">Povoliť Vypnuté ako vyberatelý režim ovládania hluku. Keď je vypnuté, stonky preskakujú režim Vypnuté pri cyklovaní.</string>
     <string name="device_settings_sleep_detection_label">Detekcia spánku</string>
     <string name="device_settings_sleep_detection_description">Automaticky pozastaviť zvuk, keď zaspíte</string>
-    <string name="device_settings_head_gestures_label">Gestá hlavou</string>
-    <string name="device_settings_head_gestures_description">Prikývnutím prijmete hovor, pokrútením hlavy ho odmietnete.</string>
     <string name="reaction_sleep_channel_label">Detekcia spánku</string>
     <string name="reaction_sleep_notification_title">Pozastavené detekciou spánku</string>
     <string name="reaction_sleep_notification_text">%1$s zistilo, že ste zaspali, preto bola vaša hudba pozastavená. Toto môžete vypnúť v nastaveniach zariadenia.</string>

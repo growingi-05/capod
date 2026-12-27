@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dm</string>
     <string name="permission_post_notifications_label">Vis notifikationer</string>
     <string name="permission_post_notifications_description">"Tillad CAPod at vise notifikationer om dine AirPods, f.eks. deres aktuelle status mens de er tilsluttet."</string>
-    <string name="permission_read_phone_state_label">Se indgående opkald</string>
-    <string name="permission_read_phone_state_description">Hovedbevægelser skal vide, hvornår din telefon ringer.</string>
-    <string name="permission_answer_phone_calls_label">Besvar og afvis opkald</string>
-    <string name="permission_answer_phone_calls_description">Hovedbevægelser besvarer et opkald, når du nikker, og afviser det, når du ryster på hovedet.</string>
     <string name="profiles_empty_title">Ingen enhedsprofiler konfigureret</string>
     <string name="profiles_empty_description">Opret enhedsprofiler for at administrere flere enheder med tilpassede indstillinger og prioriteter.</string>
     <string name="profiles_add_action">Tilføj profil</string>
@@ -517,8 +513,6 @@
     <string name="device_settings_allow_off_description">Tillad Slukket som en valgbar støjkontrol-tilstand. Når deaktiveret, springer stammer Slukket over under cyklus.</string>
     <string name="device_settings_sleep_detection_label">Søvnregistrering</string>
     <string name="device_settings_sleep_detection_description">Sæt automatisk lyd på pause når du falder i søvn</string>
-    <string name="device_settings_head_gestures_label">Hovedbevægelser</string>
-    <string name="device_settings_head_gestures_description">Nik for at besvare et opkald, ryst på hovedet for at afvise det</string>
     <string name="reaction_sleep_channel_label">Søvnregistrering</string>
     <string name="reaction_sleep_notification_title">Sat på pause af søvnregistrering</string>
     <string name="reaction_sleep_notification_text">%1$s registrerede, at du faldt i søvn, så din musik blev sat på pause. Du kan deaktivere dette i enhedsindstillingerne.</string>

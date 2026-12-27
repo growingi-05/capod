@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dमि</string>
     <string name="permission_post_notifications_label">सूचना दर्शवा</string>
     <string name="permission_post_notifications_description">"CAPod ला तुमच्या AirPods बद्दल सूचना दर्शवण्याची परवानगी द्या, उदा. कनेक्ट असताना त्यांची सध्याची स्थिती."</string>
-    <string name="permission_read_phone_state_label">येणारे कॉल पाहा</string>
-    <string name="permission_read_phone_state_description">हेड जेश्चरना तुमचा फोन कधी वाजतो हे जाणून घ्यावे लागते.</string>
-    <string name="permission_answer_phone_calls_label">कॉल स्वीकारा आणि नाकारा</string>
-    <string name="permission_answer_phone_calls_description">हेड जेश्चर वापरून मान डोलवल्यावर कॉल स्वीकारला जातो आणि डोके हलवल्यावर नाकारला जातो.</string>
     <string name="profiles_empty_title">कोणतेही डिव्हाइस प्रोफाइल कॉन्फिगर केलेले नाहीत</string>
     <string name="profiles_empty_description">सानुकूल सेटिंग्ज आणि प्राधान्यक्रमांसह अनेक डिव्हाइस व्यवस्थापित करण्यासाठी डिव्हाइस प्रोफाइल तयार करा.</string>
     <string name="profiles_add_action">प्रोफाइल जोडा</string>
@@ -515,8 +511,6 @@
     <string name="device_settings_allow_off_description">ऑफला निवडण्यायोग्य आवाज नियंत्रण मोड म्हणून परवानगी द्या. अक्षम केल्यावर, सायक्लिंग करताना स्टेम ऑफ वगळतात.</string>
     <string name="device_settings_sleep_detection_label">झोप शोध</string>
     <string name="device_settings_sleep_detection_description">झोपल्यावर आपोआप ऑडिओ थांबवा</string>
-    <string name="device_settings_head_gestures_label">हेड जेश्चर</string>
-    <string name="device_settings_head_gestures_description">कॉल स्वीकारण्यासाठी मान डोलवा, नाकारण्यासाठी डोके हलवा</string>
     <string name="reaction_sleep_channel_label">झोप शोध</string>
     <string name="reaction_sleep_notification_title">झोप शोधाने थांबवले</string>
     <string name="reaction_sleep_notification_text">%1$s ने नोंदवले की तुम्ही झोपी गेलात, त्यामुळे तुमचे संगीत थांबवले गेले. तुम्ही डिव्हाइस सेटिंग्जमध्ये हे अक्षम करू शकता.</string>

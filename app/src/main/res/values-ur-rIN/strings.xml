@@ -278,10 +278,6 @@
     <string name="battery_time_remaining_format_m">%1$dمنٹ</string>
     <string name="permission_post_notifications_label">اطلاعات دکھائیں</string>
     <string name="permission_post_notifications_description">"CAPod کو آپ کے AirPods کے بارے میں اطلاعات دکھانے کی اجازت دیں، مثلاً منسلک ہونے پر ان کی موجودہ حیثیت۔"</string>
-    <string name="permission_read_phone_state_label">آنے والی کالز دیکھیں</string>
-    <string name="permission_read_phone_state_description">ہیڈ جیسچرز کو معلوم ہونا ضروری ہے کہ آپ کا فون کب بج رہا ہے۔</string>
-    <string name="permission_answer_phone_calls_label">کالز قبول اور مسترد کریں</string>
-    <string name="permission_answer_phone_calls_description">ہیڈ جیسچرز سر ہلا کر ہاں کہنے پر کال قبول کرتے ہیں، اور سر نفی میں ہلانے پر کال مسترد کرتے ہیں۔</string>
     <string name="profiles_empty_title">کوئی آلہ پروفائل ترتیب نہیں دیا گیا</string>
     <string name="profiles_empty_description">حسب ضرورت سیٹنگز اور ترجیحات کے ساتھ متعدد آلات کا نظم کرنے کے لئے آلہ پروفائل بنائیں۔</string>
     <string name="profiles_add_action">پروفائل شامل کریں</string>
@@ -516,8 +512,6 @@
     <string name="device_settings_allow_off_description">آف کو قابل انتخاب شور کنٹرول موڈ کے طور پر اجازت دیں۔ بند ہونے پر، سٹیمز سائکلنگ کے دوران آف کو چھوڑ دیتے ہیں۔</string>
     <string name="device_settings_sleep_detection_label">نیند کا پتہ لگانا</string>
     <string name="device_settings_sleep_detection_description">جب آپ سو جائیں تو خودبخود آڈیو روکیں</string>
-    <string name="device_settings_head_gestures_label">ہیڈ جیسچرز</string>
-    <string name="device_settings_head_gestures_description">کال قبول کرنے کے لیے سر ہلا کر ہاں کریں، مسترد کرنے کے لیے سر نفی میں ہلائیں</string>
     <string name="reaction_sleep_channel_label">نیند کا پتہ لگانا</string>
     <string name="reaction_sleep_notification_title">نیند کا پتہ لگانے سے روکا گیا</string>
     <string name="reaction_sleep_notification_text">%1$s نے اطلاع دی کہ آپ سو گئے، اس لیے آپ کی موسیقی روک دی گئی۔ آپ اسے ڈیوائس سیٹنگز میں غیر فعال کر سکتے ہیں۔</string>
