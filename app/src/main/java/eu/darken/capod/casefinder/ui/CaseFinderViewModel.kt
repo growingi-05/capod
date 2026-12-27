@@ -91,7 +91,7 @@ class CaseFinderViewModel @Inject constructor(
         /** False for an accessory that is with its owner: it refuses strangers by design. */
         val canRing: Boolean,
     ) {
-        enum class Kind { OWN_CASE, FIND_MY_AIRPODS, FIND_MY_ACCESSORY }
+        enum class Kind { OWN_CASE, NEARBY_CASE, FIND_MY_AIRPODS, FIND_MY_ACCESSORY }
     }
 
     data class State(
@@ -176,7 +176,8 @@ class CaseFinderViewModel @Inject constructor(
                 .mapNotNull { it.toItem(now) }
                 .sortedWith(compareBy<Item> { it.kind != Item.Kind.OWN_CASE }.thenByDescending { it.rssi }),
             foreignCaseCount = known.values.count {
-                it.sighting.target is Target.ForeignCase && now - it.sighting.seenAtElapsed < FOREIGN_WINDOW_MS
+                it.sighting.target is Target.ForeignCase && now - it.sighting.seenAtElapsed < FOREIGN_WINDOW_MS &&
+                    it.sighting.rssi < NEARBY_CASE_RSSI
             },
         )
     }
@@ -320,7 +321,18 @@ class CaseFinderViewModel @Inject constructor(
                 canRing = target.beacon.isSeparated,
             ).takeIf { age < FIND_MY_WINDOW_MS }
 
-            is Target.ForeignCase -> null
+            // A case no key opens can still be the user's own: the key may not fit this model. Only
+            // one within arm's reach is offered, so a stranger's case across the room is not.
+            is Target.ForeignCase -> Item(
+                id = id,
+                kind = Item.Kind.NEARBY_CASE,
+                label = sighting.address.redactedForLogs(),
+                rssi = sighting.rssi,
+                ageSeconds = age / 1000,
+                isConnectable = sighting.isConnectable,
+                caseBattery = null,
+                canRing = true,
+            ).takeIf { age < FOREIGN_WINDOW_MS && sighting.rssi >= NEARBY_CASE_RSSI }
         }
     }
 
@@ -357,6 +369,7 @@ class CaseFinderViewModel @Inject constructor(
         private const val RETENTION_MS = 5 * 60 * 1000L
         private const val FIND_MY_WINDOW_MS = 60 * 1000L
         private const val FOREIGN_WINDOW_MS = 30 * 1000L
+        private const val NEARBY_CASE_RSSI = -65
         private const val PRUNE_THRESHOLD = 64
         private const val MAX_LOG_LINES = 400
         private const val REPORT_SIGNAL_LIMIT = 20

@@ -273,6 +273,7 @@ private fun SignalCard(
                 text = stringResource(
                     when (item.kind) {
                         CaseFinderViewModel.Item.Kind.OWN_CASE -> R.string.case_finder_kind_own_case
+                        CaseFinderViewModel.Item.Kind.NEARBY_CASE -> R.string.case_finder_kind_nearby_case
                         CaseFinderViewModel.Item.Kind.FIND_MY_AIRPODS -> R.string.case_finder_kind_find_my_airpods
                         CaseFinderViewModel.Item.Kind.FIND_MY_ACCESSORY -> R.string.case_finder_kind_find_my_accessory
                     },

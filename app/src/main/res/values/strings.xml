@@ -706,6 +706,7 @@
     <string name="case_finder_searching">Looking for signals…</string>
     <string name="case_finder_searching_hint">To test this, keep the case next to the phone and open and close its lid.</string>
     <string name="case_finder_kind_own_case">Your case · %1$s</string>
+    <string name="case_finder_kind_nearby_case">Unverified case right next to you (%1$s)</string>
     <string name="case_finder_kind_find_my_airpods">Find My signal · AirPods (%1$s)</string>
     <string name="case_finder_kind_find_my_accessory">Find My signal · accessory (%1$s)</string>
     <string name="case_finder_signal_dbm">%1$d dBm</string>

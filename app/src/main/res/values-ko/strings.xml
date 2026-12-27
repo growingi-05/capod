@@ -584,6 +584,7 @@
     <string name="case_finder_searching">신호를 찾는 중…</string>
     <string name="case_finder_searching_hint">시험해 보려면 케이스를 휴대전화 옆에 두고 뚜껑을 열었다 닫아 보세요.</string>
     <string name="case_finder_kind_own_case">내 케이스 · %1$s</string>
+    <string name="case_finder_kind_nearby_case">바로 옆의 미확인 케이스 (%1$s)</string>
     <string name="case_finder_kind_find_my_airpods">나의 찾기 신호 · AirPods (%1$s)</string>
     <string name="case_finder_kind_find_my_accessory">나의 찾기 신호 · 액세서리 (%1$s)</string>
     <string name="case_finder_signal_dbm">%1$d dBm</string>
