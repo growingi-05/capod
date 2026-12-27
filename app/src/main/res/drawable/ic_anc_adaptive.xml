@@ -6,5 +6,14 @@
     android:tint="?attr/colorControlNormal">
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M19,9l1.25,-2.75L23,5l-2.75,-1.25L19,1l-1.25,2.75L15,5l2.75,1.25zM19,15l-1.25,2.75L15,19l2.75,1.25L19,23l1.25,-2.75L23,19l-2.75,-1.25zM11.5,9.5L9,4 6.5,9.5 1,12l5.5,2.5L9,20l2.5,-5.5L17,12z" />
+        android:fillType="evenOdd"
+        android:pathData="M12,6.2a2.9,2.9 0,1 1,0 5.8a2.9,2.9 0,1 1,0 -5.8zM12,13.2c-3.2,0 -5.3,1.7 -5.3,4.1c0,0.6 0.4,0.9 1,0.9h8.6c0.6,0 1,-0.3 1,-0.9c0,-2.4 -2.1,-4.1 -5.3,-4.1z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M12,1.2a10.8,10.8 0,0 0,0 21.6v-1.6a9.2,9.2 0,0 1,0 -18.4z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M14.47,2.60a0.95,0.95 0,1 1,1.9 0a0.95,0.95 0,1 1,-1.9 0zM17.91,4.73a0.95,0.95 0,1 1,1.9 0a0.95,0.95 0,1 1,-1.9 0zM20.23,8.04a0.95,0.95 0,1 1,1.9 0a0.95,0.95 0,1 1,-1.9 0zM21.05,12.00a0.95,0.95 0,1 1,1.9 0a0.95,0.95 0,1 1,-1.9 0zM20.23,15.96a0.95,0.95 0,1 1,1.9 0a0.95,0.95 0,1 1,-1.9 0zM17.91,19.27a0.95,0.95 0,1 1,1.9 0a0.95,0.95 0,1 1,-1.9 0zM14.47,21.40a0.95,0.95 0,1 1,1.9 0a0.95,0.95 0,1 1,-1.9 0z" />
 </vector>

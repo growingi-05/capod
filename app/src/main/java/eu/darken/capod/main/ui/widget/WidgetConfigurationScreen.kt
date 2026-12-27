@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Check
+import androidx.compose.material.icons.twotone.BlurOn
 import androidx.compose.material.icons.twotone.Palette
 import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material3.Button
@@ -224,7 +225,7 @@ fun WidgetConfigurationScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // Transparency slider
-                    val hasCustomBg = state.theme.backgroundColor != null
+                    val hasCustomBg = state.theme.backgroundColor != null || state.theme.isGlass
                     val transparencyPercent = ((255 - state.theme.backgroundAlpha) / 255f * 100f)
                     val displayPercent = (transparencyPercent / 5f).toInt() * 5
 
@@ -472,7 +473,7 @@ private fun WidgetConfigPreview(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val hasTransparency = theme.backgroundColor != null && theme.backgroundAlpha < 255
+    val hasTransparency = (theme.backgroundColor != null || theme.isGlass) && theme.backgroundAlpha < 255
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -495,8 +496,8 @@ private fun WidgetConfigPreview(
                             bgColor = WidgetRenderStateMapper.resolvedBgColor(context, theme),
                             textColor = WidgetRenderStateMapper.resolvedTextColor(context, theme),
                             iconColor = WidgetRenderStateMapper.resolvedIconColor(context, theme),
-                            activeColor = WidgetRenderStateMapper.resolveThemeColor(context, com.google.android.material.R.attr.colorSecondaryContainer),
-                            onActiveColor = WidgetRenderStateMapper.resolveThemeColor(context, com.google.android.material.R.attr.colorOnSecondaryContainer),
+                            activeColor = WidgetRenderStateMapper.resolvedActiveColor(context, theme),
+                            onActiveColor = WidgetRenderStateMapper.resolvedOnActiveColor(context, theme),
                             deviceLabel = deviceLabel,
                         )
                     }
@@ -537,6 +538,7 @@ private fun PresetChips(
 
     val presetNames = mapOf(
         WidgetTheme.Preset.MATERIAL_YOU to stringResource(R.string.widget_config_preset_material_you),
+        WidgetTheme.Preset.GLASS to stringResource(R.string.widget_config_preset_glass),
         WidgetTheme.Preset.CLASSIC_DARK to stringResource(R.string.widget_config_preset_dark),
         WidgetTheme.Preset.CLASSIC_LIGHT to stringResource(R.string.widget_config_preset_light),
         WidgetTheme.Preset.BLUE to stringResource(R.string.widget_config_preset_blue),
@@ -554,10 +556,10 @@ private fun PresetChips(
                 selected = activePreset == preset,
                 onClick = { onSelectPreset(preset) },
                 label = { Text(presetNames[preset] ?: preset.name) },
-                leadingIcon = if (preset == WidgetTheme.Preset.MATERIAL_YOU) {
+                leadingIcon = if (preset.presetBg == null) {
                     {
                         Icon(
-                            imageVector = Icons.TwoTone.Palette,
+                            imageVector = if (preset.isGlass) Icons.TwoTone.BlurOn else Icons.TwoTone.Palette,
                             contentDescription = null,
                             modifier = Modifier.size(FilterChipDefaults.IconSize),
                         )

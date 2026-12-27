@@ -4,6 +4,7 @@ import eu.darken.capod.common.bluetooth.BluetoothAddress
 import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.visibleAncModes
+import eu.darken.capod.monitor.ui.lowestKnownPercent
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 
 /**
@@ -41,6 +42,9 @@ object AncTileStateMapper {
             visible = visible,
             deviceLabel = device.label,
             deviceAddress = device.address,
+            leftPercent = if (device.hasDualPods) lowestKnownPercent(device.batteryLeft) else null,
+            rightPercent = if (device.hasDualPods) lowestKnownPercent(device.batteryRight) else null,
+            headsetPercent = if (device.hasDualPods) null else lowestKnownPercent(device.batteryHeadset),
         )
     }
 }
@@ -67,6 +71,9 @@ sealed interface AncTileState {
         val visible: List<AapSetting.AncMode.Value>,
         val deviceLabel: String?,
         val deviceAddress: BluetoothAddress?,
+        val leftPercent: Int? = null,
+        val rightPercent: Int? = null,
+        val headsetPercent: Int? = null,
     ) : AncTileState
 }
 

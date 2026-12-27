@@ -710,7 +710,7 @@
     <string name="heart_rate_min_label">Lowest</string>
     <string name="heart_rate_average_label">Average</string>
     <string name="heart_rate_max_label">Highest</string>
-    <string name="heart_rate_not_medical_notice">For your information only, not for medical use. Values are not saved and measuring stops when you leave this screen.</string>
+    <string name="heart_rate_not_medical_notice">For your information only, not for medical use. Values are not saved and measuring stops when you leave this screen. To keep measuring, turn on Heart Rate in the quick settings.</string>
     <string name="live_listen_title">Live Listen</string>
     <string name="live_listen_nav_description">Hear your phone\'s microphone on your AirPods</string>
     <string name="live_listen_description">Place your phone near what you want to hear. Its microphone plays on your AirPods until you turn this off.</string>
@@ -744,4 +744,21 @@
     <string name="music_session_service_label">CAPod music control</string>
     <string name="camera_remote_service_label">CAPod camera shutter</string>
     <string name="camera_remote_service_description">Taps the shutter of the camera app when you press your AirPods. CAPod looks at the screen only while a camera app is open, and nothing is stored or sent.</string>
+    <string name="settings_popup_glass_label">Glass popup background</string>
+    <string name="settings_popup_glass_description">The case popup is see-through and blurs what is behind it. Turn off for the solid card.</string>
+    <string name="widget_config_preset_glass">Glass</string>
+    <string name="heart_rate_measuring_short">Measuring</string>
+    <string name="heart_rate_no_sensor_short">Put in case once</string>
+    <string name="live_listen_failed_short">Unavailable</string>
+    <string name="live_metric_case_label">Case</string>
+    <string name="live_metric_battery_label">Battery</string>
+    <string name="tile_anc_subtitle_battery_dual">L %1$d%% · R %2$d%%</string>
+    <string name="quick_toggle_on">On</string>
+    <string name="quick_toggle_off">Off</string>
+    <string name="quick_toggle_sleep_label">Sleep pause</string>
+    <string name="quick_panel_title">AirPods controls</string>
+    <string name="quick_panel_open_action">Controls</string>
+    <string name="quick_panel_open_app_action">Open CAPod</string>
+    <string name="quick_panel_connect_action">Connect</string>
+    <string name="quick_panel_volume_label">Volume</string>
 </resources>

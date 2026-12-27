@@ -37,7 +37,6 @@ import kotlin.math.roundToInt
 private const val WIDE_RING_DP = 56
 private const val NARROW_RING_DP = 52
 private const val SHOW_PERCENT_IN_NARROW = false // iOS 2x2 shows rings only
-private val WIDGET_CORNER = 24.dp
 private val RING_GREEN = 0xFF34C759.toInt()
 private val RING_RED = 0xFFFF3B30.toInt()
 private const val LOW_BATTERY = 0.20f
@@ -100,10 +99,11 @@ private fun GlanceDualPod(
             val rings = dualPodRings(context, state)
             GlanceWidgetRoot(
                 bgColor = state.resolvedBgColor,
+                isGlass = state.theme.isGlass,
                 clickModifier = clickModifier,
                 horizontalPadding = 12.dp,
                 verticalPadding = 12.dp,
-                corner = WIDGET_CORNER,
+                isRounded = true,
             ) {
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
@@ -131,10 +131,11 @@ private fun GlanceDualPod(
             val rings = dualPodRings(context, state)
             GlanceWidgetRoot(
                 bgColor = state.resolvedBgColor,
+                isGlass = state.theme.isGlass,
                 clickModifier = clickModifier,
                 horizontalPadding = 12.dp,
                 verticalPadding = 12.dp,
-                corner = WIDGET_CORNER,
+                isRounded = true,
             ) {
                 rings.chunked(2).forEach { rowItems ->
                     Row(
@@ -162,6 +163,7 @@ private fun GlanceDualPod(
             val textStyle = TextStyle(color = fixedColor(state.resolvedTextColor), fontSize = 12.sp)
             GlanceWidgetRoot(
                 bgColor = state.resolvedBgColor,
+                isGlass = state.theme.isGlass,
                 clickModifier = clickModifier,
                 horizontalPadding = 4.dp,
                 verticalPadding = 0.dp,
@@ -265,7 +267,7 @@ private fun GlanceSinglePod(
     when (state.layout) {
         BatteryLayout.WIDE, BatteryLayout.NARROW -> {
             val textStyle = TextStyle(color = fixedColor(state.resolvedTextColor), fontSize = 12.sp)
-            GlanceWidgetRoot(state.resolvedBgColor, clickModifier) {
+            GlanceWidgetRoot(state.resolvedBgColor, state.theme.isGlass, clickModifier) {
                 Row(
                     modifier = GlanceModifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -308,6 +310,7 @@ private fun GlanceSinglePod(
             val textStyle = TextStyle(color = fixedColor(state.resolvedTextColor), fontSize = 12.sp)
             GlanceWidgetRoot(
                 bgColor = state.resolvedBgColor,
+                isGlass = state.theme.isGlass,
                 clickModifier = clickModifier,
                 horizontalPadding = 4.dp,
                 verticalPadding = 0.dp,
@@ -330,6 +333,7 @@ private fun GlanceMessage(
 
     GlanceWidgetRoot(
         bgColor = state.resolvedBgColor,
+        isGlass = state.theme.isGlass,
         clickModifier = clickModifier,
         horizontalPadding = hPad,
         verticalPadding = vPad,
@@ -368,6 +372,7 @@ private fun GlanceLoading(
     val isCompact = state.layout == BatteryLayout.TINY_COLUMN
     GlanceWidgetRoot(
         bgColor = state.resolvedBgColor,
+        isGlass = state.theme.isGlass,
         clickModifier = clickModifier,
         horizontalPadding = if (isCompact) 4.dp else 16.dp,
         verticalPadding = if (isCompact) 0.dp else 4.dp,
@@ -390,22 +395,41 @@ private fun GlanceLoading(
 @Composable
 private fun GlanceWidgetRoot(
     bgColor: Int,
+    isGlass: Boolean,
     clickModifier: GlanceModifier,
     horizontalPadding: Dp = 16.dp,
     verticalPadding: Dp = 4.dp,
-    corner: Dp = 0.dp,
+    isRounded: Boolean = isGlass,
     content: @Composable () -> Unit,
 ) {
-    Column(
-        modifier = clickModifier
-            .fillMaxSize()
-            .background(fixedColor(bgColor))
-            .withCorner(corner)
-            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        content()
+    val container = clickModifier
+        .fillMaxSize()
+        .background(fixedColor(bgColor))
+        .then(if (isRounded) GlanceModifier.cornerRadius(R.dimen.widget_corner) else GlanceModifier)
+    GlassEdge(isGlass, container) { modifier ->
+        Column(
+            modifier = modifier.padding(horizontal = horizontalPadding, vertical = verticalPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            content()
+        }
+    }
+}
+
+/** Lays the light rim of the glass over [container], or hands [container] through for other themes. */
+@Composable
+internal fun GlassEdge(
+    isGlass: Boolean,
+    container: GlanceModifier,
+    content: @Composable (GlanceModifier) -> Unit,
+) {
+    if (!isGlass) {
+        content(container)
+        return
+    }
+    Box(modifier = container) {
+        content(GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_glass_edge)))
     }
 }
 
@@ -456,9 +480,6 @@ private fun GlanceDeviceLabel(
 }
 
 private fun fixedColor(argb: Int): ColorProvider = ColorProvider(Color(argb))
-
-private fun GlanceModifier.withCorner(corner: Dp): GlanceModifier =
-    if (corner > 0.dp) this.cornerRadius(corner) else this
 
 private fun formatGlancePercent(percent: Float): String =
     if (isKnownBattery(percent)) "${(percent * 100).roundToInt()}%" else "—"

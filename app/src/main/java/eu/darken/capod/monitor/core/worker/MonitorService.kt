@@ -36,6 +36,8 @@ import eu.darken.capod.monitor.core.battery.BatteryEstimate
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
 import eu.darken.capod.monitor.core.battery.displayKey
 import eu.darken.capod.monitor.core.battery.estimateFor
+import eu.darken.capod.monitor.core.heartrate.HeartRateMonitor
+import eu.darken.capod.monitor.core.heartrate.HeartRateTracker
 import eu.darken.capod.monitor.core.MonitorModeResolver
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.ble.BlePodMonitor
@@ -105,6 +107,7 @@ class MonitorService : Service() {
     @Inject lateinit var aapConnectionManager: AapConnectionManager
     @Inject lateinit var monitorModeResolver: MonitorModeResolver
     @Inject lateinit var batteryEstimator: BatteryEstimator
+    @Inject lateinit var heartRateTracker: HeartRateTracker
     @Inject lateinit var widgetManager: WidgetManager
     @Inject @AppScope lateinit var appScope: CoroutineScope
 
@@ -295,23 +298,26 @@ class MonitorService : Service() {
             deviceFlow,
             notificationSettingsFlow,
             batteryEstimator.estimates,
-        ) { currentDevice, settings, estimates ->
+            heartRateTracker.state.throttleLatest(2000),
+        ) { currentDevice, settings, estimates, heartRate ->
             NotificationInput(
                 device = currentDevice,
                 settings = settings,
                 estimate = currentDevice?.let { estimates.estimateFor(it) },
+                heartRate = heartRate,
             )
         }
             // The estimates map churns on fields the notification doesn't display (and for other
             // profiles' devices) — only re-notify when something visible changed.
             .distinctUntilChangedBy { input ->
-                Triple(
+                listOf(
                     input.device?.toNotificationKey(),
                     input.settings,
                     input.device?.let { input.estimate?.displayKey(it) },
+                    (input.heartRate as? HeartRateMonitor.State.Reading)?.bpm ?: input.heartRate,
                 )
             }
-            .onEach { (currentDevice, settings, estimate) ->
+            .onEach { (currentDevice, settings, estimate, heartRate) ->
                 latestNotificationSettings = settings
 
                 postPrimaryNotification(
@@ -320,6 +326,7 @@ class MonitorService : Service() {
                         estimate = estimate,
                         showHint = settings.useExtraNotification,
                         showBatteryInStatusBar = settings.showBatteryInStatusBar,
+                        heartRate = heartRate,
                     )
                 )
 
@@ -615,6 +622,7 @@ internal data class NotificationInput(
     val device: PodDevice?,
     val settings: NotificationSettings,
     val estimate: BatteryEstimate?,
+    val heartRate: HeartRateMonitor.State? = null,
 )
 
 private data class NotificationDeviceKey(
@@ -622,6 +630,7 @@ private data class NotificationDeviceKey(
     val label: String?,
     val model: PodModel,
     val isLive: Boolean,
+    val isConnected: Boolean,
     val hasDualPods: Boolean,
     val hasCase: Boolean,
     val hasEarDetection: Boolean,
@@ -648,6 +657,7 @@ private fun PodDevice.toNotificationKey(): NotificationDeviceKey = NotificationD
     label = label,
     model = model,
     isLive = isLive,
+    isConnected = isSystemConnected || isAapConnected,
     hasDualPods = hasDualPods,
     hasCase = hasCase,
     hasEarDetection = hasEarDetection,

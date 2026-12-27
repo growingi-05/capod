@@ -1,6 +1,8 @@
 package eu.darken.capod.main.ui.widget
 
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
 import androidx.annotation.ColorInt
 import androidx.appcompat.view.ContextThemeWrapper
 import eu.darken.capod.R
@@ -107,7 +109,7 @@ object WidgetRenderStateMapper {
 
     @ColorInt
     fun resolvedBgColor(context: Context, theme: WidgetTheme): Int {
-        val bgColor = theme.backgroundColor
+        val bgColor = if (theme.isGlass) glassBgColor(context) else theme.backgroundColor
         return if (bgColor != null) {
             WidgetTheme.applyAlpha(bgColor, theme.backgroundAlpha)
         } else {
@@ -117,13 +119,35 @@ object WidgetRenderStateMapper {
 
     @ColorInt
     fun resolvedTextColor(context: Context, theme: WidgetTheme): Int {
+        if (theme.isGlass) return glassFgColor(context)
         return theme.foregroundColor ?: resolveThemeColor(context, android.R.attr.textColorPrimary)
     }
 
     @ColorInt
     fun resolvedIconColor(context: Context, theme: WidgetTheme): Int {
+        if (theme.isGlass) return glassFgColor(context)
         return theme.foregroundColor ?: resolveThemeColor(context, android.R.attr.colorAccent)
     }
+
+    @ColorInt
+    fun resolvedActiveColor(context: Context, theme: WidgetTheme): Int =
+        if (theme.isGlass) GLASS_ACTIVE else resolveThemeColor(context, com.google.android.material.R.attr.colorSecondaryContainer)
+
+    @ColorInt
+    fun resolvedOnActiveColor(context: Context, theme: WidgetTheme): Int =
+        if (theme.isGlass) Color.WHITE else resolveThemeColor(context, com.google.android.material.R.attr.colorOnSecondaryContainer)
+
+    @ColorInt
+    private fun glassBgColor(context: Context): Int = if (context.isNight()) GLASS_DARK else Color.WHITE
+
+    @ColorInt
+    private fun glassFgColor(context: Context): Int = if (context.isNight()) Color.WHITE else GLASS_DARK
+
+    private fun Context.isNight(): Boolean =
+        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    private val GLASS_DARK = 0xFF1C1C1E.toInt()
+    private val GLASS_ACTIVE = 0xFF007AFF.toInt()
 
     @ColorInt
     fun resolveThemeColor(context: Context, attr: Int): Int {
@@ -132,7 +156,7 @@ object WidgetRenderStateMapper {
             com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight,
         )
         val typedArray = themedContext.theme.obtainStyledAttributes(intArrayOf(attr))
-        val color = typedArray.getColor(0, android.graphics.Color.BLACK)
+        val color = typedArray.getColor(0, Color.BLACK)
         typedArray.recycle()
         return color
     }

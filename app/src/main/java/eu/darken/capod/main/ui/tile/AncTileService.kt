@@ -1,8 +1,6 @@
 package eu.darken.capod.main.ui.tile
 
-import android.app.PendingIntent
 import android.content.Intent
-import android.graphics.drawable.Icon
 import android.os.SystemClock
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -15,10 +13,11 @@ import eu.darken.capod.common.debug.logging.Logging.Priority.WARN
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.throttleLatest
-import eu.darken.capod.common.hasApiLevel
 import eu.darken.capod.main.ui.MainActivity
 import eu.darken.capod.main.ui.components.iconDrawableRes
 import eu.darken.capod.main.ui.components.shortLabel
+import eu.darken.capod.main.ui.quickpanel.QuickPanelActivity
+import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -96,10 +95,10 @@ class AncTileService : TileService() {
             AncTileState.NotPro,
             AncTileState.PermissionRequired -> openMainActivityWithUpgrade()
             is AncTileState.Active -> sendNextMode(state)
+            AncTileState.NotConnected -> openActivityAndCollapse(QuickPanelActivity.intent(this))
             AncTileState.BluetoothOff,
             AncTileState.NoDevice,
             AncTileState.NoAncSupport,
-            AncTileState.NotConnected,
             AncTileState.Connecting -> {
                 // Tile state is STATE_UNAVAILABLE; system shouldn't deliver clicks here,
                 // but defensively no-op so we don't crash on unexpected delivery.
@@ -132,18 +131,7 @@ class AncTileService : TileService() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(MainActivity.EXTRA_NAVIGATE_TO_UPGRADE, true)
         }
-        if (hasApiLevel(34)) {
-            val pendingIntent = PendingIntent.getActivity(
-                this,
-                0,
-                intent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-            startActivityAndCollapse(pendingIntent)
-        } else {
-            @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")
-            startActivityAndCollapse(intent)
-        }
+        openActivityAndCollapse(intent)
     }
 
     private fun renderTile(state: AncTileState) {
@@ -152,7 +140,11 @@ class AncTileService : TileService() {
             return
         }
         log(TAG, VERBOSE) { "renderTile: $state" }
-        val baseLabel = getString(R.string.tile_anc_label)
+        val activeMode = (state as? AncTileState.Active)?.let { active ->
+            active.pending?.takeIf { it in active.visible } ?: active.current
+        }
+        // The mode is the headline: small tiles only show the label.
+        val baseLabel = activeMode?.shortLabel(this) ?: getString(R.string.tile_anc_label)
 
         val (subtitle, iconRes, tileState) = when (state) {
             AncTileState.NotPro -> Triple(
@@ -183,36 +175,29 @@ class AncTileService : TileService() {
             AncTileState.NotConnected -> Triple(
                 getString(R.string.anc_widget_aap_not_connected_label),
                 R.drawable.ic_anc_off,
-                Tile.STATE_UNAVAILABLE,
+                Tile.STATE_INACTIVE,
             )
             AncTileState.Connecting -> Triple(
                 getString(R.string.anc_widget_aap_connecting_label),
                 R.drawable.ic_anc_off,
                 Tile.STATE_UNAVAILABLE,
             )
-            is AncTileState.Active -> {
-                val displayMode = state.pending?.takeIf { it in state.visible } ?: state.current
-                Triple(
-                    displayMode.shortLabel(this),
-                    displayMode.iconDrawableRes(),
-                    Tile.STATE_ACTIVE,
-                )
-            }
+            is AncTileState.Active -> Triple(
+                batteryText(state),
+                (activeMode ?: state.current).iconDrawableRes(),
+                if (activeMode == AapSetting.AncMode.Value.OFF) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE,
+            )
         }
 
-        tile.icon = Icon.createWithResource(this, iconRes)
-        tile.state = tileState
-        if (hasApiLevel(29)) {
-            tile.label = baseLabel
-            tile.subtitle = subtitle
-        } else {
-            // Pre-API 29 tiles can't show a subtitle; fold it into the label.
-            tile.label = "$baseLabel · $subtitle"
-        }
-        if (hasApiLevel(30)) {
-            tile.stateDescription = subtitle
-        }
-        tile.updateTile()
+        tile.show(this, baseLabel, subtitle, iconRes, tileState)
+    }
+
+    private fun batteryText(state: AncTileState.Active): String? = when {
+        state.headsetPercent != null -> "${state.headsetPercent}%"
+        state.leftPercent != null && state.rightPercent != null ->
+            getString(R.string.tile_anc_subtitle_battery_dual, state.leftPercent, state.rightPercent)
+
+        else -> (state.leftPercent ?: state.rightPercent)?.let { "$it%" }
     }
 
     companion object {

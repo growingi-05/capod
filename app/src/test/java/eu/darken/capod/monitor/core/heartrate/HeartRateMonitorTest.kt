@@ -60,6 +60,12 @@ class HeartRateMonitorTest : BaseTest() {
         }
     }
 
+    private fun TestScope.settledReading(bpm: Int) = repeat(HeartRateSettling.AGREEING_READINGS) {
+        timeSource.advanceBy(Duration.ofSeconds(1))
+        reading(bpm)
+        runCurrent()
+    }
+
     private fun streamCommands() = sent.mapNotNull { (it.first as? AapCommand.HeartRateStream)?.start }
 
     private fun runMonitorTest(block: suspend TestScope.(MutableList<State>, () -> Unit) -> Unit) =
@@ -74,8 +80,7 @@ class HeartRateMonitorTest : BaseTest() {
     @Test
     fun `streams while collected and stops afterwards`() = runMonitorTest { seen, stop ->
         streamCommands() shouldContainExactly listOf(true)
-        reading(72)
-        runCurrent()
+        settledReading(72)
         seen.map { (it as? State.Reading)?.bpm } shouldContainExactly listOf(null, 72)
 
         stop()
@@ -92,7 +97,8 @@ class HeartRateMonitorTest : BaseTest() {
 
     @Test
     fun `an old value is dropped and the stream is requested again`() = runMonitorTest { seen, _ ->
-        reading(72)
+        settledReading(72)
+        seen.last() shouldBe State.Reading(72, timeSource.now())
         advanceTimeBy(HeartRateMonitor.STALE_MS + 1)
         seen.last() shouldBe State.Measuring
         advanceTimeBy(HeartRateMonitor.RETRY_MS + 1)
@@ -118,5 +124,27 @@ class HeartRateMonitorTest : BaseTest() {
         states.value = mapOf(address to aapState(sessionId = 2, serviceId = 21))
         runCurrent()
         sent.filter { (it.first as AapCommand.HeartRateStream).start }.map { it.second } shouldContainExactly listOf(1L, 2L)
+    }
+
+    @Test
+    fun `the sensor stops with the last of two measurements`() = runMonitorTest { _, stop ->
+        val second = launch { monitor.measure("profile").collect { } }
+        runCurrent()
+        stop()
+        runCurrent()
+        streamCommands() shouldContainExactly listOf(true, true)
+        second.cancel()
+        runCurrent()
+        streamCommands() shouldContainExactly listOf(true, true, false)
+    }
+
+    @Test
+    fun `the high values at the start are not shown`() = runMonitorTest { seen, _ ->
+        listOf(169, 149, 90, 85, 84, 85, 84).forEach {
+            timeSource.advanceBy(Duration.ofSeconds(1))
+            reading(it)
+            runCurrent()
+        }
+        seen.map { (it as? State.Reading)?.bpm } shouldContainExactly listOf(null, 85, 84)
     }
 }

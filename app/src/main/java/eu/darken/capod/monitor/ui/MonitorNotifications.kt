@@ -12,6 +12,11 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.drawable.Icon
+import android.os.Build
+import android.os.Bundle
+import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -22,9 +27,13 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.notifications.PendingIntentCompat
 import eu.darken.capod.main.ui.MainActivity
+import eu.darken.capod.main.ui.quickpanel.QuickPanelActivity
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.battery.BatteryEstimate
+import eu.darken.capod.monitor.core.battery.displayMinutes
+import eu.darken.capod.monitor.core.heartrate.HeartRateMonitor
 import eu.darken.capod.pods.core.apple.PodModel
+import eu.darken.capod.pods.core.apple.ble.formatBatteryDurationShort
 import eu.darken.capod.pods.core.apple.ble.formatBatteryPercent
 import eu.darken.capod.pods.core.apple.ble.isKnownBattery
 import javax.inject.Inject
@@ -38,6 +47,15 @@ class MonitorNotifications @Inject constructor(
 ) {
 
     private val openPi: PendingIntent
+
+    private val panelPi: PendingIntent by lazy {
+        PendingIntent.getActivity(
+            context,
+            PANEL_PENDING_INTENT_REQUEST_CODE,
+            QuickPanelActivity.intent(context),
+            PendingIntentCompat.FLAG_IMMUTABLE,
+        )
+    }
 
     private var cachedBatteryIcon: Pair<Int, IconCompat>? = null
 
@@ -89,22 +107,7 @@ class MonitorNotifications @Inject constructor(
 
         return baseBuilder(channelId).apply {
 
-            val stateText = when {
-                device.isHeadsetBeingCharged == true -> {
-                    context.getString(R.string.pods_charging_label)
-                }
-
-                device.hasEarDetection -> {
-                    if (device.isBeingWorn == true) context.getString(R.string.headset_being_worn_label)
-                    else context.getString(R.string.headset_not_being_worn_label)
-                }
-
-                device.hasCase && device.isCaseCharging == true -> {
-                    context.getString(R.string.pods_charging_label)
-                }
-
-                else -> context.getString(R.string.pods_case_unknown_state)
-            }
+            val stateText = stateText(device)
 
             val batteryText = when {
                 device.hasDualPods -> {
@@ -155,6 +158,94 @@ class MonitorNotifications @Inject constructor(
         }
     }
 
+    private fun stateText(device: PodDevice): String = when {
+        device.isHeadsetBeingCharged == true -> {
+            context.getString(R.string.pods_charging_label)
+        }
+
+        device.hasEarDetection -> {
+            if (device.isBeingWorn == true) context.getString(R.string.headset_being_worn_label)
+            else context.getString(R.string.headset_not_being_worn_label)
+        }
+
+        device.hasCase && device.isCaseCharging == true -> {
+            context.getString(R.string.pods_charging_label)
+        }
+
+        else -> context.getString(R.string.pods_case_unknown_state)
+    }
+
+    /**
+     * Shows the battery and heart rate in the status bar, on the lock screen and in Samsung's Now Bar. The system
+     * only promotes its own templates there, so this can't use the custom views of the regular notification.
+     */
+    @RequiresApi(37)
+    private fun createLiveUpdate(
+        device: PodDevice,
+        estimate: BatteryEstimate?,
+        heartRate: HeartRateMonitor.State?,
+    ): Notification? {
+        val metrics = device.liveMetrics((heartRate as? HeartRateMonitor.State.Reading)?.bpm)
+        val critical = metrics.criticalMetric() ?: return null
+        val minutesLeft = listOfNotNull(
+            estimate?.left?.displayMinutes(device.isLeftPodCharging == true),
+            estimate?.right?.displayMinutes(device.isRightPodCharging == true),
+            estimate?.headset?.displayMinutes(device.isHeadsetBeingCharged == true),
+        ).minOrNull()
+        val title = listOfNotNull(
+            stateText(device),
+            minutesLeft?.let { formatBatteryDurationShort(context, it) },
+            context.getString(R.string.heart_rate_measuring_short).takeIf { heartRate == HeartRateMonitor.State.Measuring },
+        ).joinToString(" · ")
+        val percentUnit = "%"
+
+        fun builder() = Notification.Builder(context, NOTIFICATION_CHANNEL_ID).apply {
+            setContentIntent(openPi)
+            setSmallIcon(
+                if (critical.kind == LiveMetric.Kind.HEART_RATE) R.drawable.ic_tile_heart_rate
+                else R.drawable.device_earbuds_generic_both
+            )
+            setOngoing(true)
+            setOnlyAlertOnce(true)
+            setContentTitle(title)
+            setStyle(
+                Notification.MetricStyle().apply {
+                    metrics.forEach { metric ->
+                        val unit = if (metric.kind == LiveMetric.Kind.HEART_RATE) {
+                            context.getString(R.string.heart_rate_unit_bpm)
+                        } else {
+                            percentUnit
+                        }
+                        addMetric(
+                            Notification.Metric(
+                                Notification.Metric.FixedInt(metric.value, unit),
+                                context.getString(metric.kind.labelRes),
+                            )
+                        )
+                    }
+                    setCriticalMetric(metrics.indexOf(critical))
+                }
+            )
+            setShortCriticalText(
+                if (critical.kind == LiveMetric.Kind.HEART_RATE) critical.value.toString()
+                else "${critical.value}$percentUnit"
+            )
+            addExtras(Bundle().apply { putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true) })
+        }
+
+        return builder().apply {
+            setSubText(device.notificationHeaderName(context))
+            addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, R.drawable.ic_anc_on),
+                    context.getString(R.string.quick_panel_open_action),
+                    panelPi,
+                ).build()
+            )
+            setPublicVersion(builder().build())
+        }.build()
+    }
+
     private fun batteryIcon(percent: Int): IconCompat {
         cachedBatteryIcon?.let { (cachedPercent, icon) -> if (cachedPercent == percent) return icon }
 
@@ -182,8 +273,13 @@ class MonitorNotifications @Inject constructor(
         estimate: BatteryEstimate? = null,
         showHint: Boolean = false,
         showBatteryInStatusBar: Boolean = false,
-    ): Notification =
-        getBuilder(podDevice, NOTIFICATION_CHANNEL_ID, estimate, showHint, showBatteryInStatusBar).build()
+        heartRate: HeartRateMonitor.State? = null,
+    ): Notification {
+        if (Build.VERSION.SDK_INT >= 37 && podDevice != null && (podDevice.isSystemConnected || podDevice.isAapConnected)) {
+            createLiveUpdate(podDevice, estimate, heartRate)?.let { return it }
+        }
+        return getBuilder(podDevice, NOTIFICATION_CHANNEL_ID, estimate, showHint, showBatteryInStatusBar).build()
+    }
 
     fun getNotificationConnected(
         podDevice: PodDevice?,
@@ -207,6 +303,7 @@ class MonitorNotifications @Inject constructor(
         internal const val NOTIFICATION_ID = 1
         internal const val NOTIFICATION_ID_CONNECTED = 2
         private const val PENDING_INTENT_REQUEST_CODE = 0
+        private const val PANEL_PENDING_INTENT_REQUEST_CODE = 1
         private const val STATUS_BAR_ICON_DP = 24
 
         fun ensureChannel(context: Context) {
@@ -262,3 +359,40 @@ internal fun lowestKnownPercent(vararg levels: Float): Int? = levels
     .filter { isKnownBattery(it) }
     .minOrNull()
     ?.let { (it * 100).roundToInt().coerceIn(0, 100) }
+
+/** One of the values in the live update, which has room for three. */
+internal data class LiveMetric(val kind: Kind, val value: Int, val isCharging: Boolean = false) {
+    enum class Kind(@StringRes val labelRes: Int) {
+        HEART_RATE(R.string.heart_rate_title),
+        LEFT(R.string.press_controls_left),
+        RIGHT(R.string.press_controls_right),
+        CASE(R.string.live_metric_case_label),
+        HEADSET(R.string.live_metric_battery_label),
+    }
+}
+
+internal fun PodDevice.liveMetrics(bpm: Int?): List<LiveMetric> {
+    fun battery(kind: LiveMetric.Kind, level: Float, charging: Boolean?) =
+        lowestKnownPercent(level)?.let { LiveMetric(kind, it, charging == true) }
+
+    return buildList {
+        bpm?.let { add(LiveMetric(LiveMetric.Kind.HEART_RATE, it)) }
+        if (hasDualPods) {
+            battery(LiveMetric.Kind.LEFT, batteryLeft, isLeftPodCharging)?.let { add(it) }
+            battery(LiveMetric.Kind.RIGHT, batteryRight, isRightPodCharging)?.let { add(it) }
+        } else {
+            battery(LiveMetric.Kind.HEADSET, batteryHeadset, isHeadsetBeingCharged)?.let { add(it) }
+        }
+        if (hasCase) battery(LiveMetric.Kind.CASE, batteryCase, isCaseCharging)?.let { add(it) }
+    }.take(MAX_LIVE_METRICS)
+}
+
+/** What the status bar shows: the heart rate, else the earbud that runs out first. */
+internal fun List<LiveMetric>.criticalMetric(): LiveMetric? =
+    firstOrNull { it.kind == LiveMetric.Kind.HEART_RATE }
+        ?: filter { it.kind != LiveMetric.Kind.CASE }
+            .let { pods -> pods.filterNot { it.isCharging }.ifEmpty { pods } }
+            .minByOrNull { it.value }
+        ?: firstOrNull()
+
+private const val MAX_LIVE_METRICS = 3

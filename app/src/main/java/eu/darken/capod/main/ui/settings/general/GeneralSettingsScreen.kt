@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
 import androidx.compose.material.icons.twotone.AccountTree
 import androidx.compose.material.icons.twotone.BatteryStd
+import androidx.compose.material.icons.twotone.BlurOn
 import androidx.compose.material.icons.twotone.Contrast
 import androidx.compose.material.icons.twotone.DarkMode
 import androidx.compose.material.icons.twotone.FilterList
@@ -63,6 +64,7 @@ fun GeneralSettingsScreenHost(vm: GeneralSettingsViewModel = hiltViewModel()) {
             onUseIndirectScanResultCallbackChanged = { enabled -> vm.setUseIndirectScanResultCallback(enabled) },
             onHideUnmatchedDevicesChanged = { enabled -> vm.setHideUnmatchedDevices(enabled) },
             onHideEqualizerWhileOffChanged = { enabled -> vm.setHideEqualizerWhileOff(enabled) },
+            onPopUpGlassChanged = { enabled -> vm.setPopUpGlassEnabled(enabled) },
             onThemeModeSelected = { mode -> vm.setThemeMode(mode) },
             onThemeStyleSelected = { style -> vm.setThemeStyle(style) },
             onThemeColorSelected = { color -> vm.setThemeColor(color) },
@@ -83,6 +85,7 @@ fun GeneralSettingsScreen(
     onHideUnmatchedDevicesChanged: (Boolean) -> Unit,
     onShowBatteryInStatusBarChanged: (Boolean) -> Unit = {},
     onHideEqualizerWhileOffChanged: (Boolean) -> Unit = {},
+    onPopUpGlassChanged: (Boolean) -> Unit = {},
     onThemeModeSelected: (ThemeMode) -> Unit = {},
     onThemeStyleSelected: (ThemeStyle) -> Unit = {},
     onThemeColorSelected: (ThemeColor) -> Unit = {},
@@ -172,6 +175,17 @@ fun GeneralSettingsScreen(
                     enabled = !isMaterialYouActive,
                     requiresUpgrade = state.isUpgradeLocked && !isMaterialYouActive,
                 )
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                item {
+                    SettingsSwitchItem(
+                        icon = Icons.TwoTone.BlurOn,
+                        title = stringResource(R.string.settings_popup_glass_label),
+                        subtitle = stringResource(R.string.settings_popup_glass_description),
+                        checked = state.isPopUpGlassEnabled,
+                        onCheckedChange = onPopUpGlassChanged,
+                    )
+                }
             }
             item {
                 SettingsCategoryHeader(text = stringResource(R.string.settings_category_other_label))

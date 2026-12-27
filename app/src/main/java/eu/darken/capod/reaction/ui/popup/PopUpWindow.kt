@@ -25,6 +25,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import dagger.hilt.android.qualifiers.ApplicationContext
+import eu.darken.capod.common.datastore.valueBlocking
 import eu.darken.capod.common.debug.logging.Logging.Priority.ERROR
 import eu.darken.capod.common.debug.logging.Logging.Priority.INFO
 import eu.darken.capod.common.debug.logging.asLog
@@ -54,6 +55,7 @@ class PopUpWindow @Inject constructor(
     private val extraBottomPadding = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) 0.dp else 16.dp
 
     private var composeView: ComposeView? = null
+    private var glassDialog: GlassDialog? = null
     private var lifecycleOwner: OverlayLifecycleOwner? = null
     private var deviceState: MutableState<PodDevice?>? = null
     private var targetState: MutableState<PopUpTarget>? = null
@@ -117,6 +119,13 @@ class PopUpWindow @Inject constructor(
             val owner = OverlayLifecycleOwner()
             lifecycleOwner = owner
 
+            val glass = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && generalSettings.isPopUpGlassEnabled.valueBlocking) {
+                GlassDialog(appContext, onTouchOutside = { close() })
+            } else {
+                null
+            }
+            glassDialog = glass
+
             val view = ComposeView(appContext).apply {
                 setViewTreeLifecycleOwner(owner)
                 setViewTreeSavedStateRegistryOwner(owner)
@@ -142,6 +151,8 @@ class PopUpWindow @Inject constructor(
                                 // Posted, so the window isn't removed from inside its own composition.
                                 onExitFinished = { token -> mainHandler.post { popUpLifecycle.onExitFinished(token) } },
                                 extraBottomPadding = extraBottomPadding,
+                                background = glass?.background?.value ?: PopUpBackground.SOLID,
+                                windowMotion = glass?.motion,
                             )
                         }
                     }
@@ -152,6 +163,15 @@ class PopUpWindow @Inject constructor(
             owner.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
             owner.handleLifecycleEvent(Lifecycle.Event.ON_START)
             owner.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+
+            if (glass != null) {
+                glass.window?.decorView?.apply {
+                    setViewTreeLifecycleOwner(owner)
+                    setViewTreeSavedStateRegistryOwner(owner)
+                }
+                glass.show(view)
+                return
+            }
 
             val params = createLayoutParams()
             viewParams = params
@@ -167,6 +187,10 @@ class PopUpWindow @Inject constructor(
         }
 
         override fun setTouchable(touchable: Boolean) {
+            glassDialog?.let {
+                it.setTouchable(touchable)
+                return
+            }
             val view = composeView ?: return
             val params = viewParams ?: return
             params.flags = if (touchable) {
@@ -201,12 +225,17 @@ class PopUpWindow @Inject constructor(
         }
 
         override fun removeWindow() {
+            glassDialog?.let {
+                it.dismiss()
+                return
+            }
             val view = composeView ?: return
             if (view.parent != null) windowManager.removeView(view)
         }
 
         override fun release() {
             composeView = null
+            glassDialog = null
             lifecycleOwner = null
             deviceState = null
             targetState = null

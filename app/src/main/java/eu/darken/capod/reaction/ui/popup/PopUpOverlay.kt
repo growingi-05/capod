@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -121,6 +122,16 @@ class PopUpOverlayState(atRest: Boolean = false) {
     }
 }
 
+/**
+ * Moves the window instead of the card inside it. The system blurs what is behind a whole window, so the glass
+ * card fills its window and the two have to travel together.
+ */
+class PopUpWindowMotion(
+    /** Distance between the resting window and the bottom of the screen. */
+    val bottomMarginPx: Int,
+    val onMove: (offsetPx: Float, alpha: Float) -> Unit,
+)
+
 @Composable
 fun rememberPopUpOverlayState(): PopUpOverlayState = remember { PopUpOverlayState() }
 
@@ -133,6 +144,8 @@ fun PopUpOverlay(
     extraBottomPadding: Dp,
     modifier: Modifier = Modifier,
     state: PopUpOverlayState = rememberPopUpOverlayState(),
+    background: PopUpBackground = PopUpBackground.SOLID,
+    windowMotion: PopUpWindowMotion? = null,
 ) {
     val currentOnExitFinished by rememberUpdatedState(onExitFinished)
     val currentOnClose by rememberUpdatedState(onClose)
@@ -143,6 +156,14 @@ fun PopUpOverlay(
     val dismissVelocityPx = with(LocalDensity.current) { PopUpOverlayState.DISMISS_VELOCITY_DP_PER_S * density }
     // Entering needs the measured height, otherwise the slide would start from the rest position.
     val ready = !target.visible || state.isMeasured
+
+    if (windowMotion != null) {
+        LaunchedEffect(windowMotion) {
+            snapshotFlow { Triple(state.isMeasured, state.offsetPx, state.alpha) }.collect { (isMeasured, offsetPx, alpha) ->
+                if (isMeasured) windowMotion.onMove(offsetPx, alpha)
+            }
+        }
+    }
 
     LaunchedEffect(target, ready) {
         if (!ready) return@LaunchedEffect
@@ -156,7 +177,7 @@ fun PopUpOverlay(
 
     Box(
         modifier = modifier
-            .onSizeChanged { state.hiddenOffsetPx = it.height.toFloat() }
+            .onSizeChanged { state.hiddenOffsetPx = it.height.toFloat() + (windowMotion?.bottomMarginPx ?: 0) }
             // Before the graphicsLayer, so drag deltas aren't measured in the translated card's space.
             .pointerInput(Unit) {
                 // Initial pass: sees the down, every move (incl. pre-slop) and the up before the drag detector does.
@@ -203,14 +224,21 @@ fun PopUpOverlay(
                     },
                 )
             }
-            .graphicsLayer {
-                translationY = state.offsetPx
-                alpha = state.alpha
-            }
-            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-            .padding(bottom = 8.dp + extraBottomPadding),
+            .then(
+                if (windowMotion != null) {
+                    Modifier
+                } else {
+                    Modifier
+                        .graphicsLayer {
+                            translationY = state.offsetPx
+                            alpha = state.alpha
+                        }
+                        .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                        .padding(bottom = 8.dp + extraBottomPadding)
+                }
+            ),
     ) {
-        PopUpContent(device = device, onClose = onClose)
+        PopUpContent(device = device, onClose = onClose, background = background)
     }
 }
 

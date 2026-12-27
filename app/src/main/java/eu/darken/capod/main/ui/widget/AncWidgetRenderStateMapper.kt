@@ -22,8 +22,8 @@ object AncWidgetRenderStateMapper {
         val bgColor = WidgetRenderStateMapper.resolvedBgColor(context, theme)
         val textColor = WidgetRenderStateMapper.resolvedTextColor(context, theme)
         val iconColor = WidgetRenderStateMapper.resolvedIconColor(context, theme)
-        val activeColor = WidgetRenderStateMapper.resolveThemeColor(context, com.google.android.material.R.attr.colorSecondaryContainer)
-        val onActiveColor = WidgetRenderStateMapper.resolveThemeColor(context, com.google.android.material.R.attr.colorOnSecondaryContainer)
+        val activeColor = WidgetRenderStateMapper.resolvedActiveColor(context, theme)
+        val onActiveColor = WidgetRenderStateMapper.resolvedOnActiveColor(context, theme)
 
         return when {
             !isPro -> AncWidgetRenderState.Message(

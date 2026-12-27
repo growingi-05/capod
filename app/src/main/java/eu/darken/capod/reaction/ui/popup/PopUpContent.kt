@@ -1,5 +1,6 @@
 package eu.darken.capod.reaction.ui.popup
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -30,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -52,24 +54,55 @@ import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.ble.formatBatteryPercent
 
+internal val POPUP_CORNER = 54.dp
+
+enum class PopUpBackground {
+    SOLID,
+    GLASS,
+    /** The system turned window blur off, e.g. in battery saver: see-through would be unreadable. */
+    GLASS_WITHOUT_BLUR,
+}
+
+/** Light catching the rim of the glass, strongest at the top. */
+internal fun glassEdge(isDark: Boolean) = BorderStroke(
+    width = 1.dp,
+    brush = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = if (isDark) 0.45f else 0.95f),
+        0.5f to Color.White.copy(alpha = if (isDark) 0.08f else 0.25f),
+        1f to Color.White.copy(alpha = if (isDark) 0.22f else 0.6f),
+    ),
+)
+
 @Composable
 fun PopUpContent(
     device: PodDevice,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    background: PopUpBackground = PopUpBackground.SOLID,
 ) {
     val context = LocalContext.current
     
     // 다크모드 여부에 따른 색상 정의
     val isDark = isSystemInDarkTheme()
-    val cardBgColor = if (isDark) Color(0xFF1C1C1E) else Color.White
+    val solidColor = if (isDark) Color(0xFF1C1C1E) else Color.White
+    val cardBgColor = when (background) {
+        PopUpBackground.SOLID -> solidColor
+        PopUpBackground.GLASS -> solidColor.copy(alpha = if (isDark) 0.55f else 0.6f)
+        PopUpBackground.GLASS_WITHOUT_BLUR -> solidColor.copy(alpha = 0.95f)
+    }
+    val isGlass = background != PopUpBackground.SOLID
     val textColor = if (isDark) Color.White else Color.Black
-    val buttonBgColor = if (isDark) Color(0xFF2C2C2E) else Color(0xFFF2F2F7)
+    val buttonBgColor = when {
+        isGlass -> textColor.copy(alpha = 0.1f)
+        isDark -> Color(0xFF2C2C2E)
+        else -> Color(0xFFF2F2F7)
+    }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 24.dp),
+            // The glass window is exactly as large as the card, see PopUpWindow.
+            .then(if (isGlass) Modifier else Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 24.dp)),
         contentAlignment = Alignment.BottomCenter
     ) {
         Card(
@@ -78,9 +111,10 @@ fun PopUpContent(
                 .fillMaxWidth()
                 // 내용물에 맞춰 유동적으로 줄어들게(wrap_content) 설정
                 .pointerInput(Unit) { detectTapGestures(onTap = {}) },
-            shape = RoundedCornerShape(54.dp), // 곡률 54.dp로 조정
+            shape = RoundedCornerShape(POPUP_CORNER), // 곡률 54.dp로 조정
             colors = CardDefaults.cardColors(containerColor = cardBgColor),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = if (isGlass) 0.dp else 8.dp),
+            border = if (isGlass) glassEdge(isDark) else null,
         ) {
             Column(
                 modifier = Modifier
@@ -198,7 +232,7 @@ private fun BatteryColumn(
 ) {
     val context = LocalContext.current
     val textColor = if (isDark) Color.White else Color.Black
-    val trackColor = if (isDark) Color(0xFF3A3A3C) else Color(0xFFE5E5EA)
+    val trackColor = textColor.copy(alpha = 0.12f)
 
     Column(
         modifier = modifier,
@@ -301,6 +335,16 @@ private fun BoltIcon(modifier: Modifier = Modifier, color: Color) {
 @Composable
 private fun PopUpContentDualPodPreview() = PreviewWrapper {
     PopUpContent(device = MockPodDataProvider.dualPodMonitoredMixed(), onClose = {})
+}
+
+@Preview2
+@Composable
+private fun PopUpContentGlassPreview() = PreviewWrapper {
+    PopUpContent(
+        device = MockPodDataProvider.dualPodMonitoredMixed(),
+        onClose = {},
+        background = PopUpBackground.GLASS,
+    )
 }
 
 @Preview2

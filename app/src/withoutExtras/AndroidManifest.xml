@@ -18,6 +18,9 @@
         <service
             android:name="eu.darken.capod.common.livelisten.LiveListenService"
             tools:node="remove" />
+        <service
+            android:name="eu.darken.capod.main.ui.tile.LiveListenTileService"
+            tools:node="remove" />
     </application>
 
 </manifest>

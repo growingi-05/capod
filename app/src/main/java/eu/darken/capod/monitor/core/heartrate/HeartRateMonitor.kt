@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -54,6 +55,9 @@ class HeartRateMonitor @Inject constructor(
 
     private val sequence = AtomicInteger(0)
 
+    /** The screen and [HeartRateTracker] can measure at the same time, the sensor stops with the last of them. */
+    private val activeStreams = ConcurrentHashMap<BluetoothAddress, Int>()
+
     fun measure(profileId: ProfileId): Flow<State> = deviceMonitor.devices
         .map { devices -> devices.firstOrNull { it.profileId == profileId }.toCondition() }
         .distinctUntilChanged()
@@ -80,38 +84,47 @@ class HeartRateMonitor @Inject constructor(
     private fun stream(target: Condition.Ready): Flow<State> = flow {
         emit(State.Measuring)
         val startedAt = timeSource.now()
+        activeStreams.merge(target.address, 1, Int::plus)
         try {
             send(target, start = true)
             emitAll(readings(target, startedAt))
         } finally {
-            withContext(NonCancellable) {
-                withTimeoutOrNull(STOP_TIMEOUT_MS) { send(target, start = false) }
+            val remaining = activeStreams.merge(target.address, -1, Int::plus) ?: 0
+            if (remaining <= 0) {
+                withContext(NonCancellable) {
+                    withTimeoutOrNull(STOP_TIMEOUT_MS) { send(target, start = false) }
+                }
             }
         }
     }
 
     /** Asks again while no values arrive, and drops a value that isn't followed by a newer one. */
-    private fun readings(target: Condition.Ready, startedAt: Instant): Flow<State> = aapManager.allStates
-        .map { it[target.address]?.takeIf { state -> state.sessionId == target.sessionId }?.heartRate }
-        .distinctUntilChanged()
-        .map<AapPodState.HeartRateReading?, State> { reading ->
-            // A reading from an earlier measurement of this session stays in the state.
-            if (reading == null || reading.receivedAt < startedAt) State.Measuring
-            else State.Reading(reading.bpm, reading.receivedAt)
-        }
-        .transformLatest { state ->
-            emit(state)
-            if (state is State.Reading) {
-                delay(STALE_MS)
-                emit(State.Measuring)
+    private fun readings(target: Condition.Ready, startedAt: Instant): Flow<State> = flow {
+        val settling = HeartRateSettling()
+        val readings = aapManager.allStates
+            .map { it[target.address]?.takeIf { state -> state.sessionId == target.sessionId }?.heartRate }
+            .distinctUntilChanged()
+            .map<AapPodState.HeartRateReading?, State> { reading ->
+                // A reading from an earlier measurement of this session stays in the state.
+                if (reading == null || reading.receivedAt < startedAt) State.Measuring
+                else if (!settling.isSettled(reading.bpm, reading.receivedAt)) State.Measuring
+                else State.Reading(reading.bpm, reading.receivedAt)
             }
-            while (true) {
-                delay(RETRY_MS)
-                log(TAG, WARN) { "No heart rate from ${target.address}, asking again" }
-                enableSensor(target)
-                send(target, start = true)
+            .transformLatest { state ->
+                emit(state)
+                if (state is State.Reading) {
+                    delay(STALE_MS)
+                    emit(State.Measuring)
+                }
+                while (true) {
+                    delay(RETRY_MS)
+                    log(TAG, WARN) { "No heart rate from ${target.address}, asking again" }
+                    enableSensor(target)
+                    send(target, start = true)
+                }
             }
-        }
+        emitAll(readings)
+    }
 
     private suspend fun enableSensor(target: Condition.Ready) =
         send(target, AapCommand.SetHeartRateMonitor(enabled = true))

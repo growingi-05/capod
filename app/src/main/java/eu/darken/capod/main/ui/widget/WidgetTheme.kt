@@ -12,13 +12,17 @@ data class WidgetTheme(
     @ColorInt val foregroundColor: Int? = null,
     val backgroundAlpha: Int = 255,
     val showDeviceLabel: Boolean = true,
+    /** Translucent white or dark, following the system's dark mode. [backgroundAlpha] is how solid it is. */
+    val isGlass: Boolean = false,
 ) {
 
     enum class Preset(
         @ColorInt val presetBg: Int?,
         @ColorInt val presetFg: Int?,
+        val isGlass: Boolean = false,
     ) {
         MATERIAL_YOU(null, null),
+        GLASS(null, null, isGlass = true),
         CLASSIC_DARK(0xFF1E1E1E.toInt(), 0xFFFFFFFF.toInt()),
         CLASSIC_LIGHT(0xFFFFFFFF.toInt(), 0xFF1E1E1E.toInt()),
         BLUE(0xFF1565C0.toInt(), 0xFFFFFFFF.toInt()),
@@ -37,6 +41,7 @@ data class WidgetTheme(
         private const val MODE_CUSTOM = "custom"
 
         val DEFAULT = WidgetTheme()
+        const val GLASS_ALPHA = 140
 
         /**
          * Reads a [WidgetTheme] from the legacy `AppWidgetManager.getAppWidgetOptions()` Bundle.
@@ -80,7 +85,8 @@ data class WidgetTheme(
         }
 
         fun matchPreset(theme: WidgetTheme): Preset? = Preset.entries.firstOrNull { preset ->
-            preset.presetBg == theme.backgroundColor && preset.presetFg == theme.foregroundColor
+            preset.presetBg == theme.backgroundColor && preset.presetFg == theme.foregroundColor &&
+                    preset.isGlass == theme.isGlass
         }
     }
 

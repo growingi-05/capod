@@ -102,6 +102,9 @@ class GeneralSettings @Inject constructor(
 
     val hideEqualizerWhileOff = dataStore.createValue("ui.overview.equalizer.off.hidden", false)
 
+    /** Frosted glass behind the case popup instead of the solid card. */
+    val isPopUpGlassEnabled = dataStore.createValue("reaction.popup.glass.enabled", true)
+
     /** See MusicSessionControl. */
     val isMusicSessionControlEnabled = dataStore.createValue("reaction.press.music_session.enabled", false)
 

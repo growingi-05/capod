@@ -69,6 +69,7 @@ class GeneralSettingsViewModelTest : BaseTest() {
             every { it.useIndirectScanResultCallback } returns FakeDataStoreValue(false).mock
             every { it.hideUnmatchedDevices } returns FakeDataStoreValue(false).mock
             every { it.hideEqualizerWhileOff } returns FakeDataStoreValue(false).mock
+            every { it.isPopUpGlassEnabled } returns FakeDataStoreValue(true).mock
             every { it.themeMode } returns themeMode.mock
             every { it.themeStyle } returns themeStyle.mock
             every { it.themeColor } returns themeColor.mock

@@ -39,6 +39,7 @@ class GeneralSettingsViewModel @Inject constructor(
         val hideUnmatchedDevices: Boolean,
         val themeState: ThemeState,
         val hideEqualizerWhileOff: Boolean = false,
+        val isPopUpGlassEnabled: Boolean = true,
     )
 
     private val isUpgradeLocked = upgradeRepo.upgradeInfo
@@ -67,8 +68,11 @@ class GeneralSettingsViewModel @Inject constructor(
         combine(
             generalSettings.hideUnmatchedDevices.flow,
             generalSettings.hideEqualizerWhileOff.flow,
-        ) { hideUnmatched, hideEqualizerWhileOff -> hideUnmatched to hideEqualizerWhileOff },
-    ) { general, compat, themeState, upgradeLocked, (hideUnmatched, hideEqualizerWhileOff) ->
+            generalSettings.isPopUpGlassEnabled.flow,
+        ) { hideUnmatched, hideEqualizerWhileOff, popUpGlass ->
+            Triple(hideUnmatched, hideEqualizerWhileOff, popUpGlass)
+        },
+    ) { general, compat, themeState, upgradeLocked, (hideUnmatched, hideEqualizerWhileOff, popUpGlass) ->
         State(
             isUpgradeLocked = upgradeLocked,
             showConnectedNotification = general[0] as Boolean,
@@ -80,6 +84,7 @@ class GeneralSettingsViewModel @Inject constructor(
             hideUnmatchedDevices = hideUnmatched,
             themeState = themeState,
             hideEqualizerWhileOff = hideEqualizerWhileOff,
+            isPopUpGlassEnabled = popUpGlass,
         )
     }.asLiveState()
 
@@ -121,6 +126,11 @@ class GeneralSettingsViewModel @Inject constructor(
     fun setHideEqualizerWhileOff(enabled: Boolean) {
         log(TAG, INFO) { "setHideEqualizerWhileOff($enabled)" }
         generalSettings.hideEqualizerWhileOff.valueBlocking = enabled
+    }
+
+    fun setPopUpGlassEnabled(enabled: Boolean) {
+        log(TAG, INFO) { "setPopUpGlassEnabled($enabled)" }
+        generalSettings.isPopUpGlassEnabled.valueBlocking = enabled
     }
 
     fun setThemeMode(mode: ThemeMode) = launch {

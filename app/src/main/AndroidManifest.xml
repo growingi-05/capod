@@ -4,6 +4,9 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Battery and heart rate in the status bar and Now Bar, see MonitorNotifications -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -238,6 +241,64 @@
                 android:name="android.service.quicksettings.ACTIVE_TILE"
                 android:value="false" />
         </service>
+
+        <service
+            android:name=".main.ui.tile.ConversationTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_conversation"
+            android:label="@string/conversation_awareness_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".main.ui.tile.HeartRateTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_heart_rate"
+            android:label="@string/heart_rate_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".main.ui.tile.LiveListenTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_live_listen"
+            android:label="@string/live_listen_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- Opened by holding a tile -->
+        <activity
+            android:name=".main.ui.quickpanel.QuickPanelActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/quick_panel_title"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/QuickPanelTheme">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>

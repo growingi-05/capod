@@ -110,11 +110,17 @@ class WidgetConfigurationViewModel @Inject constructor(
     fun selectPreset(preset: WidgetTheme.Preset) {
         log(TAG, INFO) { "selectPreset(preset=$preset)" }
         forceCustomMode.value = false
+        val previous = currentTheme.value
         currentTheme.value = WidgetTheme(
             backgroundColor = preset.presetBg,
             foregroundColor = preset.presetFg,
-            backgroundAlpha = currentTheme.value.backgroundAlpha,
-            showDeviceLabel = currentTheme.value.showDeviceLabel,
+            backgroundAlpha = when {
+                preset.isGlass == previous.isGlass -> previous.backgroundAlpha
+                preset.isGlass -> WidgetTheme.GLASS_ALPHA
+                else -> WidgetTheme.DEFAULT.backgroundAlpha
+            },
+            showDeviceLabel = previous.showDeviceLabel,
+            isGlass = preset.isGlass,
         )
     }
 
@@ -126,6 +132,7 @@ class WidgetConfigurationViewModel @Inject constructor(
         currentTheme.value = theme.copy(
             backgroundColor = theme.backgroundColor ?: (resolvedBg or 0xFF000000.toInt()),
             foregroundColor = theme.foregroundColor ?: (resolvedFg or 0xFF000000.toInt()),
+            isGlass = false,
         )
     }
 
