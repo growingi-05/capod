@@ -21,7 +21,9 @@
         android:paddingStart="0dp"
         android:paddingTop="19dp"
         android:paddingEnd="0dp"
-        android:paddingBottom="0dp" />
+        android:paddingBottom="0dp"
+        android:textColor="@color/panel_reading"
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/panel_tile_label"

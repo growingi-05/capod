@@ -6,14 +6,13 @@ import android.service.quicksettings.TileService
 import android.widget.RemoteViews
 import androidx.annotation.Keep
 import eu.darken.capod.R
-import eu.darken.capod.common.debug.logging.Logging.Priority.INFO
 import eu.darken.capod.common.debug.logging.Logging.Priority.WARN
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
-import eu.darken.capod.common.flow.throttleLatest
 import eu.darken.capod.main.ui.MainActivity
 import eu.darken.capod.main.ui.quickpanel.QuickPanelController
 import eu.darken.capod.main.ui.quickpanel.QuickPanelDetail
+import eu.darken.capod.main.ui.quickpanel.QuickPanelScreen
 import eu.darken.capod.main.ui.quickpanel.toIntent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -21,9 +20,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -38,14 +34,12 @@ import javax.inject.Inject
 abstract class DetailTileService : TileService() {
 
     @Inject lateinit var panelDetail: QuickPanelDetail
+    @Inject lateinit var panelScreen: QuickPanelScreen
     @Inject lateinit var panelController: QuickPanelController
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var updateJob: Job? = null
-
-    /** What the open panel shows. */
-    @Volatile private var shownContent: QuickPanelDetail.Content? = null
 
     /** Completed once the quick settings came back for the view they were told to update. */
     @Volatile private var updateAnswer: CompletableDeferred<Unit>? = null
@@ -62,16 +56,7 @@ abstract class DetailTileService : TileService() {
     private fun keepUpdated() {
         if (updateJob?.isActive == true) return
         updateJob = serviceScope.launch {
-            withTimeoutOrNull(MAX_OPEN_MS) {
-                merge(panelDetail.content.filter { it != shownContent }, panelDetail.taps)
-                    .throttleLatest(300)
-                    .first {
-                        panelDetail.awaitRelease()
-                        // Twice: missing one while the earbuds connect would leave the panel at that forever.
-                        !updateDetailView() && !updateDetailView()
-                    }
-            }
-            log(TAG) { "Detail view is closed" }
+            withTimeoutOrNull(MAX_OPEN_MS) { panelScreen.keepCurrent(::updateDetailView) }
         }
     }
 
@@ -95,13 +80,11 @@ abstract class DetailTileService : TileService() {
     @Keep
     open fun semGetDetailView(): RemoteViews? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
-        // Without a view the quick settings take holding the tile for a tap. The update follows when there is content.
-        val content = panelDetail.currentContent() ?: QuickPanelDetail.Content(title = null, volume = 0)
-        log(TAG, INFO) { "semGetDetailView(): $content" }
-        shownContent = content
+        // Without a view the quick settings take holding the tile for a tap, so there is always one when they open.
+        val views = panelScreen.views()
         updateAnswer?.complete(Unit)
         serviceScope.launch { keepUpdated() }
-        return panelDetail.viewsFor(content)
+        return views
     }
 
     @Keep

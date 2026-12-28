@@ -5,6 +5,12 @@
     android:layout_height="wrap_content"
     android:paddingHorizontal="17dp">
 
+    <!-- Tells the app that this view is on screen, see PanelDragBars. -->
+    <FrameLayout
+        android:id="@+id/panel_signal"
+        android:layout_width="2dp"
+        android:layout_height="2dp" />
+
     <LinearLayout
         android:id="@+id/panel_connected"
         android:layout_width="match_parent"
@@ -123,6 +129,7 @@
                     android:layout_height="match_parent" />
 
                 <ImageView
+                    android:id="@+id/panel_volume_icon"
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_gravity="bottom|center_horizontal"

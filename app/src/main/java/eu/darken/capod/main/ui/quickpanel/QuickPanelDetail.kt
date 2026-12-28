@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
@@ -26,11 +27,9 @@ import eu.darken.capod.pods.core.apple.ble.formatBatteryPercent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
@@ -62,10 +61,32 @@ class QuickPanelDetail @Inject constructor(
         val modes: List<Mode> = emptyList(),
         val tiles: List<Tile> = emptyList(),
         val isPro: Boolean = false,
-    )
+        /** Nothing is known yet. */
+        val isLoading: Boolean = false,
+    ) {
+        fun withoutReadings() = copy(tiles = tiles.map { it.copy(reading = null) })
+
+        /** What it looks like once the quick settings themselves showed the tap. */
+        fun after(action: QuickPanelAction): Content = when (action) {
+            is QuickPanelAction.Volume -> copy(volume = action.step)
+            is QuickPanelAction.Mode -> copy(modes = modes.map { it.copy(isSelected = it.mode == action.mode) })
+            is QuickPanelAction.Toggle -> copy(
+                tiles = tiles.map { if (it.control == action.control) it.copy(isOn = action.isOn) else it }
+            )
+
+            else -> this
+        }
+    }
 
     data class Mode(val mode: AapSetting.AncMode.Value, val isSelected: Boolean)
-    data class Tile(val control: QuickControls.Control, val isOn: Boolean, val detail: String?)
+    data class Tile(
+        val control: QuickControls.Control,
+        val isOn: Boolean,
+        /** In place of the label. */
+        val detail: String?,
+        /** Shown in the button, and only while it is on. */
+        val reading: String? = null,
+    )
 
     private val connectTaps = MutableStateFlow(0)
 
@@ -86,14 +107,8 @@ class QuickPanelDetail @Inject constructor(
         contentFor(context, state, isPro, isConnectTapped)
     }.distinctUntilChanged().shareIn(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000, replayExpirationMillis = 0), replay = 1)
 
-    private val _taps = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-
-    /** What was tapped may not have worked, so the panel needs a look at the real state a little later. */
-    val taps: Flow<Unit> = _taps.debounce(TAP_SETTLE_MS)
-
-    fun onTap() {
-        _taps.tryEmit(Unit)
-    }
+    /** Whether a view tells when it is drawn. */
+    val isDrawingReported: Boolean get() = PanelDragBars.isSupported(context)
 
     fun onConnect() = connectTaps.update { it + 1 }
 
@@ -113,23 +128,43 @@ class QuickPanelDetail @Inject constructor(
     }
 
     /** Blocks, but not for long: the quick settings wait for the answer. */
-    fun currentContent(): Content? = runBlocking {
-        withTimeoutOrNull(FIRST_CONTENT_TIMEOUT_MS) { content.first() }
-    }.also { if (it == null) log(TAG, WARN) { "No content in time" } }
+    fun currentContent(): Content? {
+        // The title and the view are asked for one after the other, that shouldn't take twice as long.
+        val timeout = if (SystemClock.elapsedRealtime() - missedAt < MISSED_MS) MISSED_TIMEOUT_MS else FIRST_CONTENT_TIMEOUT_MS
+        val current = runBlocking { withTimeoutOrNull(timeout) { content.first() } }
+        if (current == null) {
+            log(TAG, WARN) { "No content in time" }
+            if (timeout == FIRST_CONTENT_TIMEOUT_MS) missedAt = SystemClock.elapsedRealtime()
+        }
+        return current
+    }
+
+    @Volatile private var missedAt = -MISSED_MS
 
     /**
      * Everything with a state is a check box or radio button: the quick settings switch those themselves the moment
      * they are tapped, and what the earbuds make of it follows with the next update.
      */
     @RequiresApi(Build.VERSION_CODES.S)
-    fun viewsFor(content: Content): RemoteViews = RemoteViews(context.packageName, R.layout.panel_detail).apply {
+    fun viewsFor(content: Content, generation: Int = 0, isOtherLayout: Boolean = false): RemoteViews = RemoteViews(
+        context.packageName,
+        if (isOtherLayout) R.layout.panel_detail_other else R.layout.panel_detail,
+    ).apply {
         val dragBars = if (PanelDragBars.isSupported(context)) PanelDragBars(context, onHold = drag(QuickPanelAction.Hold)) else null
         setViewVisibility(R.id.panel_volume, if (dragBars == null) View.VISIBLE else View.GONE)
         setViewVisibility(R.id.panel_modes, if (dragBars == null) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.panel_volume_icon, if (dragBars == null) View.VISIBLE else View.GONE)
         if (dragBars != null) {
+            addView(R.id.panel_signal, dragBars.signal(generation, drag(QuickPanelAction.Drawn(0))))
             addView(
                 R.id.panel_volume_drag,
-                dragBars.volume(VOLUME_STEPS, content.volume.coerceIn(0, VOLUME_STEPS), drag(QuickPanelAction.VolumeDrag)),
+                dragBars.volume(
+                    steps = VOLUME_STEPS,
+                    step = content.volume.coerceIn(0, VOLUME_STEPS),
+                    icon = R.drawable.ic_quick_volume,
+                    onMove = drag(QuickPanelAction.VolumeMove),
+                    onRelease = drag(QuickPanelAction.VolumeDrag),
+                ),
             )
             if (content.modes.isNotEmpty()) {
                 addView(
@@ -188,7 +223,11 @@ class QuickPanelDetail @Inject constructor(
         setTextViewText(
             R.id.panel_status,
             context.getString(
-                if (content.isConnecting) R.string.anc_widget_aap_connecting_label else R.string.anc_widget_aap_not_connected_label
+                when {
+                    content.isLoading -> R.string.quick_panel_loading_label
+                    content.isConnecting -> R.string.anc_widget_aap_connecting_label
+                    else -> R.string.anc_widget_aap_not_connected_label
+                }
             ),
         )
         setViewVisibility(
@@ -207,7 +246,11 @@ class QuickPanelDetail @Inject constructor(
     private fun tileFor(tile: Tile, isPro: Boolean) = item(R.layout.panel_tile) {
         val label = context.getString(tile.control.labelRes)
         setTextViewCompoundDrawables(R.id.panel_tile, 0, tile.control.iconRes, 0, 0)
-        setContentDescription(R.id.panel_tile, listOfNotNull(label, tile.detail).joinToString())
+        setContentDescription(R.id.panel_tile, listOfNotNull(label, tile.detail ?: tile.reading).joinToString())
+        if (tile.reading != null) {
+            setTextViewText(R.id.panel_tile, tile.reading)
+            setViewPadding(R.id.panel_tile, 0, (READING_PADDING_DP * context.resources.displayMetrics.density).roundToInt(), 0, 0)
+        }
         // Not whether it is on or off: the color says that, and words would lag behind a tap.
         setTextViewText(R.id.panel_tile_label, tile.detail ?: label)
         setCompoundButtonChecked(R.id.panel_tile, tile.isOn)
@@ -271,7 +314,9 @@ class QuickPanelDetail @Inject constructor(
         private const val TILES_PER_LINE = 2
         private const val FIRST_CONTENT_TIMEOUT_MS = 1_500L
         private const val PENDING_INTENT_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        private const val TAP_SETTLE_MS = 1_500L
+        private const val MISSED_MS = 3_000L
+        private const val MISSED_TIMEOUT_MS = 50L
+        private const val READING_PADDING_DP = 12
         private const val HOLD_TIMEOUT_MS = 10_000L
         private const val CONNECT_TIMEOUT_MS = 15_000L
 
@@ -322,8 +367,9 @@ class QuickPanelDetail @Inject constructor(
                                 context.getString(it.matchingPreset()?.labelRes ?: R.string.device_settings_equalizer_state_custom)
                             }
 
-                            else -> toggle.detail(context)
+                            else -> toggle.detail(context).takeIf { toggle.bpm == null }
                         },
+                        reading = toggle.bpm?.toString(),
                     )
                 },
                 isPro = isPro,

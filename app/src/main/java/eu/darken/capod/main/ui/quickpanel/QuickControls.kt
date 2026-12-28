@@ -48,6 +48,8 @@ class QuickControls @Inject constructor(
         val heartRate: HeartRateMonitor.State? = null,
         val liveListen: LiveListen.Status? = null,
     ) {
+        val bpm: Int? get() = (heartRate as? HeartRateMonitor.State.Reading)?.bpm
+
         /** Null when there is nothing to say beyond on and off. */
         fun detail(context: Context): String? = when {
             heartRate is HeartRateMonitor.State.Reading ->

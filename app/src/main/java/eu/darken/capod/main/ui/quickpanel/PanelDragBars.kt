@@ -11,10 +11,13 @@ import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
+import androidx.compose.remote.core.operations.Utils
 import androidx.compose.remote.creation.CreationDisplayInfo
 import androidx.compose.remote.creation.Rc
 import androidx.compose.remote.creation.RemoteComposeWriterAndroid
 import androidx.compose.remote.creation.actions.HostAction
+import androidx.compose.remote.creation.actions.ValueFloatChange
+import androidx.compose.remote.creation.actions.ValueFloatExpressionChange
 import androidx.compose.remote.creation.modifiers.RecordingModifier
 import androidx.compose.remote.creation.profile.RcPlatformProfiles
 import androidx.core.content.ContextCompat
@@ -23,8 +26,8 @@ import androidx.core.graphics.drawable.toBitmap
 
 /**
  * Bars to drag in someone else's window. Remote views have no slider, but since Android 17 they can carry a drawing
- * that the other side redraws by itself while a finger is on it. It reports back twice: when a finger comes down, and
- * where it was when it left, as [EXTRA_VALUE].
+ * that the other side redraws by itself while a finger is on it. It reports back when a finger comes
+ * down and where it was when it left, as [EXTRA_VALUE].
  *
  * The library that writes these drawings is an early version, so everything that needs it is in here.
  */
@@ -34,15 +37,53 @@ class PanelDragBars(private val context: Context, private val onHold: PendingInt
 
     private val density = context.resources.displayMetrics.density
 
-    /** Fills from the bottom up. Reports 0..[steps]. */
-    fun volume(steps: Int, step: Int, onRelease: PendingIntent): RemoteViews = bar(onRelease) { width, height ->
+    /** Fills from the bottom up. Reports 0..[steps], also on the way with [onMove]. */
+    fun volume(
+        steps: Int,
+        step: Int,
+        @DrawableRes icon: Int,
+        onMove: PendingIntent,
+        onRelease: PendingIntent,
+    ): RemoteViews = bar(onRelease, onMove, initial = step.toFloat()) { width, height ->
         val fraction = whenTouched(
             expression(1f, Rc.Touch.POSITION_Y, height, DIV, SUB, 0f, MAX, 1f, MIN),
             otherwise = step / steps.toFloat(),
         )
+        val top = expression(1f, fraction, SUB, height, MUL)
+        val iconSize = 24 * density
+        val x = expression(width, iconSize, SUB, 2f, DIV)
+        val y = expression(height, 42 * density, SUB)
+
+        fun icon(@ColorInt color: Int) = drawBitmap(
+            icon.toBitmap(iconSize.toInt(), color), x, y, expression(x, iconSize, ADD), expression(y, iconSize, ADD), null,
+        )
+
         paint(COLOR_ON)
-        drawRect(0f, expression(1f, fraction, SUB, height, MUL), width, height)
+        icon(COLOR_ICON)
+        drawRect(0f, top, width, height)
+        save()
+        clipRect(0f, top, width, height)
+        icon(COLOR_ICON_VOLUME)
+        restore()
+
         expression(fraction, steps.toFloat(), MUL, ROUND)
+    }
+
+    /** Invisible. Reports [generation] once when it is drawn, which only happens to a view that is on screen. */
+    fun signal(generation: Int, onDrawn: PendingIntent): RemoteViews {
+        val writer = writer()
+        with(writer) {
+            val text = addText(generation.toString())
+            root {
+                startCanvas(RecordingModifier().fillMaxSize())
+                val isReported = addNamedFloat("reported", 0f)
+                onceIf(Rc.Condition.EQ, isReported, 0f) {
+                    addAction(HostAction(ID_DRAWN, text), ValueFloatChange(Utils.idFromNan(isReported), 1f))
+                }
+                endCanvas()
+            }
+        }
+        return writer.toViews { setOnClickPendingIntent(ID_DRAWN, onDrawn) }
     }
 
     /** One of a row of [icons]. Reports its index. */
@@ -86,14 +127,11 @@ class PanelDragBars(private val context: Context, private val onHold: PendingInt
     /** [draw] gets the size, and returns the value to report. */
     private fun bar(
         onRelease: PendingIntent,
+        onMove: PendingIntent? = null,
+        initial: Float = 0f,
         draw: RemoteComposeWriterAndroid.(width: Float, height: Float) -> Float,
     ): RemoteViews {
-        val metrics = context.resources.displayMetrics
-        val writer = RemoteComposeWriterAndroid(
-            CreationDisplayInfo(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi),
-            null,
-            RcPlatformProfiles.WIDGETS_V7,
-        )
+        val writer = writer()
         with(writer) {
             // Reserved, because the actions are written before what they report is known.
             val text = nextId()
@@ -105,15 +143,45 @@ class PanelDragBars(private val context: Context, private val onHold: PendingInt
                 )
                 val value = draw(addComponentWidthValue(), addComponentHeightValue())
                 buffer.createTextFromFloat(text, value, 2, 0, Rc.TextFromFloat.PAD_PRE_NONE)
+                if (onMove != null) {
+                    val reported = addNamedFloat("reported", initial)
+                    onceIf(Rc.Condition.NEQ, value, reported) {
+                        addAction(
+                            HostAction(ID_MOVE, text),
+                            ValueFloatExpressionChange(Utils.idFromNan(reported), Utils.idFromNan(value)),
+                        )
+                    }
+                }
                 endCanvas()
             }
         }
-        val drawing = RemoteViews.DrawInstructions.Builder(listOf(writer.encodeToByteArray())).build()
-        return RemoteViews(drawing).apply {
+        return writer.toViews {
             setOnClickPendingIntent(ID_HOLD, onHold)
             setOnClickPendingIntent(ID_RELEASE, onRelease)
+            onMove?.let { setOnClickPendingIntent(ID_MOVE, it) }
         }
     }
+
+    /** Runs [actions] with every frame for which the condition holds, so they have to end it themselves. */
+    private fun RemoteComposeWriterAndroid.onceIf(condition: Byte, a: Float, b: Float, actions: () -> Unit) {
+        conditionalOperations(condition, a, b)
+        startRunActions()
+        actions()
+        endRunActions()
+        endConditionalOperations()
+    }
+
+    private fun writer(): RemoteComposeWriterAndroid {
+        val metrics = context.resources.displayMetrics
+        return RemoteComposeWriterAndroid(
+            CreationDisplayInfo(metrics.widthPixels, metrics.heightPixels, metrics.densityDpi),
+            null,
+            RcPlatformProfiles.WIDGETS_V7,
+        )
+    }
+
+    private fun RemoteComposeWriterAndroid.toViews(actions: RemoteViews.() -> Unit): RemoteViews =
+        RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(encodeToByteArray())).build()).apply(actions)
 
     private fun RemoteComposeWriterAndroid.expression(vararg value: Float): Float = floatExpression(*value)
 
@@ -144,9 +212,12 @@ class PanelDragBars(private val context: Context, private val onHold: PendingInt
         private const val MIN_VERSION = 7L
         private const val ID_HOLD = 1
         private const val ID_RELEASE = 2
+        private const val ID_MOVE = 3
+        private const val ID_DRAWN = 4
         private const val THUMB_SECONDS = 0.2f
         private const val COLOR_ON = 0xFFFCFCFF.toInt()
         private const val COLOR_ICON = 0xFFFFFFFF.toInt()
+        private const val COLOR_ICON_VOLUME = 0xFF8E8E93.toInt()
         private const val COLOR_ICON_ON = 0xFF1E88F0.toInt()
 
         private val ADD = Rc.FloatExpression.ADD
