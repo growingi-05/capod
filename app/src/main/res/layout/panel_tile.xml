@@ -1,36 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The check box is the whole tile, so the quick settings change its look themselves on a tap. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/panel_tile_cell"
     android:layout_width="0dp"
-    android:layout_height="46dp"
+    android:layout_height="wrap_content"
     android:layout_weight="1"
-    android:paddingHorizontal="4dp">
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
 
+    <!-- The icon belongs to the check box, so the quick settings color it themselves on a tap. -->
     <CheckBox
         android:id="@+id/panel_tile"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_width="62dp"
+        android:layout_height="62dp"
         android:background="@drawable/panel_tile"
         android:button="@null"
-        android:ellipsize="end"
-        android:gravity="center_vertical|start"
-        android:maxLines="2"
+        android:drawableTint="@color/panel_icon"
+        android:gravity="top|center_horizontal"
         android:minWidth="0dp"
         android:minHeight="0dp"
-        android:paddingStart="47dp"
-        android:paddingTop="0dp"
-        android:paddingEnd="10dp"
-        android:paddingBottom="0dp"
-        android:textColor="@color/panel_tile_text"
-        android:textSize="14sp" />
+        android:paddingStart="0dp"
+        android:paddingTop="19dp"
+        android:paddingEnd="0dp"
+        android:paddingBottom="0dp" />
 
-    <ImageView
-        android:id="@+id/panel_tile_icon"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_gravity="center_vertical|start"
-        android:layout_marginStart="7dp"
+    <TextView
+        android:id="@+id/panel_tile_label"
+        android:layout_width="wrap_content"
+        android:layout_height="20dp"
+        android:layout_marginTop="5dp"
+        android:ellipsize="end"
+        android:gravity="center"
         android:importantForAccessibility="no"
-        android:padding="6dp" />
-</FrameLayout>
+        android:maxLines="1"
+        android:textColor="#D9FFFFFF"
+        android:textSize="12sp" />
+</LinearLayout>

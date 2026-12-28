@@ -76,8 +76,6 @@ class QuickPanelDetailTest : BaseTest() {
 
     private fun View.all(id: Int) = all().filter { it.id == id }
 
-    private fun lastBroadcast() = shadowOf(context as android.app.Application).broadcastIntents.last().action
-
     /** The action together with what the quick settings add to it, as the receiver reads it. */
     private fun lastActions(count: Int) = shadowOf(context as android.app.Application).broadcastIntents.takeLast(count)
         .mapNotNull { intent ->
@@ -108,7 +106,7 @@ class QuickPanelDetailTest : BaseTest() {
     }
 
     @Test
-    fun `modes, switches and presets change at once and do what they say`() {
+    fun `modes and switches change at once and do what they say`() {
         val content = content()
         val view = show(content)
         val current = content.modes.indexOfFirst { it.isSelected }
@@ -121,17 +119,13 @@ class QuickPanelDetailTest : BaseTest() {
         lastActions(2) shouldBe listOf(QuickPanelAction.Mode(content.modes[other].mode))
 
         // Twice without an update in between
-        val equalizer = view.all(R.id.panel_tile)[0] as CompoundButton
+        val equalizer = view.all(R.id.panel_tile)[1] as CompoundButton
         equalizer.isChecked shouldBe true
         equalizer.performClick()
         equalizer.isChecked shouldBe false
         lastActions(1) shouldBe listOf(QuickPanelAction.Toggle(Control.EQUALIZER, false))
         equalizer.performClick()
         lastActions(1) shouldBe listOf(QuickPanelAction.Toggle(Control.EQUALIZER, true))
-
-        content.presets.count { it.isSelected } shouldBe 1
-        view.all(R.id.panel_preset).last().performClick()
-        lastBroadcast() shouldBe QuickPanelActionReceiver.intent(context, QuickPanelAction.Preset(null)).action
     }
 
     @Test
@@ -139,11 +133,18 @@ class QuickPanelDetailTest : BaseTest() {
         val view = show(content(isEqOn = false, isPro = false))
         val app = shadowOf(context as android.app.Application)
 
-        view.all(R.id.panel_preset).shouldBeEmpty()
-        view.all(R.id.panel_tile)[0].performClick()
-        app.nextStartedActivity.component?.className shouldBe MainActivity::class.java.name
         view.all(R.id.panel_tile)[1].performClick()
+        app.nextStartedActivity.component?.className shouldBe MainActivity::class.java.name
+        view.all(R.id.panel_tile)[0].performClick()
         app.nextStartedActivity.component?.className shouldBe QuickPanelActivity::class.java.name
+    }
+
+    @Test
+    fun `only the four most useful switches are shown`() {
+        val toggles = Control.entries.map { QuickControls.Toggle(it, false) }
+        val state = QuickPanelController.State(QuickControls.State(MockPodDataProvider.dualPodFullyLoaded(), toggles))
+        QuickPanelDetail.contentFor(context, state, isPro = true).tiles.map { it.control } shouldBe
+                listOf(Control.HEART_RATE, Control.CONVERSATION, Control.LIVE_LISTEN, Control.SLEEP)
     }
 
     @Test

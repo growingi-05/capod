@@ -759,5 +759,8 @@
     <string name="quick_panel_open_action">Controls</string>
     <string name="quick_panel_details_action">Details</string>
     <string name="quick_panel_connect_action">Connect</string>
+    <string name="quick_panel_battery_left">Left %s</string>
+    <string name="quick_panel_battery_right">Right %s</string>
+    <string name="quick_panel_battery_case">Case %s</string>
     <string name="quick_panel_volume_label">Volume</string>
 </resources>

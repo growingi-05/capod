@@ -48,7 +48,6 @@ class QuickPanelActionReceiver : BroadcastReceiver() {
         is QuickPanelAction.Volume -> null.also { controller.setVolume(action.step / QuickPanelDetail.VOLUME_STEPS.toFloat()) }
         is QuickPanelAction.Mode -> null.also { controller.setMode(action.mode) }
         is QuickPanelAction.Toggle -> controller.setControl(action.control, action.isOn)
-        is QuickPanelAction.Preset -> controller.setPreset(action.preset)
         QuickPanelAction.Connect -> controller.connect()
     }
 

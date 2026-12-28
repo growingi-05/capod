@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Reaches far beyond the step's own start; the bar around it cuts that off. -->
+<!-- Reaches far below the step itself; the bar around it cuts that off. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true">
-        <inset android:insetLeft="-800dp">
+        <inset android:insetBottom="-800dp">
             <shape>
                 <solid android:color="#FFFCFCFF" />
-                <corners android:radius="24dp" />
             </shape>
         </inset>
     </item>
