@@ -107,6 +107,8 @@ fun SupportScreenHost(vm: SupportViewModel = hiltViewModel()) {
                     }
                     context.startActivity(intent)
                 }
+
+                is SupportViewModel.Event.Share -> context.startActivity(event.intent)
             }
         }
     }
@@ -190,6 +192,7 @@ fun SupportScreenHost(vm: SupportViewModel = hiltViewModel()) {
             onDeleteSession = { id -> dialog = SupportDialog.DeleteSession(id) },
             onStopRecording = { vm.onDebugLogToggle() },
             onClearLogs = { dialog = SupportDialog.ClearLogs },
+            onExportShade = { vm.exportShadeCode() },
         )
     }
 }
@@ -208,6 +211,7 @@ fun SupportScreen(
     onDeleteSession: (String) -> Unit,
     onStopRecording: () -> Unit,
     onClearLogs: () -> Unit,
+    onExportShade: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -297,6 +301,16 @@ fun SupportScreen(
                         Icons.TwoTone.BugReport
                     },
                     onClick = onDebugLogToggle,
+                )
+            }
+            item {
+                SettingsBaseItem(
+                    title = stringResource(R.string.support_shade_export_label),
+                    subtitle = stringResource(
+                        if (state.isExportingShade) R.string.support_shade_export_running else R.string.support_shade_export_desc
+                    ),
+                    icon = Icons.TwoTone.BugReport,
+                    onClick = onExportShade,
                 )
             }
             if (state.sessions.isNotEmpty()) {
@@ -533,5 +547,6 @@ private fun SupportScreenPreview() = PreviewWrapper {
         onDeleteSession = {},
         onStopRecording = {},
         onClearLogs = {},
+        onExportShade = {},
     )
 }

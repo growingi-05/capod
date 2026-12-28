@@ -63,6 +63,7 @@
 
     <!-- Tell music apps from games (MusicSessionControl) and find the camera apps (CameraRemoteService) -->
     <queries>
+        <package android:name="com.android.systemui" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
