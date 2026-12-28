@@ -1,6 +1,7 @@
 package eu.darken.capod.main.ui.quickpanel
 
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
+import kotlin.math.roundToInt
 
 /** A tap in the panel that the quick settings show, as the text that fits in an intent's action. */
 sealed interface QuickPanelAction {
@@ -11,17 +12,39 @@ sealed interface QuickPanelAction {
     data class Toggle(val control: QuickControls.Control, val isOn: Boolean) : QuickPanelAction
     data object Connect : QuickPanelAction
 
+    /** A finger is on one of the [PanelDragBars]. */
+    data object Hold : QuickPanelAction
+
+    /** The finger left the volume bar, see [dragged]. */
+    data object VolumeDrag : QuickPanelAction
+
+    /** The finger left the bar with these [modes], see [dragged]. */
+    data class ModeDrag(val modes: List<AapSetting.AncMode.Value>) : QuickPanelAction
+
     fun serialize(): String = when (this) {
         is Volume -> "volume/$step"
         is Mode -> "mode/${mode.name}"
         is Toggle -> "toggle/${control.name}/$isOn"
         Connect -> "connect"
+        Hold -> "hold"
+        VolumeDrag -> "volumedrag"
+        is ModeDrag -> "modedrag/${modes.joinToString(",") { it.name }}"
     }
 
     /** After a tap on something with a state. Null if there is nothing to do: choosing one also unchecks another. */
     fun switched(isChecked: Boolean): QuickPanelAction? = when (this) {
         is Toggle -> copy(isOn = isChecked)
         else -> takeIf { isChecked }
+    }
+
+    /** What a drag comes down to, given where it ended. Null if that is nowhere. */
+    fun dragged(value: String?): QuickPanelAction? {
+        val position = value?.trim()?.toFloatOrNull()?.takeIf { it.isFinite() }?.roundToInt()
+        return when (this) {
+            VolumeDrag -> position?.let { Volume(it.coerceIn(0, QuickPanelDetail.VOLUME_STEPS)) }
+            is ModeDrag -> position?.let { modes.getOrNull(it) }?.let { Mode(it) }
+            else -> this
+        }
     }
 
     companion object {
@@ -35,6 +58,12 @@ sealed interface QuickPanelAction {
                     ?.let { Toggle(it, isOn = parts.getOrNull(2).toBoolean()) }
 
                 "connect" -> Connect
+                "hold" -> Hold
+                "volumedrag" -> VolumeDrag
+                "modedrag" -> ModeDrag(
+                    value.split(',').mapNotNull { name -> AapSetting.AncMode.Value.entries.firstOrNull { it.name == name } }
+                )
+
                 else -> null
             }
         }

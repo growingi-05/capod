@@ -57,7 +57,7 @@ abstract class DetailTileService : TileService() {
 
     /**
      * Not tied to listening: the tiles are hidden behind the open panel, and may be told to stop then. Instead it
-     * ends when an update goes unanswered, because then the panel is closed.
+     * ends when updates go unanswered, because then the panel is closed.
      */
     private fun keepUpdated() {
         if (updateJob?.isActive == true) return
@@ -65,7 +65,11 @@ abstract class DetailTileService : TileService() {
             withTimeoutOrNull(MAX_OPEN_MS) {
                 merge(panelDetail.content.filter { it != shownContent }, panelDetail.taps)
                     .throttleLatest(300)
-                    .first { !updateDetailView() }
+                    .first {
+                        panelDetail.awaitRelease()
+                        // Twice: missing one while the earbuds connect would leave the panel at that forever.
+                        !updateDetailView() && !updateDetailView()
+                    }
             }
             log(TAG) { "Detail view is closed" }
         }

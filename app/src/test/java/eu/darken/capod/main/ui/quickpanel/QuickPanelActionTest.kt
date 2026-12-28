@@ -10,7 +10,12 @@ class QuickPanelActionTest : BaseTest() {
 
     @Test
     fun `every action survives the trip through an intent`() {
-        val actions = listOf(QuickPanelAction.Connect) +
+        val actions = listOf(
+            QuickPanelAction.Connect,
+            QuickPanelAction.Hold,
+            QuickPanelAction.VolumeDrag,
+            QuickPanelAction.ModeDrag(AapSetting.AncMode.Value.entries),
+        ) +
                 (0..QuickPanelDetail.VOLUME_STEPS).map { QuickPanelAction.Volume(it) } +
                 AapSetting.AncMode.Value.entries.map { QuickPanelAction.Mode(it) } +
                 QuickControls.Control.entries.flatMap {
@@ -26,5 +31,19 @@ class QuickPanelActionTest : BaseTest() {
         listOf("", "volume/", "mode/LOUD", "toggle/NOPE/true", "other").forEach {
             withClue(it) { QuickPanelAction.parse(it) shouldBe null }
         }
+    }
+
+    @Test
+    fun `a drag ends at what was under the finger`() {
+        val modes = listOf(AapSetting.AncMode.Value.OFF, AapSetting.AncMode.Value.ADAPTIVE)
+        QuickPanelAction.VolumeDrag.dragged(" 7") shouldBe QuickPanelAction.Volume(7)
+        QuickPanelAction.VolumeDrag.dragged("99") shouldBe QuickPanelAction.Volume(QuickPanelDetail.VOLUME_STEPS)
+        QuickPanelAction.ModeDrag(modes).dragged("1") shouldBe QuickPanelAction.Mode(AapSetting.AncMode.Value.ADAPTIVE)
+
+        listOf(null, "", "NaN", "x").forEach { QuickPanelAction.VolumeDrag.dragged(it) shouldBe null }
+        listOf(null, "-1", "2").forEach { QuickPanelAction.ModeDrag(modes).dragged(it) shouldBe null }
+
+        // Everything else has no position.
+        QuickPanelAction.Connect.dragged(null) shouldBe QuickPanelAction.Connect
     }
 }

@@ -205,6 +205,8 @@ dependencies {
     // ✅ Compose Animation (팝업 애니메이션을 위해 필수)
     implementation(platform("androidx.compose:compose-bom:${Versions.Compose.bom}"))
     implementation("androidx.compose.animation:animation")
+    // Bars to drag inside RemoteViews, only used by PanelDragBars
+    implementation("androidx.compose.remote:remote-creation-android:1.0.0-alpha26")
     addTesting()
 
     "gplayImplementation"("com.android.billingclient:billing:8.3.0")

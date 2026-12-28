@@ -24,14 +24,18 @@ import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.ble.formatBatteryPercent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -54,6 +58,7 @@ class QuickPanelDetail @Inject constructor(
         val volume: Int,
         val battery: String? = null,
         val isConnected: Boolean = false,
+        val isConnecting: Boolean = false,
         val modes: List<Mode> = emptyList(),
         val tiles: List<Tile> = emptyList(),
         val isPro: Boolean = false,
@@ -62,8 +67,23 @@ class QuickPanelDetail @Inject constructor(
     data class Mode(val mode: AapSetting.AncMode.Value, val isSelected: Boolean)
     data class Tile(val control: QuickControls.Control, val isOn: Boolean, val detail: String?)
 
-    val content: Flow<Content> = combine(controller.state, upgradeRepo.proFeaturesEnabled) { state, isPro ->
-        contentFor(context, state, isPro)
+    private val connectTaps = MutableStateFlow(0)
+
+    /** For a while after a tap on connect, because nothing else says whether that is getting anywhere. */
+    private val isConnectTapped: Flow<Boolean> = connectTaps.transformLatest { count ->
+        if (count > 0) {
+            emit(true)
+            delay(CONNECT_TIMEOUT_MS)
+        }
+        emit(false)
+    }
+
+    val content: Flow<Content> = combine(
+        controller.state,
+        upgradeRepo.proFeaturesEnabled,
+        isConnectTapped,
+    ) { state, isPro, isConnectTapped ->
+        contentFor(context, state, isPro, isConnectTapped)
     }.distinctUntilChanged().shareIn(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000, replayExpirationMillis = 0), replay = 1)
 
     private val _taps = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -73,6 +93,23 @@ class QuickPanelDetail @Inject constructor(
 
     fun onTap() {
         _taps.tryEmit(Unit)
+    }
+
+    fun onConnect() = connectTaps.update { it + 1 }
+
+    private val isHeld = MutableStateFlow(false)
+
+    fun onHold() {
+        isHeld.value = true
+    }
+
+    fun onRelease() {
+        isHeld.value = false
+    }
+
+    /** A new view would take a bar away from under the finger. Not forever, in case the release got lost. */
+    suspend fun awaitRelease() {
+        if (withTimeoutOrNull(HOLD_TIMEOUT_MS) { isHeld.first { !it } } == null) onRelease()
     }
 
     /** Blocks, but not for long: the quick settings wait for the answer. */
@@ -86,7 +123,27 @@ class QuickPanelDetail @Inject constructor(
      */
     @RequiresApi(Build.VERSION_CODES.S)
     fun viewsFor(content: Content): RemoteViews = RemoteViews(context.packageName, R.layout.panel_detail).apply {
-        // Remote views have no slider, so the bar is a row of steps to tap.
+        val dragBars = if (PanelDragBars.isSupported(context)) PanelDragBars(context, onHold = drag(QuickPanelAction.Hold)) else null
+        setViewVisibility(R.id.panel_volume, if (dragBars == null) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.panel_modes, if (dragBars == null) View.VISIBLE else View.GONE)
+        if (dragBars != null) {
+            addView(
+                R.id.panel_volume_drag,
+                dragBars.volume(VOLUME_STEPS, content.volume.coerceIn(0, VOLUME_STEPS), drag(QuickPanelAction.VolumeDrag)),
+            )
+            if (content.modes.isNotEmpty()) {
+                addView(
+                    R.id.panel_modes_drag,
+                    dragBars.choice(
+                        icons = content.modes.map { it.mode.iconDrawableRes() },
+                        selected = content.modes.indexOfFirst { it.isSelected },
+                        onRelease = drag(QuickPanelAction.ModeDrag(content.modes.map { it.mode })),
+                    ),
+                )
+            }
+        }
+
+        // Without a slider the bar is a row of steps to tap.
         VOLUME_IDS.forEachIndexed { step, id ->
             setContentDescription(id, "${context.getString(R.string.quick_panel_volume_label)} ${step * 100 / VOLUME_STEPS}%")
             setOnCheckedChangeResponse(id, switchTo(QuickPanelAction.Volume(step)))
@@ -119,12 +176,30 @@ class QuickPanelDetail @Inject constructor(
             })
         }
 
-        setTextViewText(R.id.panel_battery, content.battery)
-        setViewVisibility(R.id.panel_battery, if (content.battery == null) View.GONE else View.VISIBLE)
-        setViewVisibility(R.id.panel_modes, if (content.modes.isEmpty()) View.GONE else View.VISIBLE)
-        setViewVisibility(R.id.panel_mode_labels, if (content.modes.isEmpty()) View.GONE else View.VISIBLE)
+        setViewVisibility(R.id.panel_connected, if (content.isConnected) View.VISIBLE else View.GONE)
         setViewVisibility(R.id.panel_disconnected, if (content.isConnected) View.GONE else View.VISIBLE)
-        setViewVisibility(R.id.panel_connect, if (content.title == null) View.GONE else View.VISIBLE)
+        listOf(R.id.panel_battery, R.id.panel_disconnected_battery).forEach { id ->
+            setTextViewText(id, content.battery)
+            setViewVisibility(id, if (content.battery == null) View.GONE else View.VISIBLE)
+        }
+        val hasModes = if (content.modes.isEmpty()) View.GONE else View.VISIBLE
+        setViewVisibility(R.id.panel_mode_bar, hasModes)
+        setViewVisibility(R.id.panel_mode_labels, hasModes)
+        setTextViewText(
+            R.id.panel_status,
+            context.getString(
+                if (content.isConnecting) R.string.anc_widget_aap_connecting_label else R.string.anc_widget_aap_not_connected_label
+            ),
+        )
+        setViewVisibility(
+            R.id.panel_connect,
+            when {
+                content.title == null -> View.GONE
+                // Keeps its place, so that nothing jumps.
+                content.isConnecting -> View.INVISIBLE
+                else -> View.VISIBLE
+            },
+        )
         setOnClickPendingIntent(R.id.panel_connect, action(QuickPanelAction.Connect))
     }
 
@@ -172,13 +247,18 @@ class QuickPanelDetail @Inject constructor(
 
     /** Mutable, for the quick settings to add whether it was switched on or off, see [QuickPanelAction.switched]. */
     @RequiresApi(Build.VERSION_CODES.S)
-    private fun switchTo(action: QuickPanelAction) = RemoteViews.RemoteResponse.fromPendingIntent(
-        PendingIntent.getBroadcast(
-            context,
-            0,
-            QuickPanelActionReceiver.intent(context, action),
-            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+    private fun switchTo(action: QuickPanelAction) = RemoteViews.RemoteResponse.fromPendingIntent(mutable(action))
+
+    /** Mutable, for the quick settings to add where the finger was, see [QuickPanelAction.dragged]. */
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun drag(action: QuickPanelAction) = mutable(action)
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun mutable(action: QuickPanelAction): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        0,
+        QuickPanelActionReceiver.intent(context, action),
+        PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
     private fun activity(intent: Intent): PendingIntent = PendingIntent.getActivity(context, 0, intent, PENDING_INTENT_FLAGS)
@@ -192,6 +272,8 @@ class QuickPanelDetail @Inject constructor(
         private const val FIRST_CONTENT_TIMEOUT_MS = 1_500L
         private const val PENDING_INTENT_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         private const val TAP_SETTLE_MS = 1_500L
+        private const val HOLD_TIMEOUT_MS = 10_000L
+        private const val CONNECT_TIMEOUT_MS = 15_000L
 
         @VisibleForTesting
         internal val VOLUME_IDS = listOf(
@@ -216,7 +298,12 @@ class QuickPanelDetail @Inject constructor(
         )
 
         @VisibleForTesting
-        internal fun contentFor(context: Context, state: QuickPanelController.State, isPro: Boolean): Content {
+        internal fun contentFor(
+            context: Context,
+            state: QuickPanelController.State,
+            isPro: Boolean,
+            isConnectTapped: Boolean = false,
+        ): Content {
             val controls = state.controls
             val eq = controls.device?.customEq
             return Content(
@@ -224,6 +311,7 @@ class QuickPanelDetail @Inject constructor(
                 volume = (state.volume * VOLUME_STEPS).roundToInt(),
                 battery = controls.device?.battery(context),
                 isConnected = controls.isConnected,
+                isConnecting = !controls.isConnected && (isConnectTapped || controls.device?.isSystemConnected == true),
                 modes = controls.modes.map { Mode(it, isSelected = it == controls.currentMode) },
                 tiles = controls.toggles.sortedBy { TILE_ORDER.indexOf(it.control) }.take(MAX_TILES).map { toggle ->
                     Tile(

@@ -148,9 +148,10 @@ class QuickPanelDetailTest : BaseTest() {
     }
 
     @Test
-    fun `without a connection only the volume and the connect button are left`() {
+    fun `without a connection only the state and the connect button are left`() {
         val view = show(content(MockPodDataProvider.dualPodMonitored()))
         view.all(R.id.panel_tile).shouldBeEmpty()
+        view.findViewById<View>(R.id.panel_connected).visibility shouldBe View.GONE
         view.findViewById<View>(R.id.panel_disconnected).visibility shouldBe View.VISIBLE
         view.findViewById<View>(R.id.panel_connect).visibility shouldBe View.VISIBLE
 
@@ -158,5 +159,22 @@ class QuickPanelDetailTest : BaseTest() {
         noDevice.findViewById<View>(R.id.panel_connect).visibility shouldBe View.GONE
         noDevice.all().filterIsInstance<TextView>().map { it.text.toString() } shouldContain
                 context.getString(R.string.anc_widget_aap_not_connected_label)
+    }
+
+    @Test
+    fun `it says so while the earbuds connect, and shows everything once they are`() {
+        val device = MockPodDataProvider.dualPodMonitored()
+        content(device).isConnecting shouldBe false
+        val connecting = content(device.copy(isSystemConnected = true))
+        connecting.isConnecting shouldBe true
+
+        val view = show(connecting)
+        view.findViewById<TextView>(R.id.panel_status).text shouldBe context.getString(R.string.anc_widget_aap_connecting_label)
+        view.findViewById<View>(R.id.panel_connect).visibility shouldBe View.INVISIBLE
+
+        content().isConnecting shouldBe false
+        val connected = show(content())
+        connected.findViewById<View>(R.id.panel_connected).visibility shouldBe View.VISIBLE
+        connected.findViewById<View>(R.id.panel_disconnected).visibility shouldBe View.GONE
     }
 }
