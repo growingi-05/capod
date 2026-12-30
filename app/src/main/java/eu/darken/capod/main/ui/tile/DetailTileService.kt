@@ -13,8 +13,10 @@ import eu.darken.capod.main.ui.quickpanel.QuickPanelScreen
 import eu.darken.capod.main.ui.quickpanel.toIntent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,8 +32,11 @@ abstract class DetailTileService : TileService() {
     @Inject lateinit var panelDetail: QuickPanelDetail
     @Inject lateinit var panelScreen: QuickPanelScreen
     @Inject lateinit var panelController: QuickPanelController
+    @Inject lateinit var tileUpdater: DetailTileUpdater
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    @Volatile private var loadingJob: Job? = null
 
     override fun onDestroy() {
         serviceScope.cancel()
@@ -47,7 +52,13 @@ abstract class DetailTileService : TileService() {
     open fun semGetDetailView(): RemoteViews? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         // Without a view the quick settings take holding the tile for a tap, so there is always one when they open.
-        return panelScreen.views()
+        return panelScreen.views().also {
+            // They remember it, so not for longer than needed.
+            if (panelScreen.isLoading && loadingJob?.isActive != true) loadingJob = serviceScope.launch {
+                panelDetail.content.first()
+                tileUpdater.update()
+            }
+        }
     }
 
     @Keep

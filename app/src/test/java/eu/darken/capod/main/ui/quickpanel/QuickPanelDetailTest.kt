@@ -140,6 +140,16 @@ class QuickPanelDetailTest : BaseTest() {
     }
 
     @Test
+    fun `the heart rate opens its own popup, whether it is on or not`() {
+        listOf(false, true).forEach { isOn ->
+            val view = show(content().copy(tiles = listOf(QuickPanelDetail.Tile(Control.HEART_RATE, isOn, null))))
+            view.all(R.id.panel_tile).first().performClick()
+            val started = shadowOf(context as android.app.Application).nextStartedActivity
+            started.component?.className shouldBe eu.darken.capod.main.ui.heartrate.HeartRatePopUpActivity::class.java.name
+        }
+    }
+
+    @Test
     fun `only the four most useful switches are shown`() {
         val toggles = Control.entries.map { QuickControls.Toggle(it, false) }
         val state = QuickPanelController.State(QuickControls.State(MockPodDataProvider.dualPodFullyLoaded(), toggles))

@@ -17,7 +17,6 @@ class QuickPanelScreenTest : BaseTest() {
                 every { currentContent() } answers { current }
                 every { viewsFor(any()) } answers { mockk() }
             },
-            reopener = mockk(relaxed = true),
         )
         val first = screen.views()
         screen.views() shouldBeSameInstanceAs first

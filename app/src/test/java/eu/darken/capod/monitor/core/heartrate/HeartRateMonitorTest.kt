@@ -41,7 +41,9 @@ class HeartRateMonitorTest : BaseTest() {
             listOf(PodDevice(profileId = "profile", ble = null, aap = all[address], profileAddress = address))
         }
     }
-    private val monitor = HeartRateMonitor(deviceMonitor, aapManager, timeSource)
+    private val recorder = mockk<HealthConnectRecorder>(relaxed = true)
+
+    private val monitor = HeartRateMonitor(deviceMonitor, aapManager, timeSource, recorder)
 
     private fun aapState(
         serviceId: Int? = 20,

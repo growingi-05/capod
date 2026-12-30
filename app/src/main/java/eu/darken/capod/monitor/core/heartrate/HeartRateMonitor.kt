@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -37,6 +38,7 @@ class HeartRateMonitor @Inject constructor(
     private val deviceMonitor: DeviceMonitor,
     private val aapManager: AapConnectionManager,
     private val timeSource: TimeSource,
+    private val recorder: HealthConnectRecorder,
 ) {
 
     sealed interface State {
@@ -68,6 +70,7 @@ class HeartRateMonitor @Inject constructor(
             }
         }
         .distinctUntilChanged()
+        .onEach { if (it is State.Reading) recorder.add(it.bpm, it.at) }
 
     private fun PodDevice?.toCondition(): Condition {
         val address = this?.address

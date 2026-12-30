@@ -1,8 +1,6 @@
 package eu.darken.capod.main.ui.settings.general
 
-import android.content.Intent
 import android.os.Build
-import android.provider.Settings
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -12,7 +10,6 @@ import androidx.compose.material.icons.twotone.BatteryStd
 import androidx.compose.material.icons.twotone.BlurOn
 import androidx.compose.material.icons.twotone.Contrast
 import androidx.compose.material.icons.twotone.DarkMode
-import androidx.compose.material.icons.twotone.Dashboard
 import androidx.compose.material.icons.twotone.FilterList
 import androidx.compose.material.icons.automirrored.twotone.Message
 import androidx.compose.material.icons.twotone.Notifications
@@ -31,11 +28,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import eu.darken.capod.BuildConfig
 import eu.darken.capod.R
 import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
@@ -102,11 +96,6 @@ fun GeneralSettingsScreen(
 
     val isMaterialYouActive = state.themeState.style == ThemeStyle.MATERIAL_YOU &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-
-    val context = LocalContext.current
-    // Only Samsung's quick settings have that popup.
-    val isReopenOffered = BuildConfig.WITH_EXTRAS && Build.MANUFACTURER.equals("samsung", ignoreCase = true) &&
-            booleanResource(R.bool.quick_panel_detail_supported)
 
     Scaffold(
         modifier = modifier,
@@ -195,16 +184,6 @@ fun GeneralSettingsScreen(
                         subtitle = stringResource(R.string.settings_popup_glass_description),
                         checked = state.isPopUpGlassEnabled,
                         onCheckedChange = onPopUpGlassChanged,
-                    )
-                }
-            }
-            if (isReopenOffered) {
-                item {
-                    SettingsBaseItem(
-                        icon = Icons.TwoTone.Dashboard,
-                        title = stringResource(R.string.quick_panel_reopen_label),
-                        subtitle = stringResource(R.string.quick_panel_reopen_description),
-                        onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
                     )
                 }
             }

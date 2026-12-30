@@ -11,21 +11,22 @@ import javax.inject.Singleton
 
 /**
  * The view for the quick settings. One UI 9 shows the one from when the panel opened until it is closed: there is no
- * way for an app to replace it, see [QuickPanelReopener].
+ * way for an app to replace it.
  */
 @Singleton
 class QuickPanelScreen @Inject constructor(
     private val detail: QuickPanelDetail,
-    private val reopener: QuickPanelReopener,
 ) {
 
     private var last: Pair<QuickPanelDetail.Content, RemoteViews>? = null
+
+    /** Whether the last view had nothing to show yet. */
+    val isLoading: Boolean get() = synchronized(this) { last?.first?.isLoading == true }
 
     /** Asked for with every frame while the panel opens, so the same content gets the same view. */
     @RequiresApi(Build.VERSION_CODES.S)
     fun views(): RemoteViews {
         val content = detail.currentContent() ?: QuickPanelDetail.Content(title = null, volume = 0, isLoading = true)
-        reopener.onServed(content)
         return synchronized(this) {
             last?.takeIf { it.first == content }?.second ?: detail.viewsFor(content).also {
                 log(TAG, INFO) { "Serving $content" }

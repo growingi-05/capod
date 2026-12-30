@@ -21,6 +21,7 @@ import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.main.ui.components.iconDrawableRes
 import eu.darken.capod.main.ui.components.shortLabelRes
 import eu.darken.capod.main.ui.equalizer.matchingPreset
+import eu.darken.capod.main.ui.heartrate.HeartRatePopUpActivity
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.ble.formatBatteryPercent
@@ -63,7 +64,9 @@ class QuickPanelDetail @Inject constructor(
         val isPro: Boolean = false,
         /** Nothing is known yet. */
         val isLoading: Boolean = false,
-    )
+    ) {
+        fun withoutReadings() = copy(tiles = tiles.map { it.copy(reading = null) })
+    }
 
     data class Mode(val mode: AapSetting.AncMode.Value, val isSelected: Boolean)
     data class Tile(
@@ -225,6 +228,11 @@ class QuickPanelDetail @Inject constructor(
         setOnCheckedChangeResponse(
             R.id.panel_tile,
             when {
+                // The panel can't show how the pulse goes on, so that has a popup of its own.
+                tile.control == QuickControls.Control.HEART_RATE -> RemoteViews.RemoteResponse.fromPendingIntent(
+                    activity(HeartRatePopUpActivity.intent(context))
+                )
+
                 // The microphone can only be opened by something on screen.
                 tile.control == QuickControls.Control.LIVE_LISTEN && turnOn -> RemoteViews.RemoteResponse.fromPendingIntent(
                     activity(QuickPanelActivity.intent(context, startLiveListen = true))

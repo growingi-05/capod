@@ -588,7 +588,7 @@
     <string name="heart_rate_min_label">최저</string>
     <string name="heart_rate_average_label">평균</string>
     <string name="heart_rate_max_label">최고</string>
-    <string name="heart_rate_not_medical_notice">참고용이며 의료 목적으로 쓸 수 없습니다. 값은 저장되지 않고, 이 화면을 나가면 측정이 멈춥니다. 계속 측정하려면 빠른설정에서 심박수를 켜세요.</string>
+    <string name="heart_rate_not_medical_notice">참고용이며 의료 목적으로 쓸 수 없습니다. 위에서 켜지 않으면 값은 저장되지 않고, 이 화면을 나가면 측정이 멈춥니다. 계속 측정하려면 빠른설정에서 심박수를 켜세요.</string>
     <string name="live_listen_title">실시간 듣기</string>
     <string name="live_listen_nav_description">휴대폰 마이크 소리를 에어팟으로 듣습니다</string>
     <string name="live_listen_description">듣고 싶은 곳 가까이에 휴대폰을 두세요. 끌 때까지 휴대폰 마이크 소리가 에어팟으로 나옵니다.</string>
@@ -642,8 +642,6 @@
     <string name="quick_panel_battery_case">케이스 %s</string>
     <string name="quick_panel_volume_label">음량</string>
     <string name="quick_panel_loading_label">확인 중…</string>
-    <string name="quick_panel_reopen_label">빠른설정 팝업 다시 열기</string>
-    <string name="quick_panel_reopen_description">빠른설정 팝업이 열린 채로 에어팟이 연결되면, 팝업을 닫았다가 다시 열어 제어 화면을 보여줍니다. 접근성 설정의 설치된 앱에서 CAPod 빠른설정 팝업을 켜야 합니다.</string>
-    <string name="quick_panel_reopen_service_label">CAPod 빠른설정 팝업</string>
-    <string name="quick_panel_reopen_service_description">CAPod의 빠른설정 팝업이 열린 채로 에어팟이 연결되면, 팝업을 닫았다가 다시 열어 제어 화면을 보여줍니다. 빠른설정 화면만 확인하며, 어떤 내용도 저장하거나 보내지 않습니다.</string>
+    <string name="heart_rate_health_connect_label">헬스 커넥트에 저장</string>
+    <string name="heart_rate_health_connect_description">삼성헬스 같은 건강 앱이 여기에서 심박수를 가져갈 수 있습니다. 측정하는 동안 약 1분마다 저장합니다.</string>
 </resources>

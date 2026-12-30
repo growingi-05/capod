@@ -79,9 +79,24 @@ fun PopUpContent(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     background: PopUpBackground = PopUpBackground.SOLID,
+) = PopUpCard(device.getLabel(LocalContext.current), onClose, modifier, background) {
+    val isDark = isSystemInDarkTheme()
+    // Device-specific content (AirPods 유닛 및 본체)
+    when {
+        device.hasDualPods -> DualPodContent(device, isDark)
+        device.model != PodModel.UNKNOWN -> SinglePodContent(device, isDark)
+    }
+}
+
+/** The card itself, with a [title] and a button to close it. */
+@Composable
+internal fun PopUpCard(
+    title: String,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    background: PopUpBackground = PopUpBackground.SOLID,
+    content: @Composable (textColor: Color) -> Unit,
 ) {
-    val context = LocalContext.current
-    
     // 다크모드 여부에 따른 색상 정의
     val isDark = isSystemInDarkTheme()
     val solidColor = if (isDark) Color(0xFF1C1C1E) else Color.White
@@ -131,7 +146,7 @@ fun PopUpContent(
                 ) {
                     // 기기 이름 (중앙 정렬)
                     Text(
-                        text = device.getLabel(context),
+                        text = title,
                         color = textColor,
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.SemiBold,
@@ -168,11 +183,7 @@ fun PopUpContent(
                 // 기기명과 에어팟 이미지 사이의 여백
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Device-specific content (AirPods 유닛 및 본체)
-                when {
-                    device.hasDualPods -> DualPodContent(device, isDark)
-                    device.model != PodModel.UNKNOWN -> SinglePodContent(device, isDark)
-                }
+                content(textColor)
             }
         }
     }

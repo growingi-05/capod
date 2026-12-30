@@ -111,6 +111,9 @@ class GeneralSettings @Inject constructor(
     /** See CameraRemote. */
     val isCameraRemoteEnabled = dataStore.createValue("reaction.press.camera.enabled", false)
 
+    /** See HealthConnectRecorder. */
+    val isHealthConnectEnabled = dataStore.createValue("heart_rate.health_connect.enabled", false)
+
     val liveListenGain = dataStore.createValue("live_listen.gain", 1.5f)
 
     val themeMode = dataStore.createValue(

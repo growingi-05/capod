@@ -12,7 +12,6 @@ import eu.darken.capod.main.ui.MainActivity
 import eu.darken.capod.main.ui.components.iconDrawableRes
 import eu.darken.capod.main.ui.components.shortLabel
 import eu.darken.capod.main.ui.quickpanel.QuickPanelController
-import eu.darken.capod.main.ui.quickpanel.QuickPanelReopener
 import eu.darken.capod.monitor.ui.lowestKnownPercent
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +33,6 @@ class QuickPanelTileService : DetailTileService() {
 
     @Inject lateinit var ancState: AncTileStateStore
     @Inject lateinit var ancSender: AncTileSendCoordinator
-    @Inject lateinit var panelReopener: QuickPanelReopener
 
     private var listenScope: CoroutineScope? = null
 
@@ -89,8 +87,10 @@ class QuickPanelTileService : DetailTileService() {
             if (device.hasDualPods) lowestKnownPercent(device.batteryLeft, device.batteryRight)
             else lowestKnownPercent(device.batteryHeadset)
         }?.let { "$it%" }
-        val label = panel.title(this) ?: getString(R.string.app_name)
-        val subtitle = when (anc) {
+        qsTile?.show(
+            context = this,
+            label = panel.title(this) ?: getString(R.string.app_name),
+            subtitle = when (anc) {
                 is AncTileState.Active -> listOfNotNull(mode?.shortLabel(this), percent).joinToString(" · ")
                 AncTileState.NotPro -> getString(R.string.common_upgrade_required_label)
                 AncTileState.PermissionRequired -> getString(R.string.tile_anc_subtitle_permission_required)
@@ -100,12 +100,7 @@ class QuickPanelTileService : DetailTileService() {
                 AncTileState.NotConnected -> getString(R.string.anc_widget_aap_not_connected_label)
                 AncTileState.NoAncSupport ->
                     if (panel.controls.isConnected) percent else getString(R.string.anc_widget_aap_not_connected_label)
-            }
-        panelReopener.onTileShown(label, subtitle)
-        qsTile?.show(
-            context = this,
-            label = label,
-            subtitle = subtitle,
+            },
             iconRes = mode?.iconDrawableRes() ?: R.drawable.ic_tile_earbuds,
             // Never unavailable: that would block holding the tile too.
             state = when {

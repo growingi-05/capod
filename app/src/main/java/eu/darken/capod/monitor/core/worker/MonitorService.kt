@@ -28,6 +28,7 @@ import eu.darken.capod.common.hasApiLevel
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.main.core.MonitorMode
 import eu.darken.capod.main.core.PermissionTool
+import eu.darken.capod.main.ui.tile.DetailTileUpdater
 import eu.darken.capod.main.ui.widget.WidgetManager
 import eu.darken.capod.main.ui.widget.widgetRefreshTriggers
 import eu.darken.capod.monitor.core.DeviceMonitor
@@ -109,6 +110,7 @@ class MonitorService : Service() {
     @Inject lateinit var batteryEstimator: BatteryEstimator
     @Inject lateinit var heartRateTracker: HeartRateTracker
     @Inject lateinit var widgetManager: WidgetManager
+    @Inject lateinit var detailTileUpdater: DetailTileUpdater
     @Inject @AppScope lateinit var appScope: CoroutineScope
 
     private val monitorScope = MonitorCoroutineScope()
@@ -469,6 +471,11 @@ class MonitorService : Service() {
             .catch { log(TAG, WARN) { "widgetRefresh failed:\n${it.asLog()}" } }
             .launchIn(monitorScope)
 
+        detailTileUpdater.monitor()
+            .setupCommonEventHandlers(TAG) { "detailTileUpdater" }
+            .catch { log(TAG, WARN) { "detailTileUpdater failed:\n${it.asLog()}" } }
+            .launchIn(monitorScope)
+
         log(TAG, VERBOSE) { "Monitor job is active" }
         monitorJob.join()
         log(TAG, VERBOSE) { "Monitor job quit" }
@@ -512,6 +519,12 @@ class MonitorService : Service() {
                 appScope.launch { widgetManager.refreshWidgets() }
             } catch (e: Exception) {
                 log(TAG, WARN) { "Failed to schedule final widget refresh: ${e.message}" }
+            }
+            // The same goes for what the quick settings remember.
+            try {
+                detailTileUpdater.update()
+            } catch (e: Exception) {
+                log(TAG, WARN) { "Failed to request a final tile update: ${e.message}" }
             }
         } else {
             log(TAG, WARN) { "onDestroy: Skipping notification cleanup, injection was incomplete." }

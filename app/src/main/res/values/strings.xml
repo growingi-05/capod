@@ -710,7 +710,7 @@
     <string name="heart_rate_min_label">Lowest</string>
     <string name="heart_rate_average_label">Average</string>
     <string name="heart_rate_max_label">Highest</string>
-    <string name="heart_rate_not_medical_notice">For your information only, not for medical use. Values are not saved and measuring stops when you leave this screen. To keep measuring, turn on Heart Rate in the quick settings.</string>
+    <string name="heart_rate_not_medical_notice">For your information only, not for medical use. Values are not saved unless you turn that on above, and measuring stops when you leave this screen. To keep measuring, turn on Heart Rate in the quick settings.</string>
     <string name="live_listen_title">Live Listen</string>
     <string name="live_listen_nav_description">Hear your phone\'s microphone on your AirPods</string>
     <string name="live_listen_description">Place your phone near what you want to hear. Its microphone plays on your AirPods until you turn this off.</string>
@@ -764,8 +764,6 @@
     <string name="quick_panel_battery_case">Case %s</string>
     <string name="quick_panel_volume_label">Volume</string>
     <string name="quick_panel_loading_label">Checking…</string>
-    <string name="quick_panel_reopen_label">Reopen the quick settings popup</string>
-    <string name="quick_panel_reopen_description">When the AirPods connect while the quick settings popup is open, closes and opens it to show the controls. Needs accessibility access: under installed apps, turn on CAPod quick settings popup.</string>
-    <string name="quick_panel_reopen_service_label">CAPod quick settings popup</string>
-    <string name="quick_panel_reopen_service_description">When your AirPods connect while CAPod\'s quick settings popup is open, closes it and opens it again to show the controls. CAPod looks at nothing but the quick settings, and nothing is stored or sent.</string>
+    <string name="heart_rate_health_connect_label">Save to Health Connect</string>
+    <string name="heart_rate_health_connect_description">Samsung Health and other health apps can show your heart rate from there. Readings are saved about once a minute while measuring.</string>
 </resources>

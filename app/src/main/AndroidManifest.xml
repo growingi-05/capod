@@ -57,6 +57,9 @@
     <!-- Live Listen -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
+    <!-- Only asked for when the user wants to save heart rates to Health Connect -->
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
     <uses-feature
         android:name="android.hardware.microphone"
         android:required="false" />
@@ -224,20 +227,6 @@
         </service>
 
         <service
-            android:name=".main.ui.quickpanel.QuickPanelReopenService"
-            android:enabled="@bool/quick_panel_detail_supported"
-            android:exported="true"
-            android:label="@string/quick_panel_reopen_service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/quick_panel_reopen_service" />
-        </service>
-
-        <service
             android:name=".common.livelisten.LiveListenService"
             android:foregroundServiceType="microphone"
             android:exported="false" />
@@ -268,6 +257,10 @@
             <meta-data
                 android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
                 android:value="@bool/quick_panel_detail_supported" />
+            <!-- See DetailTileUpdater. Any version of Samsung's system that has these. -->
+            <meta-data
+                android:name="android.service.quicksettings.SEM_ACTIVE_TILE_SUPPORT_SEM_PLATFORM_VER"
+                android:value="100000" />
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
@@ -285,6 +278,10 @@
             <meta-data
                 android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
                 android:value="@bool/quick_panel_detail_supported" />
+            <!-- See DetailTileUpdater. Any version of Samsung's system that has these. -->
+            <meta-data
+                android:name="android.service.quicksettings.SEM_ACTIVE_TILE_SUPPORT_SEM_PLATFORM_VER"
+                android:value="100000" />
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
@@ -302,6 +299,10 @@
             <meta-data
                 android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
                 android:value="@bool/quick_panel_detail_supported" />
+            <!-- See DetailTileUpdater. Any version of Samsung's system that has these. -->
+            <meta-data
+                android:name="android.service.quicksettings.SEM_ACTIVE_TILE_SUPPORT_SEM_PLATFORM_VER"
+                android:value="100000" />
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
@@ -319,11 +320,37 @@
             <meta-data
                 android:name="android.service.quicksettings.SEM_SUPPORT_DETAIL_VIEW"
                 android:value="@bool/quick_panel_detail_supported" />
+            <!-- See DetailTileUpdater. Any version of Samsung's system that has these. -->
+            <meta-data
+                android:name="android.service.quicksettings.SEM_ACTIVE_TILE_SUPPORT_SEM_PLATFORM_VER"
+                android:value="100000" />
         </service>
 
         <receiver
             android:name=".main.ui.quickpanel.QuickPanelActionReceiver"
             android:exported="false" />
+
+        <activity
+            android:name=".main.ui.heartrate.HeartRatePopUpActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/heart_rate_title"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/HeartRatePopUpTheme" />
+
+        <!-- Health Connect only asks for access if the app can explain what it is for. -->
+        <activity-alias
+            android:name=".main.ui.HealthPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".main.ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Opened by holding a tile -->
         <activity

@@ -57,6 +57,12 @@
         <item tools:targetApi="29" name="android:enforceNavigationBarContrast">false</item>
     </style>
 
+    <!-- A card from the bottom like the popup for an opened case -->
+    <style name="HeartRatePopUpTheme" parent="AppThemeFloating">
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+    </style>
+
     <style name="AppThemeSplash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#3f7aff</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_screen</item>
