@@ -764,7 +764,4 @@
     <string name="quick_panel_battery_case">Case %s</string>
     <string name="quick_panel_volume_label">Volume</string>
     <string name="quick_panel_loading_label">Checking…</string>
-    <string name="support_shade_export_label">Export quick settings code</string>
-    <string name="support_shade_export_desc">Program code of this phone\'s quick settings, no personal data. Saved to downloads.</string>
-    <string name="support_shade_export_running">Exporting, this takes up to a minute…</string>
 </resources>

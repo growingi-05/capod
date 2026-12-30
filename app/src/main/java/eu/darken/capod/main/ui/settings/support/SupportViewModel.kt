@@ -1,7 +1,5 @@
 package eu.darken.capod.main.ui.settings.support
 
-import android.content.Intent
-import android.os.Build
 import dagger.hilt.android.lifecycle.HiltViewModel
 import eu.darken.capod.common.WebpageTool
 import eu.darken.capod.common.coroutine.DispatcherProvider
@@ -25,7 +23,6 @@ class SupportViewModel @Inject constructor(
     dispatcherProvider: DispatcherProvider,
     private val webpageTool: WebpageTool,
     private val sessionManager: DebugSessionManager,
-    private val shadeCodeExport: ShadeCodeExport,
 ) : ViewModel4(dispatcherProvider) {
 
     data class State(
@@ -33,7 +30,6 @@ class SupportViewModel @Inject constructor(
         val currentLogPath: File? = null,
         val recordingStartedAt: Long = 0L,
         val sessions: List<DebugSession> = emptyList(),
-        val isExportingShade: Boolean = false,
     ) {
         val logSessionCount: Int get() = sessions.count { it !is DebugSession.Recording }
         val logFolderSize: Long get() = sessions.sumOf { it.diskSize }
@@ -44,7 +40,6 @@ class SupportViewModel @Inject constructor(
         data object ShowConsentDialog : Event
         data object ShowShortRecordingWarning : Event
         data class OpenRecorderActivity(val sessionId: String, val legacyPath: String?) : Event
-        data class Share(val intent: Intent) : Event
     }
 
     val events = SingleEventFlow<Event>()
@@ -66,16 +61,6 @@ class SupportViewModel @Inject constructor(
                 )
             }
         }.launchIn(vmScope)
-    }
-
-    fun exportShadeCode() = launch {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || stater.value().isExportingShade) return@launch
-        stater.updateBlocking { copy(isExportingShade = true) }
-        try {
-            events.tryEmit(Event.Share(shadeCodeExport.export()))
-        } finally {
-            stater.updateBlocking { copy(isExportingShade = false) }
-        }
     }
 
     fun openUrl(url: String) {
