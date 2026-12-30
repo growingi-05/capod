@@ -5,12 +5,6 @@
     android:layout_height="wrap_content"
     android:paddingHorizontal="17dp">
 
-    <!-- Tells the app that this view is on screen, see PanelDragBars. -->
-    <FrameLayout
-        android:id="@+id/panel_signal"
-        android:layout_width="2dp"
-        android:layout_height="2dp" />
-
     <LinearLayout
         android:id="@+id/panel_connected"
         android:layout_width="match_parent"
@@ -221,16 +215,38 @@
             android:textColor="#B3FFFFFF"
             android:textSize="13sp" />
 
-        <TextView
-            android:id="@+id/panel_connect"
+        <!-- The button covers the text until it is tapped. Then the quick settings check it, which makes it invisible. -->
+        <FrameLayout
+            android:id="@+id/panel_connect_place"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/panel_connect"
-            android:paddingHorizontal="36dp"
-            android:paddingVertical="12dp"
-            android:text="@string/quick_panel_connect_action"
-            android:textColor="#FF3A3A3C"
-            android:textSize="15sp" />
+            android:layout_marginTop="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="@string/anc_widget_aap_connecting_label"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15sp" />
+
+            <CheckBox
+                android:id="@+id/panel_connect"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="@drawable/panel_connect"
+                android:button="@null"
+                android:gravity="center"
+                android:minWidth="132dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="36dp"
+                android:paddingVertical="12dp"
+                android:text="@string/quick_panel_connect_action"
+                android:textColor="@color/panel_connect"
+                android:textSize="15sp" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>

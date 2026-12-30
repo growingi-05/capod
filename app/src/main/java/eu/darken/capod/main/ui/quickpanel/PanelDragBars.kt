@@ -16,7 +16,6 @@ import androidx.compose.remote.creation.CreationDisplayInfo
 import androidx.compose.remote.creation.Rc
 import androidx.compose.remote.creation.RemoteComposeWriterAndroid
 import androidx.compose.remote.creation.actions.HostAction
-import androidx.compose.remote.creation.actions.ValueFloatChange
 import androidx.compose.remote.creation.actions.ValueFloatExpressionChange
 import androidx.compose.remote.creation.modifiers.RecordingModifier
 import androidx.compose.remote.creation.profile.RcPlatformProfiles
@@ -26,14 +25,14 @@ import androidx.core.graphics.drawable.toBitmap
 
 /**
  * Bars to drag in someone else's window. Remote views have no slider, but since Android 17 they can carry a drawing
- * that the other side redraws by itself while a finger is on it. It reports back when a finger comes
- * down and where it was when it left, as [EXTRA_VALUE].
+ * that the other side redraws by itself while a finger is on it. It reports back where the finger was when it left,
+ * as [EXTRA_VALUE].
  *
  * The library that writes these drawings is an early version, so everything that needs it is in here.
  */
 @SuppressLint("RestrictedApi")
 @RequiresApi(PanelDragBars.MIN_SDK)
-class PanelDragBars(private val context: Context, private val onHold: PendingIntent) {
+class PanelDragBars(private val context: Context) {
 
     private val density = context.resources.displayMetrics.density
 
@@ -67,23 +66,6 @@ class PanelDragBars(private val context: Context, private val onHold: PendingInt
         restore()
 
         expression(fraction, steps.toFloat(), MUL, ROUND)
-    }
-
-    /** Invisible. Reports [generation] once when it is drawn, which only happens to a view that is on screen. */
-    fun signal(generation: Int, onDrawn: PendingIntent): RemoteViews {
-        val writer = writer()
-        with(writer) {
-            val text = addText(generation.toString())
-            root {
-                startCanvas(RecordingModifier().fillMaxSize())
-                val isReported = addNamedFloat("reported", 0f)
-                onceIf(Rc.Condition.EQ, isReported, 0f) {
-                    addAction(HostAction(ID_DRAWN, text), ValueFloatChange(Utils.idFromNan(isReported), 1f))
-                }
-                endCanvas()
-            }
-        }
-        return writer.toViews { setOnClickPendingIntent(ID_DRAWN, onDrawn) }
     }
 
     /** One of a row of [icons]. Reports its index. */
@@ -138,8 +120,9 @@ class PanelDragBars(private val context: Context, private val onHold: PendingInt
             val release = HostAction(ID_RELEASE, text)
             root {
                 startCanvas(
+                    // Without something to do when a finger comes down, its release isn't reported either.
                     RecordingModifier().fillMaxSize()
-                        .onTouchDown(HostAction(ID_HOLD)).onTouchUp(release).onTouchCancel(release)
+                        .onTouchDown(HostAction(ID_DOWN)).onTouchUp(release).onTouchCancel(release)
                 )
                 val value = draw(addComponentWidthValue(), addComponentHeightValue())
                 buffer.createTextFromFloat(text, value, 2, 0, Rc.TextFromFloat.PAD_PRE_NONE)
@@ -156,7 +139,6 @@ class PanelDragBars(private val context: Context, private val onHold: PendingInt
             }
         }
         return writer.toViews {
-            setOnClickPendingIntent(ID_HOLD, onHold)
             setOnClickPendingIntent(ID_RELEASE, onRelease)
             onMove?.let { setOnClickPendingIntent(ID_MOVE, it) }
         }
@@ -210,10 +192,9 @@ class PanelDragBars(private val context: Context, private val onHold: PendingInt
         const val EXTRA_VALUE = "remotecompose_metadata"
 
         private const val MIN_VERSION = 7L
-        private const val ID_HOLD = 1
-        private const val ID_RELEASE = 2
-        private const val ID_MOVE = 3
-        private const val ID_DRAWN = 4
+        private const val ID_RELEASE = 1
+        private const val ID_MOVE = 2
+        private const val ID_DOWN = 3
         private const val THUMB_SECONDS = 0.2f
         private const val COLOR_ON = 0xFFFCFCFF.toInt()
         private const val COLOR_ICON = 0xFFFFFFFF.toInt()

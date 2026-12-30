@@ -12,8 +12,6 @@ class QuickPanelActionTest : BaseTest() {
     fun `every action survives the trip through an intent`() {
         val actions = listOf(
             QuickPanelAction.Connect,
-            QuickPanelAction.Hold,
-            QuickPanelAction.Drawn(12),
             QuickPanelAction.VolumeMove,
             QuickPanelAction.VolumeDrag,
             QuickPanelAction.ModeDrag(AapSetting.AncMode.Value.entries),
@@ -43,7 +41,6 @@ class QuickPanelActionTest : BaseTest() {
         QuickPanelAction.ModeDrag(modes).dragged("1") shouldBe QuickPanelAction.Mode(AapSetting.AncMode.Value.ADAPTIVE)
 
         QuickPanelAction.VolumeMove.dragged("7") shouldBe QuickPanelAction.Volume(7)
-        QuickPanelAction.Drawn(0).dragged("42") shouldBe QuickPanelAction.Drawn(42)
 
         listOf(null, "", "NaN", "x").forEach { QuickPanelAction.VolumeDrag.dragged(it) shouldBe null }
         listOf(null, "-1", "2").forEach { QuickPanelAction.ModeDrag(modes).dragged(it) shouldBe null }

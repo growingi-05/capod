@@ -642,4 +642,8 @@
     <string name="quick_panel_battery_case">케이스 %s</string>
     <string name="quick_panel_volume_label">음량</string>
     <string name="quick_panel_loading_label">확인 중…</string>
+    <string name="quick_panel_reopen_label">빠른설정 팝업 다시 열기</string>
+    <string name="quick_panel_reopen_description">빠른설정 팝업이 열린 채로 에어팟이 연결되면, 팝업을 닫았다가 다시 열어 제어 화면을 보여줍니다. 접근성 설정의 설치된 앱에서 CAPod 빠른설정 팝업을 켜야 합니다.</string>
+    <string name="quick_panel_reopen_service_label">CAPod 빠른설정 팝업</string>
+    <string name="quick_panel_reopen_service_description">CAPod의 빠른설정 팝업이 열린 채로 에어팟이 연결되면, 팝업을 닫았다가 다시 열어 제어 화면을 보여줍니다. 빠른설정 화면만 확인하며, 어떤 내용도 저장하거나 보내지 않습니다.</string>
 </resources>

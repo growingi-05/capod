@@ -153,10 +153,15 @@ class QuickPanelDetailTest : BaseTest() {
         view.all(R.id.panel_tile).shouldBeEmpty()
         view.findViewById<View>(R.id.panel_connected).visibility shouldBe View.GONE
         view.findViewById<View>(R.id.panel_disconnected).visibility shouldBe View.VISIBLE
-        view.findViewById<View>(R.id.panel_connect).visibility shouldBe View.VISIBLE
+        view.findViewById<View>(R.id.panel_connect_place).visibility shouldBe View.VISIBLE
+
+        // The quick settings show the tap themselves, and once is enough.
+        view.findViewById<CompoundButton>(R.id.panel_connect).performClick()
+        view.isChecked(R.id.panel_connect) shouldBe true
+        lastActions(1) shouldBe listOf(QuickPanelAction.Connect)
 
         val noDevice = show(content(device = null))
-        noDevice.findViewById<View>(R.id.panel_connect).visibility shouldBe View.GONE
+        noDevice.findViewById<View>(R.id.panel_connect_place).visibility shouldBe View.GONE
         noDevice.all().filterIsInstance<TextView>().map { it.text.toString() } shouldContain
                 context.getString(R.string.anc_widget_aap_not_connected_label)
     }
@@ -170,7 +175,7 @@ class QuickPanelDetailTest : BaseTest() {
 
         val view = show(connecting)
         view.findViewById<TextView>(R.id.panel_status).text shouldBe context.getString(R.string.anc_widget_aap_connecting_label)
-        view.findViewById<View>(R.id.panel_connect).visibility shouldBe View.INVISIBLE
+        view.findViewById<View>(R.id.panel_connect_place).visibility shouldBe View.INVISIBLE
 
         content().isConnecting shouldBe false
         val connected = show(content())

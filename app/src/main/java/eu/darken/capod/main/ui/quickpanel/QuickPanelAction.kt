@@ -12,14 +12,8 @@ sealed interface QuickPanelAction {
     data class Toggle(val control: QuickControls.Control, val isOn: Boolean) : QuickPanelAction
     data object Connect : QuickPanelAction
 
-    /** A finger is on one of the [PanelDragBars]. */
-    data object Hold : QuickPanelAction
-
     /** The finger reached another step of the volume bar, see [dragged]. */
     data object VolumeMove : QuickPanelAction
-
-    /** A view came on screen, see [dragged] and [QuickPanelScreen]. */
-    data class Drawn(val generation: Int) : QuickPanelAction
 
     /** The finger left the volume bar, see [dragged]. */
     data object VolumeDrag : QuickPanelAction
@@ -32,9 +26,7 @@ sealed interface QuickPanelAction {
         is Mode -> "mode/${mode.name}"
         is Toggle -> "toggle/${control.name}/$isOn"
         Connect -> "connect"
-        Hold -> "hold"
         VolumeMove -> "volumemove"
-        is Drawn -> "drawn/$generation"
         VolumeDrag -> "volumedrag"
         is ModeDrag -> "modedrag/${modes.joinToString(",") { it.name }}"
     }
@@ -49,7 +41,6 @@ sealed interface QuickPanelAction {
     fun dragged(value: String?): QuickPanelAction? {
         val position = value?.trim()?.toFloatOrNull()?.takeIf { it.isFinite() }?.roundToInt()
         return when (this) {
-            is Drawn -> position?.let { Drawn(it) }
             VolumeMove, VolumeDrag -> position?.let { Volume(it.coerceIn(0, QuickPanelDetail.VOLUME_STEPS)) }
             is ModeDrag -> position?.let { modes.getOrNull(it) }?.let { Mode(it) }
             else -> this
@@ -67,9 +58,7 @@ sealed interface QuickPanelAction {
                     ?.let { Toggle(it, isOn = parts.getOrNull(2).toBoolean()) }
 
                 "connect" -> Connect
-                "hold" -> Hold
                 "volumemove" -> VolumeMove
-                "drawn" -> value.toIntOrNull()?.let { Drawn(it) }
                 "volumedrag" -> VolumeDrag
                 "modedrag" -> ModeDrag(
                     value.split(',').mapNotNull { name -> AapSetting.AncMode.Value.entries.firstOrNull { it.name == name } }

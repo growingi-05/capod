@@ -1,23 +1,21 @@
 package eu.darken.capod.reaction.core.camera
 
 import android.accessibilityservice.AccessibilityService
-import android.accessibilityservice.GestureDescription
 import android.content.Intent
-import android.graphics.Path
 import android.graphics.Rect
 import android.provider.MediaStore
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import dagger.hilt.android.AndroidEntryPoint
+import eu.darken.capod.common.accessibility.collectVisible
+import eu.darken.capod.common.accessibility.touch
 import eu.darken.capod.common.coroutine.DispatcherProvider
 import eu.darken.capod.common.debug.logging.Logging.Priority.INFO
 import eu.darken.capod.common.debug.logging.Logging.Priority.WARN
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
-import kotlin.coroutines.resume
 
 /**
  * Notices when a camera app is in front and taps its shutter. Apps can't send key events to each other, so this is
@@ -65,7 +63,7 @@ class CameraRemoteService : AccessibilityService() {
             updateCameraOpen()
             return false
         }
-        val views = collect(root)
+        val views = root.collectVisible(MAX_VIEWS)
         val nodes = views.map { it.toNode() }
         val screen = Rect().also { root.getBoundsInScreen(it) }
         val index = ShutterFinder.find(nodes, screen.width(), screen.height())
@@ -77,18 +75,7 @@ class CameraRemoteService : AccessibilityService() {
         val node = nodes[index]
         log(TAG, INFO) { "Pressing shutter: $node" }
         // Camera shutters react to touch down/up rather than to a click, so a real tap comes first.
-        return tap(node.centerX, node.centerY) || views[index].performAction(AccessibilityNodeInfo.ACTION_CLICK)
-    }
-
-    private fun collect(root: AccessibilityNodeInfo): List<AccessibilityNodeInfo> {
-        val queue = ArrayDeque(listOf(root))
-        val result = mutableListOf<AccessibilityNodeInfo>()
-        while (queue.isNotEmpty() && result.size < MAX_VIEWS) {
-            val view = queue.removeFirst()
-            if (view.isVisibleToUser) result += view
-            for (i in 0 until view.childCount) view.getChild(i)?.let { queue += it }
-        }
-        return result
+        return touch(node.centerX, node.centerY, TAP_MS) || views[index].performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
     private fun AccessibilityNodeInfo.toNode(): ShutterFinder.Node {
@@ -104,18 +91,6 @@ class CameraRemoteService : AccessibilityService() {
             right = bounds.right,
             bottom = bounds.bottom,
         )
-    }
-
-    private suspend fun tap(x: Int, y: Int): Boolean = suspendCancellableCoroutine { cont ->
-        val path = Path().apply { moveTo(x.toFloat(), y.toFloat()) }
-        val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0, TAP_MS))
-            .build()
-        val callback = object : GestureResultCallback() {
-            override fun onCompleted(gestureDescription: GestureDescription?) = cont.resume(true)
-            override fun onCancelled(gestureDescription: GestureDescription?) = cont.resume(false)
-        }
-        if (!dispatchGesture(gesture, callback, null)) cont.resume(false)
     }
 
     private fun describe(packageName: CharSequence?, screen: Rect, nodes: List<ShutterFinder.Node>): String =

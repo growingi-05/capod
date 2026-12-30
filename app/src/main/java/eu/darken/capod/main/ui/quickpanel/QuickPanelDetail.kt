@@ -63,20 +63,7 @@ class QuickPanelDetail @Inject constructor(
         val isPro: Boolean = false,
         /** Nothing is known yet. */
         val isLoading: Boolean = false,
-    ) {
-        fun withoutReadings() = copy(tiles = tiles.map { it.copy(reading = null) })
-
-        /** What it looks like once the quick settings themselves showed the tap. */
-        fun after(action: QuickPanelAction): Content = when (action) {
-            is QuickPanelAction.Volume -> copy(volume = action.step)
-            is QuickPanelAction.Mode -> copy(modes = modes.map { it.copy(isSelected = it.mode == action.mode) })
-            is QuickPanelAction.Toggle -> copy(
-                tiles = tiles.map { if (it.control == action.control) it.copy(isOn = action.isOn) else it }
-            )
-
-            else -> this
-        }
-    }
+    )
 
     data class Mode(val mode: AapSetting.AncMode.Value, val isSelected: Boolean)
     data class Tile(
@@ -107,25 +94,7 @@ class QuickPanelDetail @Inject constructor(
         contentFor(context, state, isPro, isConnectTapped)
     }.distinctUntilChanged().shareIn(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000, replayExpirationMillis = 0), replay = 1)
 
-    /** Whether a view tells when it is drawn. */
-    val isDrawingReported: Boolean get() = PanelDragBars.isSupported(context)
-
     fun onConnect() = connectTaps.update { it + 1 }
-
-    private val isHeld = MutableStateFlow(false)
-
-    fun onHold() {
-        isHeld.value = true
-    }
-
-    fun onRelease() {
-        isHeld.value = false
-    }
-
-    /** A new view would take a bar away from under the finger. Not forever, in case the release got lost. */
-    suspend fun awaitRelease() {
-        if (withTimeoutOrNull(HOLD_TIMEOUT_MS) { isHeld.first { !it } } == null) onRelease()
-    }
 
     /** Blocks, but not for long: the quick settings wait for the answer. */
     fun currentContent(): Content? {
@@ -143,19 +112,15 @@ class QuickPanelDetail @Inject constructor(
 
     /**
      * Everything with a state is a check box or radio button: the quick settings switch those themselves the moment
-     * they are tapped, and what the earbuds make of it follows with the next update.
+     * they are tapped, because they never replace a view that is on screen.
      */
     @RequiresApi(Build.VERSION_CODES.S)
-    fun viewsFor(content: Content, generation: Int = 0, isOtherLayout: Boolean = false): RemoteViews = RemoteViews(
-        context.packageName,
-        if (isOtherLayout) R.layout.panel_detail_other else R.layout.panel_detail,
-    ).apply {
-        val dragBars = if (PanelDragBars.isSupported(context)) PanelDragBars(context, onHold = drag(QuickPanelAction.Hold)) else null
+    fun viewsFor(content: Content): RemoteViews = RemoteViews(context.packageName, R.layout.panel_detail).apply {
+        val dragBars = if (PanelDragBars.isSupported(context)) PanelDragBars(context) else null
         setViewVisibility(R.id.panel_volume, if (dragBars == null) View.VISIBLE else View.GONE)
         setViewVisibility(R.id.panel_modes, if (dragBars == null) View.VISIBLE else View.GONE)
         setViewVisibility(R.id.panel_volume_icon, if (dragBars == null) View.VISIBLE else View.GONE)
         if (dragBars != null) {
-            addView(R.id.panel_signal, dragBars.signal(generation, drag(QuickPanelAction.Drawn(0))))
             addView(
                 R.id.panel_volume_drag,
                 dragBars.volume(
@@ -231,7 +196,7 @@ class QuickPanelDetail @Inject constructor(
             ),
         )
         setViewVisibility(
-            R.id.panel_connect,
+            R.id.panel_connect_place,
             when {
                 content.title == null -> View.GONE
                 // Keeps its place, so that nothing jumps.
@@ -239,7 +204,9 @@ class QuickPanelDetail @Inject constructor(
                 else -> View.VISIBLE
             },
         )
-        setOnClickPendingIntent(R.id.panel_connect, action(QuickPanelAction.Connect))
+        // A check box too, see the layout. Unchecking only brings the button back, for another try.
+        setCompoundButtonChecked(R.id.panel_connect, false)
+        setOnCheckedChangeResponse(R.id.panel_connect, switchTo(QuickPanelAction.Connect))
     }
 
     @RequiresApi(Build.VERSION_CODES.S)
@@ -284,10 +251,6 @@ class QuickPanelDetail @Inject constructor(
 
     private fun item(layoutRes: Int, block: RemoteViews.() -> Unit) = RemoteViews(context.packageName, layoutRes).apply(block)
 
-    private fun action(action: QuickPanelAction): PendingIntent = PendingIntent.getBroadcast(
-        context, 0, QuickPanelActionReceiver.intent(context, action), PENDING_INTENT_FLAGS,
-    )
-
     /** Mutable, for the quick settings to add whether it was switched on or off, see [QuickPanelAction.switched]. */
     @RequiresApi(Build.VERSION_CODES.S)
     private fun switchTo(action: QuickPanelAction) = RemoteViews.RemoteResponse.fromPendingIntent(mutable(action))
@@ -317,7 +280,6 @@ class QuickPanelDetail @Inject constructor(
         private const val MISSED_MS = 3_000L
         private const val MISSED_TIMEOUT_MS = 50L
         private const val READING_PADDING_DP = 12
-        private const val HOLD_TIMEOUT_MS = 10_000L
         private const val CONNECT_TIMEOUT_MS = 15_000L
 
         @VisibleForTesting

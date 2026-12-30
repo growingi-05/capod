@@ -20,7 +20,6 @@ class QuickPanelActionReceiver : BroadcastReceiver() {
 
     @Inject lateinit var controller: QuickPanelController
     @Inject lateinit var panelDetail: QuickPanelDetail
-    @Inject lateinit var panelScreen: QuickPanelScreen
     @Inject @AppScope lateinit var appScope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -29,12 +28,8 @@ class QuickPanelActionReceiver : BroadcastReceiver() {
             if (intent.hasExtra(EXTRA_CHECKED)) it.switched(intent.getBooleanExtra(EXTRA_CHECKED, false)) else it
         }
         log(TAG, INFO) { "onReceive(): $sent, $action" }
-        if (action is QuickPanelAction.Drawn) return panelScreen.onDrawn(action.generation)
-        if (action == QuickPanelAction.Hold) return panelDetail.onHold()
-        if (action == null) return panelDetail.onRelease()
+        if (action == null) return
         if (action == QuickPanelAction.Connect) panelDetail.onConnect()
-        panelScreen.onAction(action)
-        val isMoving = sent == QuickPanelAction.VolumeMove
         val pending = goAsync()
         appScope.launch {
             try {
@@ -45,7 +40,6 @@ class QuickPanelActionReceiver : BroadcastReceiver() {
             } catch (e: Exception) {
                 log(TAG, WARN) { "$action failed: ${e.asLog()}" }
             } finally {
-                if (!isMoving) panelDetail.onRelease()
                 pending.finish()
             }
         }
@@ -56,8 +50,7 @@ class QuickPanelActionReceiver : BroadcastReceiver() {
         is QuickPanelAction.Mode -> null.also { controller.setMode(action.mode) }
         is QuickPanelAction.Toggle -> controller.setControl(action.control, action.isOn)
         QuickPanelAction.Connect -> controller.connect()
-        QuickPanelAction.Hold, QuickPanelAction.VolumeMove, QuickPanelAction.VolumeDrag, is QuickPanelAction.ModeDrag,
-        is QuickPanelAction.Drawn -> null
+        QuickPanelAction.VolumeMove, QuickPanelAction.VolumeDrag, is QuickPanelAction.ModeDrag -> null
     }
 
     companion object {

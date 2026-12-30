@@ -764,4 +764,8 @@
     <string name="quick_panel_battery_case">Case %s</string>
     <string name="quick_panel_volume_label">Volume</string>
     <string name="quick_panel_loading_label">Checking…</string>
+    <string name="quick_panel_reopen_label">Reopen the quick settings popup</string>
+    <string name="quick_panel_reopen_description">When the AirPods connect while the quick settings popup is open, closes and opens it to show the controls. Needs accessibility access: under installed apps, turn on CAPod quick settings popup.</string>
+    <string name="quick_panel_reopen_service_label">CAPod quick settings popup</string>
+    <string name="quick_panel_reopen_service_description">When your AirPods connect while CAPod\'s quick settings popup is open, closes it and opens it again to show the controls. CAPod looks at nothing but the quick settings, and nothing is stored or sent.</string>
 </resources>
