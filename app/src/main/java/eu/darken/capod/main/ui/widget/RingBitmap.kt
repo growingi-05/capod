@@ -22,6 +22,7 @@ object RingBitmap {
     /**
      * @param fraction 0f..1f, or null if the value is unknown (draws only the empty track)
      * @param charging draws a small bolt in a gap at the top of the ring
+     * @param strokeFraction how thick the ring is, as a part of its size
      */
     fun create(
         context: Context,
@@ -30,13 +31,14 @@ object RingBitmap {
         progressColor: Int,
         trackColor: Int,
         charging: Boolean,
+        strokeFraction: Float = 0.11f,
     ): Bitmap {
         val density = context.resources.displayMetrics.density
         val px = (sizeDp * density).roundToInt().coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
-        val stroke = px * 0.11f
+        val stroke = px * strokeFraction
         // inset is a full stroke width so the bolt (which sticks out above the ring) isn't clipped
         val inset = stroke
         val rect = RectF(inset, inset, px - inset, px - inset)

@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/panel_tile_cell"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_weight="1"
-    android:gravity="center_horizontal"
-    android:orientation="vertical">
+    android:layout_height="match_parent"
+    android:layout_weight="1">
 
     <!-- The icon belongs to the check box, so the quick settings color it themselves on a tap. -->
     <CheckBox
         android:id="@+id/panel_tile"
-        android:layout_width="62dp"
-        android:layout_height="62dp"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_gravity="center"
         android:background="@drawable/panel_tile"
         android:button="@null"
         android:drawableTint="@color/panel_icon"
@@ -19,21 +17,9 @@
         android:minWidth="0dp"
         android:minHeight="0dp"
         android:paddingStart="0dp"
-        android:paddingTop="19dp"
+        android:paddingTop="18dp"
         android:paddingEnd="0dp"
         android:paddingBottom="0dp"
         android:textColor="@color/panel_reading"
         android:textSize="12sp" />
-
-    <TextView
-        android:id="@+id/panel_tile_label"
-        android:layout_width="wrap_content"
-        android:layout_height="20dp"
-        android:layout_marginTop="5dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:importantForAccessibility="no"
-        android:maxLines="1"
-        android:textColor="#D9FFFFFF"
-        android:textSize="12sp" />
-</LinearLayout>
+</FrameLayout>

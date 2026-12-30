@@ -759,9 +759,9 @@
     <string name="quick_panel_open_action">Controls</string>
     <string name="quick_panel_details_action">Details</string>
     <string name="quick_panel_connect_action">Connect</string>
-    <string name="quick_panel_battery_left">L %s</string>
-    <string name="quick_panel_battery_right">R %s</string>
-    <string name="quick_panel_battery_case">Case %s</string>
+    <string name="quick_panel_battery_left">L</string>
+    <string name="quick_panel_battery_right">R</string>
+    <string name="quick_panel_battery_case">Case</string>
     <string name="quick_panel_volume_label">Volume</string>
     <string name="quick_panel_loading_label">Checking…</string>
     <string name="heart_rate_health_connect_label">Save to Health Connect</string>

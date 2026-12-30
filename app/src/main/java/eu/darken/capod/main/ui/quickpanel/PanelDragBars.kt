@@ -36,46 +36,40 @@ class PanelDragBars(private val context: Context) {
 
     private val density = context.resources.displayMetrics.density
 
-    /** Fills from the bottom up. Reports 0..[steps], also on the way with [onMove]. */
-    fun volume(
-        steps: Int,
-        step: Int,
-        @DrawableRes icon: Int,
-        onMove: PendingIntent,
-        onRelease: PendingIntent,
-    ): RemoteViews = bar(onRelease, onMove, initial = step.toFloat()) { width, height ->
-        val fraction = whenTouched(
-            expression(1f, Rc.Touch.POSITION_Y, height, DIV, SUB, 0f, MAX, 1f, MIN),
-            otherwise = step / steps.toFloat(),
-        )
-        val top = expression(1f, fraction, SUB, height, MUL)
-        val iconSize = 24 * density
-        val x = expression(width, iconSize, SUB, 2f, DIV)
-        val y = expression(height, 42 * density, SUB)
+    data class Item(@DrawableRes val icon: Int, val label: String)
 
-        fun icon(@ColorInt color: Int) = drawBitmap(
-            icon.toBitmap(iconSize.toInt(), color), x, y, expression(x, iconSize, ADD), expression(y, iconSize, ADD), null,
-        )
+    /** A thin line with a knob, from left to right. Reports 0..[steps], also on the way with [onMove]. */
+    fun volume(steps: Int, step: Int, onMove: PendingIntent, onRelease: PendingIntent): RemoteViews =
+        bar(onRelease, onMove, initial = step.toFloat()) { width, height ->
+            val knob = 12 * density
+            val line = 4 * density
+            val length = expression(width, 2 * knob, SUB)
+            val fraction = whenTouched(
+                expression(Rc.Touch.POSITION_X, knob, SUB, length, DIV, 0f, MAX, 1f, MIN),
+                otherwise = step / steps.toFloat(),
+            )
+            val x = expression(fraction, length, MUL, knob, ADD)
+            val y = expression(height, 2f, DIV)
+            val top = expression(y, line, SUB)
+            val bottom = expression(y, line, ADD)
 
-        paint(COLOR_ON)
-        icon(COLOR_ICON)
-        drawRect(0f, top, width, height)
-        save()
-        clipRect(0f, top, width, height)
-        icon(COLOR_ICON_VOLUME)
-        restore()
+            paint(COLOR_LINE)
+            drawRoundRect(0f, top, width, bottom, line, line)
+            paint(COLOR_ON)
+            drawRoundRect(0f, top, x, bottom, line, line)
+            drawCircle(x, y, knob)
 
-        expression(fraction, steps.toFloat(), MUL, ROUND)
-    }
+            expression(fraction, steps.toFloat(), MUL, ROUND)
+        }
 
-    /** One of a row of [icons]. Reports its index. */
-    fun choice(@DrawableRes icons: List<Int>, selected: Int, onRelease: PendingIntent): RemoteViews =
+    /** One of a row of [items]. Reports its index. */
+    fun choice(items: List<Item>, selected: Int, onRelease: PendingIntent): RemoteViews =
         bar(onRelease) { width, height ->
             val padding = 5 * density
             val iconSize = 24 * density
-            val cell = expression(width, 2 * padding, SUB, icons.size.toFloat(), DIV)
+            val cell = expression(width, 2 * padding, SUB, items.size.toFloat(), DIV)
             val index = whenTouched(
-                expression(Rc.Touch.POSITION_X, padding, SUB, cell, DIV, FLOOR, 0f, MAX, icons.size - 1f, MIN),
+                expression(Rc.Touch.POSITION_X, padding, SUB, cell, DIV, FLOOR, 0f, MAX, items.size - 1f, MIN),
                 otherwise = selected.toFloat(),
             )
             // Nothing is selected until the earbuds say what they do.
@@ -84,24 +78,30 @@ class PanelDragBars(private val context: Context) {
             val left = expression(thumb, cell, MUL, padding, ADD)
             val right = expression(left, cell, isShown, MUL, ADD)
             val bottom = expression(height, padding, SUB)
-            val radius = expression(height, 2f, DIV, padding, SUB)
+            val radius = 23 * density
+            val iconTop = expression(height, 2f, DIV, 22 * density, SUB)
+            val iconBottom = expression(iconTop, iconSize, ADD)
+            val labelY = expression(iconBottom, 12 * density, ADD)
 
-            fun icons(@ColorInt color: Int) = icons.forEachIndexed { i, icon ->
-                val x = expression(cell, i + 0.5f, MUL, padding, ADD, iconSize / 2, SUB)
-                val y = expression(height, iconSize, SUB, 2f, DIV)
-                drawBitmap(
-                    icon.toBitmap(iconSize.toInt(), color), x, y,
-                    expression(x, iconSize, ADD), expression(y, iconSize, ADD), null,
-                )
+            fun items(@ColorInt color: Int) {
+                rcPaint.setAntiAlias(true).setColor(color).setTextSize(12 * context.resources.displayMetrics.scaledDensity).commit()
+                items.forEachIndexed { i, item ->
+                    val center = expression(cell, i + 0.5f, MUL, padding, ADD)
+                    val x = expression(center, iconSize / 2, SUB)
+                    drawBitmap(
+                        item.icon.toBitmap(iconSize.toInt(), color), x, iconTop, expression(x, iconSize, ADD), iconBottom, null,
+                    )
+                    drawTextAnchored(item.label, center, labelY, 0f, 0f, 0)
+                }
             }
 
+            items(COLOR_ICON)
             paint(COLOR_ON)
-            icons(COLOR_ICON)
             drawRoundRect(left, padding, right, bottom, radius, radius)
-            // The same icons in the other color, as far as the thumb covers them.
+            // The same again in the other color, as far as the thumb covers it.
             save()
             clipRect(left, padding, right, bottom)
-            icons(COLOR_ICON_ON)
+            items(COLOR_ICON_ON)
             restore()
             index
         }
@@ -197,9 +197,9 @@ class PanelDragBars(private val context: Context) {
         private const val ID_DOWN = 3
         private const val THUMB_SECONDS = 0.2f
         private const val COLOR_ON = 0xFFFCFCFF.toInt()
+        private const val COLOR_LINE = 0x40FFFFFF
         private const val COLOR_ICON = 0xFFFFFFFF.toInt()
-        private const val COLOR_ICON_VOLUME = 0xFF8E8E93.toInt()
-        private const val COLOR_ICON_ON = 0xFF1E88F0.toInt()
+        private const val COLOR_ICON_ON = 0xFF1C1C1E.toInt()
 
         private val ADD = Rc.FloatExpression.ADD
         private val SUB = Rc.FloatExpression.SUB

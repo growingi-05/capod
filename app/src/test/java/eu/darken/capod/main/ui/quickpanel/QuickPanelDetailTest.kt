@@ -150,6 +150,18 @@ class QuickPanelDetailTest : BaseTest() {
     }
 
     @Test
+    fun `every battery has a ring of its own`() {
+        val batteries = content().batteries
+        batteries.map { it.label } shouldBe listOf(
+            R.string.quick_panel_battery_left, R.string.quick_panel_battery_right, R.string.quick_panel_battery_case,
+        ).map { context.getString(it) }
+        show(content()).all(R.id.panel_ring_percent).map { (it as TextView).text.toString() } shouldBe batteries.map { it.percent }
+
+        val single = content(MockPodDataProvider.singlePodMonitored()).batteries
+        single.map { it.label } shouldBe listOf(null)
+    }
+
+    @Test
     fun `only the four most useful switches are shown`() {
         val toggles = Control.entries.map { QuickControls.Toggle(it, false) }
         val state = QuickPanelController.State(QuickControls.State(MockPodDataProvider.dualPodFullyLoaded(), toggles))

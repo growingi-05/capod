@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#4DFFFFFF" />
-    <corners android:radius="32dp" />
-</shape>
+<!-- A thin line in the middle of what can be touched. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="18dp"
+    android:insetBottom="18dp">
+    <shape>
+        <solid android:color="#40FFFFFF" />
+        <corners android:radius="4dp" />
+    </shape>
+</inset>

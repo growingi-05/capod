@@ -3,7 +3,7 @@
     <item android:state_checked="true">
         <shape>
             <solid android:color="#FFFCFCFF" />
-            <corners android:radius="100dp" />
+            <corners android:radius="23dp" />
         </shape>
     </item>
     <item android:drawable="@android:color/transparent" />

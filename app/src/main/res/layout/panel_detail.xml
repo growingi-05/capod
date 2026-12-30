@@ -11,134 +11,129 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/panel_battery"
+        <LinearLayout
+            android:id="@+id/panel_rings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
-            android:ellipsize="end"
             android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#D9FFFFFF"
-            android:textSize="13sp" />
+            android:orientation="horizontal" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="212dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            android:layout_height="44dp"
+            android:layout_marginVertical="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
 
-            <LinearLayout
-                android:id="@+id/panel_tiles"
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_marginEnd="14dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_quick_volume"
+                android:tint="#FFFFFFFF" />
+
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="16dp"
-                android:layout_weight="1"
-                android:orientation="vertical" />
+                android:layout_weight="1">
 
-            <!-- The checked step draws the bar from the bottom up to itself. -->
-            <FrameLayout
-                android:layout_width="88dp"
-                android:layout_height="match_parent"
-                android:background="@drawable/panel_volume_bar"
-                android:clipToOutline="true">
-
-                <RadioGroup
-                    android:id="@+id/panel_volume"
+                <!-- The checked step draws the line from the start up to itself. -->
+                <FrameLayout
+                    android:id="@+id/panel_volume_steps"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:clipChildren="false"
-                    android:orientation="vertical">
+                    android:background="@drawable/panel_volume_bar"
+                    android:clipToOutline="true">
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_15"
-                        style="@style/PanelVolumeStep" />
+                    <RadioGroup
+                        android:id="@+id/panel_volume"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipChildren="false"
+                        android:layoutDirection="ltr"
+                        android:orientation="horizontal">
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_14"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_0"
+                            style="@style/PanelVolumeStep"
+                            android:background="@null" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_13"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_1"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_12"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_2"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_11"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_3"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_10"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_4"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_9"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_5"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_8"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_6"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_7"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_7"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_6"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_8"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_5"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_9"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_4"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_10"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_3"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_11"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_2"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_12"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_1"
-                        style="@style/PanelVolumeStep" />
+                        <RadioButton
+                            android:id="@+id/panel_volume_13"
+                            style="@style/PanelVolumeStep" />
 
-                    <RadioButton
-                        android:id="@+id/panel_volume_0"
-                        style="@style/PanelVolumeStep"
-                        android:background="@null" />
-                </RadioGroup>
+                        <RadioButton
+                            android:id="@+id/panel_volume_14"
+                            style="@style/PanelVolumeStep" />
+
+                        <RadioButton
+                            android:id="@+id/panel_volume_15"
+                            style="@style/PanelVolumeStep" />
+                    </RadioGroup>
+                </FrameLayout>
 
                 <!-- In place of the steps where it can be dragged, see PanelDragBars. -->
                 <FrameLayout
                     android:id="@+id/panel_volume_drag"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
-
-                <ImageView
-                    android:id="@+id/panel_volume_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_gravity="bottom|center_horizontal"
-                    android:layout_marginBottom="18dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_quick_volume"
-                    android:tint="#FF8E8E93" />
             </FrameLayout>
         </LinearLayout>
 
         <FrameLayout
             android:id="@+id/panel_mode_bar"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:layout_marginTop="22dp"
+            android:layout_height="72dp"
             android:background="@drawable/panel_mode_bar">
 
             <RadioGroup
@@ -172,10 +167,10 @@
         </FrameLayout>
 
         <LinearLayout
-            android:id="@+id/panel_mode_labels"
+            android:id="@+id/panel_tiles"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="24dp"
             android:orientation="horizontal"
             android:paddingHorizontal="5dp" />
     </LinearLayout>
@@ -184,14 +179,14 @@
     <LinearLayout
         android:id="@+id/panel_disconnected"
         android:layout_width="match_parent"
-        android:layout_height="320dp"
+        android:layout_height="331dp"
         android:gravity="center"
         android:orientation="vertical">
 
         <ImageView
             android:layout_width="84dp"
             android:layout_height="84dp"
-            android:background="@drawable/panel_mode_bar"
+            android:background="@drawable/panel_tile"
             android:importantForAccessibility="no"
             android:padding="22dp"
             android:src="@drawable/ic_tile_earbuds"

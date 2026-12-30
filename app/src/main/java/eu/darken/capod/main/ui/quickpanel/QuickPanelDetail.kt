@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.darken.capod.R
@@ -22,9 +23,11 @@ import eu.darken.capod.main.ui.components.iconDrawableRes
 import eu.darken.capod.main.ui.components.shortLabelRes
 import eu.darken.capod.main.ui.equalizer.matchingPreset
 import eu.darken.capod.main.ui.heartrate.HeartRatePopUpActivity
+import eu.darken.capod.main.ui.widget.RingBitmap
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.ble.formatBatteryPercent
+import eu.darken.capod.pods.core.apple.ble.isKnownBattery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -56,7 +59,7 @@ class QuickPanelDetail @Inject constructor(
         val title: String?,
         /** 0..[VOLUME_STEPS] */
         val volume: Int,
-        val battery: String? = null,
+        val batteries: List<Battery> = emptyList(),
         val isConnected: Boolean = false,
         val isConnecting: Boolean = false,
         val modes: List<Mode> = emptyList(),
@@ -68,11 +71,20 @@ class QuickPanelDetail @Inject constructor(
         fun withoutReadings() = copy(tiles = tiles.map { it.copy(reading = null) })
     }
 
+    data class Battery(
+        @DrawableRes val icon: Int,
+        /** Null if it is the only one. */
+        val label: String?,
+        val percent: String,
+        /** 0..1, null if unknown */
+        val fraction: Float?,
+    )
+
     data class Mode(val mode: AapSetting.AncMode.Value, val isSelected: Boolean)
     data class Tile(
         val control: QuickControls.Control,
         val isOn: Boolean,
-        /** In place of the label. */
+        /** For screen readers. */
         val detail: String?,
         /** Shown in the button, and only while it is on. */
         val reading: String? = null,
@@ -120,16 +132,14 @@ class QuickPanelDetail @Inject constructor(
     @RequiresApi(Build.VERSION_CODES.S)
     fun viewsFor(content: Content): RemoteViews = RemoteViews(context.packageName, R.layout.panel_detail).apply {
         val dragBars = if (PanelDragBars.isSupported(context)) PanelDragBars(context) else null
-        setViewVisibility(R.id.panel_volume, if (dragBars == null) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.panel_volume_steps, if (dragBars == null) View.VISIBLE else View.GONE)
         setViewVisibility(R.id.panel_modes, if (dragBars == null) View.VISIBLE else View.GONE)
-        setViewVisibility(R.id.panel_volume_icon, if (dragBars == null) View.VISIBLE else View.GONE)
         if (dragBars != null) {
             addView(
                 R.id.panel_volume_drag,
                 dragBars.volume(
                     steps = VOLUME_STEPS,
                     step = content.volume.coerceIn(0, VOLUME_STEPS),
-                    icon = R.drawable.ic_quick_volume,
                     onMove = drag(QuickPanelAction.VolumeMove),
                     onRelease = drag(QuickPanelAction.VolumeDrag),
                 ),
@@ -138,7 +148,9 @@ class QuickPanelDetail @Inject constructor(
                 addView(
                     R.id.panel_modes_drag,
                     dragBars.choice(
-                        icons = content.modes.map { it.mode.iconDrawableRes() },
+                        items = content.modes.map {
+                            PanelDragBars.Item(it.mode.iconDrawableRes(), context.getString(it.mode.shortLabelRes()))
+                        },
                         selected = content.modes.indexOfFirst { it.isSelected },
                         onRelease = drag(QuickPanelAction.ModeDrag(content.modes.map { it.mode })),
                     ),
@@ -157,37 +169,24 @@ class QuickPanelDetail @Inject constructor(
             val mode = content.modes.getOrNull(index)
             setViewVisibility(id, if (mode == null) View.GONE else View.VISIBLE)
             if (mode == null) return@forEachIndexed
-            val label = context.getString(mode.mode.shortLabelRes())
-            setContentDescription(id, label)
+            setTextViewText(id, context.getString(mode.mode.shortLabelRes()))
             setOnCheckedChangeResponse(id, switchTo(QuickPanelAction.Mode(mode.mode)))
             setTextViewCompoundDrawables(id, 0, mode.mode.iconDrawableRes(), 0, 0)
-            addView(R.id.panel_mode_labels, item(R.layout.panel_mode_label) {
-                setTextViewText(R.id.panel_mode_label, label)
-            })
         }
         content.modes.indexOfFirst { it.isSelected }.let { MODE_IDS.getOrNull(it) }
             ?.let { setRadioGroupChecked(R.id.panel_modes, it) }
 
-        content.tiles.chunked(TILES_PER_LINE).forEach { tiles ->
-            addView(R.id.panel_tiles, item(R.layout.panel_tile_line) {
-                tiles.forEach { addView(R.id.panel_line, tileFor(it, content.isPro)) }
-                repeat(TILES_PER_LINE - tiles.size) {
-                    addView(R.id.panel_line, item(R.layout.panel_tile) {
-                        setViewVisibility(R.id.panel_tile_cell, View.INVISIBLE)
-                    })
-                }
-            })
-        }
+        content.tiles.forEach { addView(R.id.panel_tiles, tileFor(it, content.isPro)) }
 
         setViewVisibility(R.id.panel_connected, if (content.isConnected) View.VISIBLE else View.GONE)
         setViewVisibility(R.id.panel_disconnected, if (content.isConnected) View.GONE else View.VISIBLE)
-        listOf(R.id.panel_battery, R.id.panel_disconnected_battery).forEach { id ->
-            setTextViewText(id, content.battery)
-            setViewVisibility(id, if (content.battery == null) View.GONE else View.VISIBLE)
-        }
-        val hasModes = if (content.modes.isEmpty()) View.GONE else View.VISIBLE
-        setViewVisibility(R.id.panel_mode_bar, hasModes)
-        setViewVisibility(R.id.panel_mode_labels, hasModes)
+        if (content.isConnected) content.batteries.forEach { addView(R.id.panel_rings, ringFor(it)) }
+        setTextViewText(
+            R.id.panel_disconnected_battery,
+            content.batteries.joinToString(" · ") { listOfNotNull(it.label, it.percent).joinToString(" ") },
+        )
+        setViewVisibility(R.id.panel_disconnected_battery, if (content.batteries.isEmpty()) View.GONE else View.VISIBLE)
+        setViewVisibility(R.id.panel_mode_bar, if (content.modes.isEmpty()) View.GONE else View.VISIBLE)
         setTextViewText(
             R.id.panel_status,
             context.getString(
@@ -212,6 +211,25 @@ class QuickPanelDetail @Inject constructor(
         setOnCheckedChangeResponse(R.id.panel_connect, switchTo(QuickPanelAction.Connect))
     }
 
+    private fun ringFor(battery: Battery) = item(R.layout.panel_ring) {
+        setImageViewBitmap(
+            R.id.panel_ring,
+            RingBitmap.create(
+                context = context,
+                sizeDp = RING_SIZE_DP,
+                fraction = battery.fraction,
+                progressColor = RING_COLOR,
+                trackColor = RING_TRACK_COLOR,
+                charging = false,
+                strokeFraction = RING_STROKE,
+            ),
+        )
+        setImageViewResource(R.id.panel_ring_icon, battery.icon)
+        setTextViewText(R.id.panel_ring_percent, battery.percent)
+        setTextViewText(R.id.panel_ring_label, battery.label)
+        setViewVisibility(R.id.panel_ring_label, if (battery.label == null) View.GONE else View.VISIBLE)
+    }
+
     @RequiresApi(Build.VERSION_CODES.S)
     private fun tileFor(tile: Tile, isPro: Boolean) = item(R.layout.panel_tile) {
         val label = context.getString(tile.control.labelRes)
@@ -221,8 +239,6 @@ class QuickPanelDetail @Inject constructor(
             setTextViewText(R.id.panel_tile, tile.reading)
             setViewPadding(R.id.panel_tile, 0, (READING_PADDING_DP * context.resources.displayMetrics.density).roundToInt(), 0, 0)
         }
-        // Not whether it is on or off: the color says that, and words would lag behind a tap.
-        setTextViewText(R.id.panel_tile_label, tile.detail ?: label)
         setCompoundButtonChecked(R.id.panel_tile, tile.isOn)
         val turnOn = !tile.isOn
         setOnCheckedChangeResponse(
@@ -282,12 +298,15 @@ class QuickPanelDetail @Inject constructor(
     companion object {
         private val TAG = logTag("QuickPanel", "Detail")
         const val VOLUME_STEPS = 15
-        private const val TILES_PER_LINE = 2
         private const val FIRST_CONTENT_TIMEOUT_MS = 1_500L
         private const val PENDING_INTENT_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         private const val MISSED_MS = 3_000L
         private const val MISSED_TIMEOUT_MS = 50L
-        private const val READING_PADDING_DP = 12
+        private const val READING_PADDING_DP = 11
+        private const val RING_SIZE_DP = 78
+        private const val RING_STROKE = 0.05f
+        private const val RING_COLOR = 0xFFFFFFFF.toInt()
+        private const val RING_TRACK_COLOR = 0x33FFFFFF
         private const val CONNECT_TIMEOUT_MS = 15_000L
 
         @VisibleForTesting
@@ -324,7 +343,7 @@ class QuickPanelDetail @Inject constructor(
             return Content(
                 title = state.title(context),
                 volume = (state.volume * VOLUME_STEPS).roundToInt(),
-                battery = controls.device?.battery(context),
+                batteries = controls.device?.batteries(context).orEmpty(),
                 isConnected = controls.isConnected,
                 isConnecting = !controls.isConnected && (isConnectTapped || controls.device?.isSystemConnected == true),
                 modes = controls.modes.map { Mode(it, isSelected = it == controls.currentMode) },
@@ -346,14 +365,22 @@ class QuickPanelDetail @Inject constructor(
             )
         }
 
-        private fun PodDevice.battery(context: Context): String = if (hasDualPods) {
-            listOfNotNull(
-                R.string.quick_panel_battery_left to batteryLeft,
-                R.string.quick_panel_battery_right to batteryRight,
-                (R.string.quick_panel_battery_case to batteryCase).takeIf { hasCase },
-            ).joinToString(" · ") { (label, level) -> context.getString(label, formatBatteryPercent(context, level)) }
-        } else {
-            formatBatteryPercent(context, batteryHeadset)
+        private fun PodDevice.batteries(context: Context): List<Battery> {
+            fun battery(@DrawableRes icon: Int, @StringRes label: Int?, level: Float) = Battery(
+                icon = icon,
+                label = label?.let { context.getString(it) },
+                percent = formatBatteryPercent(context, level),
+                fraction = level.takeIf { isKnownBattery(it) },
+            )
+            return if (hasDualPods) {
+                listOfNotNull(
+                    battery(leftPodIcon, R.string.quick_panel_battery_left, batteryLeft),
+                    battery(rightPodIcon, R.string.quick_panel_battery_right, batteryRight),
+                    if (hasCase) battery(caseIcon, R.string.quick_panel_battery_case, batteryCase) else null,
+                )
+            } else {
+                listOf(battery(iconRes, null, batteryHeadset))
+            }
         }
     }
 }
