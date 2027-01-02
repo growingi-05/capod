@@ -608,6 +608,7 @@
     <string name="press_favorite_app_summary">재생 중인 것이 없을 때 누르면 이 앱을 재생합니다.</string>
     <string name="press_favorite_app_switch_label">즐겨찾는 앱 사용</string>
     <string name="press_favorite_app_description">재생 중인 것이 없을 때 누르면 선택한 앱을 재생합니다. 앱이 꺼져 있어도 재생을 시도합니다. 다른 앱이 재생 중이면 그 앱을 제어하고, 5분 안에 멈춘 앱이 있으면 그 앱을 먼저 이어서 재생합니다.\n\n‘기본’으로 둔 누르기는 한 번이 재생/일시 정지, 두 번이 다음 곡, 세 번이 이전 곡으로 동작합니다.</string>
+    <string name="press_favorite_app_battery_hint">지금은 안드로이드가 꺼져 있는 앱을 켜지 못하게 막을 수 있습니다. 앱 정보의 ‘배터리’에서 ‘제한 없음’을 선택해 주세요.</string>
     <string name="press_favorite_app_empty">미디어 앱을 찾지 못했습니다.</string>
     <string name="press_extras_camera_label">눌러서 사진 찍기</string>
     <string name="press_extras_camera_description">카메라 앱이 열려 있을 때 한 번 누르면 셔터를 누릅니다. 동영상 모드에서는 녹화를 시작하고 멈춥니다.</string>
