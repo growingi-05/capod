@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import java.time.Instant
 import javax.inject.Inject
@@ -77,7 +78,7 @@ class OverviewViewModel @Inject constructor(
     private val companionLinkManager: CompanionLinkManager,
 ) : ViewModel4(dispatcherProvider) {
 
-    val requestPermissionEvent = SingleEventFlow<Permission>()
+    val requestPermissionEvent = SingleEventFlow<PermissionCardItem>()
     val requestCompanionLinkEvent = SingleEventFlow<LinkRequest.Consent>()
     @Volatile private var pendingLinkRequestId: Long? = null
 
@@ -110,6 +111,8 @@ class OverviewViewModel @Inject constructor(
         }
     }
 
+    private val permanentlyDenied = MutableStateFlow<Set<Permission>>(emptySet())
+    @Volatile private var lastMissingPermissions: Set<Permission> = emptySet()
     private val showUnmatchedDevices = MutableStateFlow(false)
     private val userExpansionOverrides = MutableStateFlow<Set<String>>(emptySet())
 
@@ -243,15 +246,21 @@ class OverviewViewModel @Inject constructor(
         .throttleLatest(1000)
 
     private val missingPermissions = combine(
-        permissionTool.missingPermissions,
+        permissionTool.missingPermissions.onEach { missing ->
+            lastMissingPermissions = missing
+            // A permission granted elsewhere (app settings) loses its refusal, so a later revoke starts fresh.
+            permanentlyDenied.update { it intersect missing }
+        },
         profilesRepo.profiles,
         companionLinkManager.linkedAddresses,
-    ) { missing, profiles, linked ->
-        if (Permission.IGNORE_BATTERY_OPTIMIZATION in missing && isBatteryCardCoveredByLink(profiles, linked)) {
+        permanentlyDenied,
+    ) { missing, profiles, linked, denied ->
+        val shown = if (Permission.IGNORE_BATTERY_OPTIMIZATION in missing && isBatteryCardCoveredByLink(profiles, linked)) {
             missing - Permission.IGNORE_BATTERY_OPTIMIZATION
         } else {
             missing
         }
+        shown to (denied intersect shown)
     }
 
     val state = combine(
@@ -266,7 +275,7 @@ class OverviewViewModel @Inject constructor(
         userExpansionOverrides,
         overviewUiSettings,
         profilesRepo.hadLegacyReactionData,
-    ) { _, permissions, devices, isDebug, isBluetoothEnabled, profiles, upgradeInfo, showUnmatched, expandedIds, uiSettings, hadLegacyReactionData ->
+    ) { _, (permissions, deniedPermissions), devices, isDebug, isBluetoothEnabled, profiles, upgradeInfo, showUnmatched, expandedIds, uiSettings, hadLegacyReactionData ->
         // Prune stale overrides (profiles that no longer exist)
         val currentProfileIds = profiles.map { it.id }.toSet()
         val prunedExpandedIds = expandedIds.filter { it in currentProfileIds }.toSet()
@@ -274,6 +283,7 @@ class OverviewViewModel @Inject constructor(
         val state = State(
             now = timeSource.now(),
             permissions = permissions,
+            permanentlyDenied = deniedPermissions,
             devices = devices,
             isDebug = isDebug,
             isBluetoothEnabled = isBluetoothEnabled,
@@ -322,8 +332,11 @@ class OverviewViewModel @Inject constructor(
         val batteryEstimates: Map<String, BatteryEstimate> = emptyMap(),
         val showReviewCard: Boolean = false,
         val companionLinkPrompts: List<CompanionLinkPrompt> = emptyList(),
+        val permanentlyDenied: Set<Permission> = emptySet(),
     ) {
         val isScanBlocked: Boolean get() = permissions.any { it.isScanBlocking }
+
+        val permissionCards: List<PermissionCardItem> get() = permissions.toPermissionCards(permanentlyDenied)
 
         /**
          * Time-remaining estimate to show for [device], or null when the device has the estimate
@@ -337,8 +350,29 @@ class OverviewViewModel @Inject constructor(
         }
 
         val profiledDevices: List<PodDevice> by lazy {
-            devices.filter { it.profileId != null }.sortedWith(podDeviceTierComparator(profileOrder))
+            devices.filter { it.profileId != null }
+                .collapseUnselectedMatches()
+                .sortedWith(podDeviceTierComparator(profileOrder))
         }
+
+        /** Live matches per profile without a paired device, before [collapseUnselectedMatches]. */
+        private val unselectedMatchCounts: Map<String, Int> by lazy {
+            devices.filter { it.profileId != null && it.isLive && !it.hasSelectedPairedDevice }
+                .groupingBy { it.profileId!! }
+                .eachCount()
+        }
+
+        /** How many nearby pods [device]'s profile matched, for the card's select banner. */
+        fun nearbyCountFor(device: PodDevice): Int = device.profileId?.let { unselectedMatchCounts[it] } ?: 1
+
+        /** An expanded, live card of a profile without a paired device asks the user to pick one. */
+        val showsSelectAirPodsBanner: Boolean
+            get() = !isScanBlocked && isBluetoothEnabled && visibleProfiledDevices.withIndex().any { (index, device) ->
+                device.isLive &&
+                    !device.hasSelectedPairedDevice &&
+                    (device.hasDualPods || device.model != PodModel.UNKNOWN) &&
+                    isExpanded(device, index)
+            }
 
         /**
          * Truncate to the free limit of profiles without Pro. Every card of an allowed profile stays visible.
@@ -387,7 +421,7 @@ class OverviewViewModel @Inject constructor(
         /**
          * [MonitoringStatus.BACKGROUND_OFF] is deliberately not conditioned on the absence of device
          * cards: an address-less wildcard profile can still match an unrecognised Apple payload, and
-         * the resulting card carries neither the missing-paired-device banner nor an edit action.
+         * the resulting card carries neither the select banner nor an edit action.
          */
         val monitoringStatus: MonitoringStatus
             get() = when {
@@ -400,7 +434,7 @@ class OverviewViewModel @Inject constructor(
 
         /**
          * Whether the overview is currently showing a card that outranks the review prompt: a
-         * missing permission, a companion link banner, the troubleshooter hint, the
+         * missing permission, a companion link banner, a select banner, the troubleshooter hint, the
          * background-monitoring-off notice, the no-profiles setup card or the enable-Bluetooth prompt.
          * All of those ask the user to do something, so the review prompt stays hidden while any of
          * them is on screen.
@@ -408,6 +442,7 @@ class OverviewViewModel @Inject constructor(
         val hasHigherPriorityCard: Boolean
             get() = permissions.isNotEmpty() ||
                     showsCompanionLinkBanner ||
+                    showsSelectAirPodsBanner ||
                     showTroubleshootSuggestion ||
                     monitoringStatus == MonitoringStatus.BACKGROUND_OFF ||
                     !isBluetoothEnabled ||
@@ -425,7 +460,11 @@ class OverviewViewModel @Inject constructor(
             !isPinned(device, index)
     }
 
-    fun onPermissionResult() {
+    /** [results] of a runtime permission request; [shouldShowRationale] is asked only for denied ones. */
+    fun onPermissionResult(results: Map<Permission, Boolean>, shouldShowRationale: (Permission) -> Boolean) {
+        log(TAG, INFO) { "onPermissionResult($results)" }
+        val missing = lastMissingPermissions
+        permanentlyDenied.update { it.afterPermissionResults(results, shouldShowRationale, missing) }
         permissionTool.recheck()
     }
 
@@ -467,12 +506,12 @@ class OverviewViewModel @Inject constructor(
 
     fun goToEditProfile(device: PodDevice) {
         val profileId = device.profileId ?: return
-        goToEditProfile(profileId)
+        goToEditProfile(profileId, openPairedDevicePicker = !device.hasSelectedPairedDevice)
     }
 
-    fun goToEditProfile(profileId: ProfileId) {
-        log(TAG, INFO) { "goToEditProfile(profileId=$profileId)" }
-        navTo(Nav.Main.DeviceProfileCreation(profileId = profileId))
+    fun goToEditProfile(profileId: ProfileId, openPairedDevicePicker: Boolean = false) {
+        log(TAG, INFO) { "goToEditProfile(profileId=$profileId, picker=$openPairedDevicePicker)" }
+        navTo(Nav.Main.DeviceProfileCreation(profileId = profileId, openPairedDevicePicker = openPairedDevicePicker))
     }
 
     fun onUpgrade() {
@@ -509,9 +548,9 @@ class OverviewViewModel @Inject constructor(
         launch { reviewTool.dismiss() }
     }
 
-    fun requestPermission(permission: Permission) {
-        log(TAG, INFO) { "requestPermission($permission)" }
-        requestPermissionEvent.tryEmit(permission)
+    fun requestPermission(card: PermissionCardItem) {
+        log(TAG, INFO) { "requestPermission(${card.permissions})" }
+        requestPermissionEvent.tryEmit(card)
     }
 
     fun linkCompanion(profile: DeviceProfile) {
@@ -583,4 +622,15 @@ class OverviewViewModel @Inject constructor(
             return autoConnecting.isNotEmpty() && autoConnecting.all { it.address.orEmpty().uppercase() in linkedAddresses }
         }
     }
+}
+
+/**
+ * A profile without a paired device matches any nearby pods of its model, in a crowded place several
+ * strangers' at once. Only the strongest of those stays, so the dashboard shows one card per profile.
+ */
+internal fun List<PodDevice>.collapseUnselectedMatches(): List<PodDevice> {
+    val strongest = filter { !it.hasSelectedPairedDevice }
+        .groupBy { it.profileId }
+        .mapValues { (_, group) -> group.maxBy { it.signalQuality } }
+    return filter { it.hasSelectedPairedDevice || strongest[it.profileId] === it }
 }

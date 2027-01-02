@@ -218,6 +218,7 @@ class ModelFeaturesTest : BaseTest() {
         PodModel.POWERBEATS_PRO,
         PodModel.POWERBEATS_PRO2,
         PodModel.BEATS_FIT_PRO,
+        PodModel.POWERBEATS_FIT,
         PodModel.FAKE_AIRPODS_GEN1,
         PodModel.FAKE_AIRPODS_GEN2,
         PodModel.FAKE_AIRPODS_GEN3,
@@ -243,6 +244,7 @@ class ModelFeaturesTest : BaseTest() {
         PodModel.POWERBEATS_PRO,
         PodModel.POWERBEATS_PRO2,
         PodModel.BEATS_FIT_PRO,
+        PodModel.POWERBEATS_FIT,
         PodModel.FAKE_AIRPODS_GEN1,
         PodModel.FAKE_AIRPODS_GEN2,
         PodModel.FAKE_AIRPODS_GEN3,
@@ -269,6 +271,7 @@ class ModelFeaturesTest : BaseTest() {
         PodModel.BEATS_360,
         PodModel.POWERBEATS_PRO2,
         PodModel.BEATS_FIT_PRO,
+        PodModel.POWERBEATS_FIT,
         PodModel.FAKE_AIRPODS_PRO,
         PodModel.FAKE_AIRPODS_PRO2,
     )
@@ -378,6 +381,7 @@ class ModelFeaturesTest : BaseTest() {
         PodModel.AIRPODS_PRO3,
         PodModel.POWERBEATS_PRO2,
         PodModel.BEATS_FIT_PRO,
+        PodModel.POWERBEATS_FIT,
     )
 
     private val earDetectionToggleModels = setOf(
@@ -396,6 +400,7 @@ class ModelFeaturesTest : BaseTest() {
         PodModel.POWERBEATS_PRO,
         PodModel.POWERBEATS_PRO2,
         PodModel.BEATS_FIT_PRO,
+        PodModel.POWERBEATS_FIT,
     )
 
     private val listeningModeCycleModels = setOf(
@@ -413,6 +418,8 @@ class ModelFeaturesTest : BaseTest() {
 
     private val stemConfigModels = setOf(
         PodModel.AIRPODS_GEN4_ANC,
+        PodModel.AIRPODS_GEN5,
+        PodModel.AIRPODS_GEN5_WIRELESS,
         PodModel.AIRPODS_PRO2,
         PodModel.AIRPODS_PRO2_USBC,
         PodModel.AIRPODS_PRO3,

@@ -159,6 +159,7 @@ enum class PodModel(
             hasAdaptiveAudioNoise = true,
             hasListeningModeCycle = true,
             hasAllowOffOption = true,
+            hasStemConfig = true,
             hasCustomEq = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 4f, listeningHoursAncOff = 6f, chargeFractionPerHour = 2.0f),
@@ -187,6 +188,7 @@ enum class PodModel(
             hasAdaptiveAudioNoise = true,
             hasListeningModeCycle = true,
             hasAllowOffOption = true,
+            hasStemConfig = true,
             hasCustomEq = true,
         ),
         batterySpec = BatterySpec(listeningHoursAncOn = 4f, listeningHoursAncOff = 6f, chargeFractionPerHour = 2.0f),
@@ -559,6 +561,23 @@ enum class PodModel(
             hasEarDetectionToggle = true,
         ),
         modelNumbers = setOf("A2576", "A2577", "A2578"), // L/R earbuds + case
+        leftPodIconRes = R.drawable.device_beats_fitpro_left,
+        rightPodIconRes = R.drawable.device_beats_fitpro_right,
+        caseIconRes = R.drawable.device_beats_fitpro_case,
+    ),
+
+    @SerialName("beats.powerbeats.fit")
+    POWERBEATS_FIT(
+        "Power Beats Fit",
+        R.drawable.device_beats_fitpro_both,
+        Features(
+            hasDualPods = true,
+            hasCase = true,
+            hasEarDetection = true,
+            hasAncControl = true,
+            hasMicrophoneMode = true,
+            hasEarDetectionToggle = true,
+        ),
         leftPodIconRes = R.drawable.device_beats_fitpro_left,
         rightPodIconRes = R.drawable.device_beats_fitpro_right,
         caseIconRes = R.drawable.device_beats_fitpro_case,
