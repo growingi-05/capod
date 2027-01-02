@@ -20,6 +20,8 @@ import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.ble.protocol.IdentityResolvingKey
 import eu.darken.capod.pods.core.apple.ble.protocol.ProximityEncryptionKey
 import eu.darken.capod.profiles.core.ProfileId
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -107,6 +109,16 @@ class GeneralSettings @Inject constructor(
 
     /** See MusicSessionControl. */
     val isMusicSessionControlEnabled = dataStore.createValue("reaction.press.music_session.enabled", false)
+
+    val isFavoriteMediaAppEnabled = dataStore.createValue("reaction.press.favorite_app.enabled", false)
+
+    /** Package name, empty until one is chosen. */
+    val favoriteMediaApp = dataStore.createValue("reaction.press.favorite_app.package", "")
+
+    val favoriteMediaAppInEffect: Flow<String?> =
+        combine(isFavoriteMediaAppEnabled.flow, favoriteMediaApp.flow) { isEnabled, packageName ->
+            packageName.takeIf { isEnabled && it.isNotEmpty() }
+        }
 
     /** See CameraRemote. */
     val isCameraRemoteEnabled = dataStore.createValue("reaction.press.camera.enabled", false)

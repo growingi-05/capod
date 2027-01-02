@@ -466,7 +466,7 @@ class StemPressReactionTest : BaseTest() {
     @Test
     fun `music control sends default presses to the music app without a media key`() {
         overrides.value = PressOverrides(musicControl = true)
-        every { musicSessionControl.dispatch(any()) } returns sentTo("Music")
+        every { musicSessionControl.dispatch(any(), any()) } returns sentTo("Music")
 
         runOverrideTest(StemPressEvent.PressType.SINGLE) { mediaControl ->
             verify(exactly = 1) { musicSessionControl.dispatch(MusicSessionControl.Command.PLAY_PAUSE) }
@@ -483,6 +483,18 @@ class StemPressReactionTest : BaseTest() {
     }
 
     @Test
+    fun `the favorite app is passed on with the press`() {
+        overrides.value = PressOverrides(musicControl = true, favoriteApp = "favorite")
+        every { musicSessionControl.dispatch(any(), any()) } returns sentTo("Favorite")
+
+        runOverrideTest(StemPressEvent.PressType.SINGLE) {
+            verify(exactly = 1) {
+                musicSessionControl.dispatch(MusicSessionControl.Command.PLAY_PAUSE, "favorite")
+            }
+        }
+    }
+
+    @Test
     fun `music control falls back to the media key when no music app or a call has to get it`() {
         overrides.value = PressOverrides(musicControl = true)
         listOf(
@@ -490,7 +502,7 @@ class StemPressReactionTest : BaseTest() {
             MusicSessionControl.Result.NoAccess,
             MusicSessionControl.Result.InCall,
         ).forEach { result ->
-            every { musicSessionControl.dispatch(any()) } returns result
+            every { musicSessionControl.dispatch(any(), any()) } returns result
             runOverrideTest(StemPressEvent.PressType.SINGLE) { mediaControl ->
                 coVerify(exactly = 1) { mediaControl.sendPlayPause() }
             }
@@ -501,11 +513,11 @@ class StemPressReactionTest : BaseTest() {
     fun `a single press takes a photo while the camera is open`() {
         overrides.value = PressOverrides(musicControl = true, cameraShutter = true)
         coEvery { cameraRemote.shoot() } returns true
-        every { musicSessionControl.dispatch(any()) } returns sentTo("Music")
+        every { musicSessionControl.dispatch(any(), any()) } returns sentTo("Music")
 
         runOverrideTest(StemPressEvent.PressType.SINGLE) { mediaControl ->
             coVerify(exactly = 1) { cameraRemote.shoot() }
-            verify(exactly = 0) { musicSessionControl.dispatch(any()) }
+            verify(exactly = 0) { musicSessionControl.dispatch(any(), any()) }
             coVerify(exactly = 0) { mediaControl.sendPlayPause() }
         }
         runOverrideTest(StemPressEvent.PressType.DOUBLE) {

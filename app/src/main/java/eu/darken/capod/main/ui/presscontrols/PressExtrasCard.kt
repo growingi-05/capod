@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.twotone.LibraryMusic
 import androidx.compose.material.icons.twotone.MusicNote
 import androidx.compose.material.icons.twotone.PhotoCamera
 import androidx.compose.material3.MaterialTheme
@@ -32,8 +33,10 @@ import eu.darken.capod.common.compose.PreviewWrapper
 import eu.darken.capod.common.hasApiLevel
 import eu.darken.capod.common.music.MusicSessionControl
 import eu.darken.capod.common.music.MusicSessionListenerService
+import eu.darken.capod.common.navigation.NavigationEventHandler
 import eu.darken.capod.common.settings.InfoBoxType
 import eu.darken.capod.common.settings.SettingsInfoBox
+import eu.darken.capod.common.settings.SettingsPreferenceItem
 import eu.darken.capod.common.settings.SettingsSection
 import eu.darken.capod.common.settings.SettingsSwitchItem
 import eu.darken.capod.monitor.core.aap.PressDiagnostics
@@ -47,6 +50,7 @@ import java.time.format.FormatStyle
 @Composable
 fun PressExtrasCardHost(vm: PressExtrasViewModel = hiltViewModel()) {
     val context = LocalContext.current
+    NavigationEventHandler(vm)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshAccess() }
 
     val state by vm.state.collectAsStateWithLifecycle(initialValue = null)
@@ -63,11 +67,8 @@ fun PressExtrasCardHost(vm: PressExtrasViewModel = hiltViewModel()) {
             },
             onGrantMusicAccess = { context.openNotificationAccess() },
             onGrantCameraAccess = { context.openAccessibility() },
-            onOpenAppInfo = {
-                context.startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
-                )
-            },
+            onOpenFavoriteApp = { vm.openFavoriteApp() },
+            onOpenAppInfo = { context.openAppInfo() },
             onCopyCameraButtons = { buttons ->
                 context.getSystemService(ClipboardManager::class.java)
                     .setPrimaryClip(ClipData.newPlainText("CAPod", buttons))
@@ -76,7 +77,7 @@ fun PressExtrasCardHost(vm: PressExtrasViewModel = hiltViewModel()) {
     }
 }
 
-private fun Context.openNotificationAccess() {
+internal fun Context.openNotificationAccess() {
     val component = ComponentName(this, MusicSessionListenerService::class.java)
     val detail = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
         .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())
@@ -84,6 +85,10 @@ private fun Context.openNotificationAccess() {
         ?: Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
     startActivity(intent)
 }
+
+internal fun Context.openAppInfo() = startActivity(
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri())
+)
 
 private fun Context.openAccessibility() = startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
 
@@ -94,6 +99,7 @@ fun PressExtrasCard(
     onCameraChange: (Boolean) -> Unit = {},
     onGrantMusicAccess: () -> Unit = {},
     onGrantCameraAccess: () -> Unit = {},
+    onOpenFavoriteApp: () -> Unit = {},
     onOpenAppInfo: () -> Unit = {},
     onCopyCameraButtons: (String) -> Unit = {},
 ) {
@@ -112,6 +118,14 @@ fun PressExtrasCard(
                 onOpenAppInfo = onOpenAppInfo,
             )
         }
+        SettingsPreferenceItem(
+            icon = Icons.TwoTone.LibraryMusic,
+            title = stringResource(R.string.press_favorite_app_label),
+            subtitle = stringResource(R.string.press_favorite_app_summary),
+            value = state.favoriteApp ?: stringResource(R.string.general_state_off_label),
+            showValueArrow = false,
+            onClick = onOpenFavoriteApp,
+        )
         if (state.camera != null) {
             SettingsSwitchItem(
                 icon = Icons.TwoTone.PhotoCamera,
@@ -145,7 +159,7 @@ fun PressExtrasCard(
 
 /** Android blocks both kinds of access for apps from outside a store until the user allows it in the app info. */
 @Composable
-private fun AccessHint(text: String, onGrant: () -> Unit, onOpenAppInfo: () -> Unit) {
+internal fun AccessHint(text: String, onGrant: () -> Unit, onOpenAppInfo: () -> Unit) {
     SettingsInfoBox(
         text = text + "\n\n" + stringResource(R.string.press_extras_restricted_settings_hint),
         type = InfoBoxType.WARNING,
@@ -224,6 +238,7 @@ private fun PressExtrasCardPreview() = PreviewWrapper {
     PressExtrasCard(
         state = PressExtrasViewModel.State(
             music = PressExtrasViewModel.Feature(isEnabled = true, hasAccess = true),
+            favoriteApp = "Music",
             camera = PressExtrasViewModel.Feature(isEnabled = true, hasAccess = false),
             lastPress = PressDiagnostics.Entry(
                 at = Instant.EPOCH,

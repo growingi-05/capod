@@ -36,6 +36,9 @@ object Nav {
 
         @Serializable
         data object LiveListen : Main
+
+        @Serializable
+        data object FavoriteMediaApp : Main
     }
 
     sealed interface Settings : NavigationDestination {

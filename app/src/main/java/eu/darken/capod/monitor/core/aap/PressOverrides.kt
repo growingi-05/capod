@@ -15,6 +15,8 @@ import javax.inject.Singleton
 data class PressOverrides(
     /** Presses left on default control the music app directly, see [MusicSessionControl]. */
     val musicControl: Boolean = false,
+    /** Package of the app that gets these presses when nothing plays. */
+    val favoriteApp: String? = null,
     /** A camera app is open and a single press takes a photo. */
     val cameraShutter: Boolean = false,
 ) {
@@ -41,12 +43,14 @@ class PressOverridesSource @Inject constructor(
 ) {
     val overrides: Flow<PressOverrides> = combine(
         generalSettings.isMusicSessionControlEnabled.flow,
+        generalSettings.favoriteMediaAppInEffect,
         musicSessionControl.hasAccess,
         generalSettings.isCameraRemoteEnabled.flow,
         cameraRemote.isCameraOpen,
-    ) { musicEnabled, musicAccess, cameraEnabled, cameraOpen ->
+    ) { musicEnabled, favoriteApp, musicAccess, cameraEnabled, cameraOpen ->
         PressOverrides(
-            musicControl = musicEnabled && musicAccess,
+            musicControl = (musicEnabled || favoriteApp != null) && musicAccess,
+            favoriteApp = favoriteApp.takeIf { musicAccess },
             cameraShutter = cameraEnabled && cameraOpen,
         )
     }.distinctUntilChanged()

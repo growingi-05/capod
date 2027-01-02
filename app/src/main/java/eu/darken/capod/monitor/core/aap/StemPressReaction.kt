@@ -85,7 +85,7 @@ class StemPressReaction @Inject constructor(
         command: MusicSessionControl.Command,
         overrides: PressOverrides,
     ) {
-        val result = if (overrides.musicControl) musicSessionControl.dispatch(command) else null
+        val result = if (overrides.musicControl) musicSessionControl.dispatch(command, overrides.favoriteApp) else null
         if (result is MusicSessionControl.Result.Sent) {
             if (command == MusicSessionControl.Command.PLAY_PAUSE) mediaControl.onUserTookOver()
             val outcome = PressDiagnostics.Outcome.MusicApp(result.target.label, result.sessions)

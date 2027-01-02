@@ -725,6 +725,11 @@
     <string name="press_extras_music_label">Control music during games</string>
     <string name="press_extras_music_description">Presses go straight to your music app instead of the app that made the last sound. Presses set to Default then play or pause (1×), skip to the next track (2×) or go back (3×).</string>
     <string name="press_extras_music_access_hint">Android only lets apps with notification access control a music app. CAPod doesn\'t read your notifications.</string>
+    <string name="press_favorite_app_label">Favorite media app</string>
+    <string name="press_favorite_app_summary">Starts when you press while nothing is playing.</string>
+    <string name="press_favorite_app_switch_label">Use a favorite app</string>
+    <string name="press_favorite_app_description">A press plays this app when nothing is playing, even if the app is closed. While another app is playing, presses control that one. An app you paused within the last 5 minutes is resumed first.\n\nPresses set to Default then play or pause (1×), skip to the next track (2×) or go back (3×).</string>
+    <string name="press_favorite_app_empty">No media apps found.</string>
     <string name="press_extras_camera_label">Take photos with a press</string>
     <string name="press_extras_camera_description">While a camera app is open, a single press taps its shutter. In video mode it starts and stops recording.</string>
     <string name="press_extras_camera_access_hint">Pressing the shutter needs accessibility access. In the accessibility settings, open the installed apps and turn on CAPod camera shutter.</string>
