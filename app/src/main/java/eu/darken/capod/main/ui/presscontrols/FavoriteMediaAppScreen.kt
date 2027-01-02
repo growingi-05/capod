@@ -20,10 +20,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -41,6 +44,8 @@ import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
 import eu.darken.capod.common.error.ErrorEventHandler
 import eu.darken.capod.common.navigation.NavigationEventHandler
+import eu.darken.capod.common.permissions.Permission
+import eu.darken.capod.common.settings.InfoBoxType
 import eu.darken.capod.common.settings.SettingsInfoBox
 import eu.darken.capod.common.settings.SettingsSection
 import eu.darken.capod.common.settings.SettingsSwitchItem
@@ -51,12 +56,17 @@ fun FavoriteMediaAppScreenHost(vm: FavoriteMediaAppViewModel = hiltViewModel()) 
     NavigationEventHandler(vm)
 
     val context = LocalContext.current
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshAccess() }
+    var canStartApps by remember { mutableStateOf(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        vm.refreshAccess()
+        canStartApps = Permission.IGNORE_BATTERY_OPTIMIZATION.isGranted(context)
+    }
 
     val state by vm.state.collectAsStateWithLifecycle(initialValue = null)
     state?.let {
         FavoriteMediaAppScreen(
             state = it,
+            canStartApps = canStartApps,
             onNavigateUp = { vm.navUp() },
             onEnabledChange = { enabled ->
                 vm.setEnabled(enabled)
@@ -73,6 +83,7 @@ fun FavoriteMediaAppScreenHost(vm: FavoriteMediaAppViewModel = hiltViewModel()) 
 @Composable
 fun FavoriteMediaAppScreen(
     state: FavoriteMediaAppViewModel.State,
+    canStartApps: Boolean,
     onNavigateUp: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onSelect: (FavoriteMediaAppViewModel.App) -> Unit,
@@ -109,6 +120,17 @@ fun FavoriteMediaAppScreen(
                             text = stringResource(R.string.press_extras_music_access_hint),
                             onGrant = onGrantAccess,
                             onOpenAppInfo = onOpenAppInfo,
+                        )
+                    }
+                    if (state.isEnabled && !canStartApps) {
+                        SettingsInfoBox(
+                            text = stringResource(R.string.press_favorite_app_battery_hint),
+                            type = InfoBoxType.WARNING,
+                            action = {
+                                TextButton(onClick = onOpenAppInfo) {
+                                    Text(stringResource(R.string.press_extras_app_info_action))
+                                }
+                            },
                         )
                     }
                 }
@@ -190,6 +212,7 @@ private fun FavoriteMediaAppScreenPreview() = PreviewWrapper {
                 FavoriteMediaAppViewModel.App("video", "Video", icon = null),
             ),
         ),
+        canStartApps = false,
         onNavigateUp = {},
         onEnabledChange = {},
         onSelect = {},
