@@ -39,7 +39,7 @@ class FavoriteTestActivity : ComponentActivity() {
             PreviewWrapper {
                 val vm: FavoriteMediaAppViewModel = hiltViewModel()
                 val s by vm.state.collectAsState(null)
-                s?.let { FavoriteMediaAppScreen(it, {}, { on -> vm.setEnabled(on) }, { a -> vm.select(a.packageName) }, {}, {}) }
+                s?.let { FavoriteMediaAppScreen(it, eu.darken.capod.common.permissions.Permission.IGNORE_BATTERY_OPTIMIZATION.isGranted(this), {}, { on -> vm.setEnabled(on) }, { a -> vm.select(a.packageName) }, {}, {}) }
             }
         }
     }
